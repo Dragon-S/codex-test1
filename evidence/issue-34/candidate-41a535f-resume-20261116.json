@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-11-16",
+  "timeZone": "Asia/Shanghai",
+  "candidateCommit": "41a535fd15a7c9d19c1fc2d984b0a5fd8bc14930",
+  "state": "SESSION_COMPLETED_WITH_QUALIFICATION_GAPS",
+  "overallQualification": "FAIL",
+  "candidateVerification": {
+    "result": "PASS",
+    "candidateRecordSHA256": "098d50e98ceeeb4bddb67ad0a9bb8d34db52583ee6bf3924538a31caf1699f5a",
+    "executableSHA256": "cdc771e0c04e7da6c0e7622906a792986c998371906f4bd05d51d3a3a5df76ff",
+    "dynamicClosureSHA256": "a08a127327efd5403936ff86a6e402568e304d1934cdaec46d45da5bb67526c8",
+    "dynamicLibrariesVerified": 12,
+    "signatureVerified": true,
+    "runningProcessMatchesExactArchive": true,
+    "productBuildInputsUnchangedSinceCandidate": true
+  },
+  "dataProtection": {
+    "historicalBackupFilesVerified": 32,
+    "historicalOriginalFilesVerified": 32,
+    "currentContainerBackupFilesVerified": 5,
+    "historicalContainerRestored": false,
+    "currentContainerOverwritten": false,
+    "note": "历史备份完整性通过不代表已恢复；当前容器在启动前另行备份，最终恢复状态待本轮结束复核。"
+  },
+  "currentObservation": {
+    "language": "English",
+    "appearance": "Dark",
+    "media": "02-test-tone.wav",
+    "playbackState": "Paused",
+    "positionSeconds": 96.16381774999877,
+    "durationSeconds": 180,
+    "playerVolume": 1,
+    "keyboardFocus": "Player Volume slider",
+    "voiceOverSettingsSwitch": "on",
+    "voiceOverCursor": "NOT_INDEPENDENTLY_VERIFIED",
+    "humanSpeechEvidence": "PENDING"
+  },
+  "evidenceBoundary": "本轮记录9项有限子场景PASS及本轮环境/数据恢复；不是完整Q34-P05或#34通过。代理输入、AX状态与用户选项确认分开记录，不将自动化或AX替代实际听感。",
+  "recoveryPending": [
+    "2026-10-21历史隔离容器仍独立保留；不能由本轮5文件恢复推断其32文件已恢复。"
+  ],
+  "rawEvidenceCommitted": false,
+  "interactionProtocol": "代理执行操作；用户从选项中确认实际播报。选项确认不扩展为逐字录音证据。",
+  "subcases": [
+    {
+      "id": "volumeDecreaseWithVoiceOverEnabled",
+      "result": "PASS",
+      "agentInput": "ctrl+alt+shift+Down",
+      "observedBefore": {
+        "volume": 1,
+        "state": "Paused"
+      },
+      "observedAfter": {
+        "volume": 0.95,
+        "state": "Paused",
+        "positionSeconds": 96.16381774999877,
+        "keyboardFocus": "Player Volume slider"
+      },
+      "humanObservation": "听到了音量控件名称和 95%",
+      "boundary": "预期输入用于进入交互，但实际效果为降低音量；仅证明旁白开启时的音量调节与数值播报，不证明进入旁白交互命令正确执行。"
+    },
+    {
+      "id": "volumeRestoreWithVoiceOverEnabled",
+      "result": "PASS",
+      "agentInput": "ctrl+alt+Right",
+      "observedAfter": {
+        "volume": 1,
+        "state": "Paused",
+        "positionSeconds": 96.16381774999877,
+        "keyboardFocus": "Player Volume slider"
+      },
+      "humanObservation": "听到了 100%（可以包含音量名称）",
+      "boundary": "用户确认100%的播报；未据此推定再次播报了控件名称。"
+    },
+    {
+      "id": "audioMenuKeyboardEntryAndSelectedItemSpeech",
+      "result": "PASS",
+      "agentInput": [
+        "Tab",
+        "ctrl+alt+space（未观察到菜单展开）",
+        "Control_L+Alt_L+space（未观察到菜单展开）",
+        "space（菜单展开）",
+        "Down"
+      ],
+      "observedAfter": {
+        "selectedMenuItem": "Audio Track 1",
+        "checked": true,
+        "state": "Paused"
+      },
+      "humanObservation": "听到了 Audio Track 1，并提示已选中或已勾选",
+      "boundary": "普通空格打开菜单及其项目朗读通过；旁白组合键激活菜单未得到验证，原因未确定，不能据此归为产品缺陷或完整VoiceOver通过。"
+    },
+    {
+      "id": "selectAlternativeAudioTrack",
+      "result": "PASS",
+      "agentActions": [
+        "从系统文件面板打开已核验的双音轨字幕素材并暂停",
+        "普通空格打开音轨菜单，Down选中zho，Return未立即改变选择，后续空格激活zho",
+        "Escape关闭菜单，Tab及Shift-Tab复核音轨按钮"
+      ],
+      "observedAfter": {
+        "media": "04-tracks-subtitles.mkv",
+        "audioTrack": "zho",
+        "state": "Paused",
+        "positionSeconds": 20.667,
+        "keyboardFocus": "Select Audio Track"
+      },
+      "humanObservation": "听到了 zho 或中文音轨，并有音轨控件提示",
+      "boundary": "证明选择状态、焦点返回和实际播报；未由用户区分两条合成音轨的实际声音。"
+    },
+    {
+      "id": "selectEmbeddedSubtitle",
+      "result": "PASS",
+      "agentActions": [
+        "空格打开字幕菜单，Down两次选择Subtitle 1，再空格激活",
+        "Escape关闭菜单，Shift-Tab与Tab回到字幕按钮"
+      ],
+      "observedAfter": {
+        "subtitle": "Subtitle 1",
+        "state": "Paused",
+        "positionSeconds": 20.667,
+        "keyboardFocus": "Select Subtitles"
+      },
+      "humanObservation": "听到了 Subtitle 1，并有字幕控件提示",
+      "boundary": "控件值在随后一次AX观察中更新；不将首次尚为Off的即时观察记为失败。此项不代替字幕像素渲染验收。"
+    },
+    {
+      "id": "browseAnotherPlaylist",
+      "result": "PASS",
+      "agentActions": [
+        "创建专用空Playlist作为准备",
+        "回到原Playlist，通过Tab及空格切换到专用列表"
+      ],
+      "observedAfter": {
+        "browsedPlaylist": "验收-旁白浏览-1116",
+        "selected": true,
+        "media": "04-tracks-subtitles.mkv",
+        "state": "Paused",
+        "positionSeconds": 20.667
+      },
+      "humanObservation": "听到了“验收-旁白浏览-1116”，并有选中或正在浏览提示",
+      "boundary": "浏览列表改变，当前临时媒体及暂停位置不变；测试列表随本轮数据恢复撤销。"
+    },
+    {
+      "id": "unsupportedMediaErrorAnnouncement",
+      "result": "PASS",
+      "agentActions": [
+        "打开专用不可播放输入05-corrupt.mp4"
+      ],
+      "observedAfter": {
+        "error": "This media is unsupported",
+        "recoveryActions": [
+          "Show in Finder",
+          "Remove from List",
+          "Skip"
+        ]
+      },
+      "humanObservation": "听到了播放失败／This media is unsupported（媒体不受支持）",
+      "boundary": "文件名带corrupt不代表满足独立损坏编码样本定义；此项只验证实际出现的unsupported错误与自动播报，不代替完整失败语料矩阵。"
+    },
+    {
+      "id": "removeFailedTemporaryEntry",
+      "result": "PASS",
+      "agentActions": [
+        "按Tab导航至Remove from List按钮",
+        "用户确认按钮播报后，以空格激活"
+      ],
+      "beforeHumanObservation": "听到了 Remove from List（从列表移除）及按钮提示",
+      "observedAfter": {
+        "state": "Stopped",
+        "currentMedia": null,
+        "keyboardFocus": "Hide Playlist",
+        "sourceFileStillExists": true,
+        "sourceFileHashUnchanged": true
+      },
+      "boundary": "错误区域消失且焦点落在现存按钮；只移除应用临时条目，没有删除源文件。"
+    },
+    {
+      "id": "normalPlaybackAfterError",
+      "result": "PASS",
+      "agentActions": [
+        "从文件面板打开正常三分钟测试音频"
+      ],
+      "observedAfter": {
+        "media": "02-test-tone.wav",
+        "state": "Playing",
+        "durationSeconds": 180
+      },
+      "humanObservation": "有正常测试音，并听到了 Playing／正在播放提示",
+      "finalAgentPause": {
+        "state": "Paused",
+        "positionSeconds": 53.49337500000004,
+        "volume": 1
+      }
+    }
+  ],
+  "lastUpdatedAtUTC": "2026-11-15T17:17:18.474405+00:00",
+  "voiceOverScenarioResult": "PARTIAL",
+  "inputEvidence": [
+    {
+      "name": "三分钟测试音频",
+      "sha256": "513a7b6ec70d6bb768d03ca0de1f140467b6a0af0b429918455e7f97fa533600"
+    },
+    {
+      "name": "双音轨与内嵌字幕合成素材",
+      "sha256": "760fd2783807478c8540b5049e114a9c60a3ced90bb6150b0051be52be64d761"
+    },
+    {
+      "name": "不可播放合成文件",
+      "sha256": "321e1812c764ab36748c716c8efb5cd628e6af46c7324c408453cd60781712cf"
+    }
+  ],
+  "environment": {
+    "device": "MacBook Pro Mac17,2",
+    "chip": "Apple M5",
+    "memoryBytes": 25769803776,
+    "macOS": "26.6.2 (25G83)",
+    "applicationLanguage": "English",
+    "appearance": "Dark",
+    "voiceOverDuringObservation": true,
+    "voiceOverAfterSession": false,
+    "keyboardNavigationInitialAndFinalMode": 0
+  },
+  "recovery": {
+    "recordedAtUTC": "2026-11-15T17:15:19.298151+00:00",
+    "result": "PASS",
+    "restoredScope": "2026-11-16本轮启动前的当前用户容器；不是2026-10-21历史隔离容器。",
+    "restoredOrdinaryFiles": 5,
+    "allOrdinaryFileHashesMatch": true,
+    "testContainerPreserved": true,
+    "candidateProcessStopped": true,
+    "voiceOverProcessStopped": true,
+    "voiceOverSettingsObservedOff": true,
+    "appleKeyboardUIMode": 0,
+    "settingsPageRestored": "通用",
+    "systemAppearanceChanged": false,
+    "systemVolumeChanged": false,
+    "historicalContainerRestoration": "NOT_PERFORMED",
+    "historicalOriginalAndBackupStillPreserved": true
+  },
+  "remainingQualificationGaps": [
+    "自动发送旁白专用组合键的激活效果未核实；本轮通过项按实际普通键盘操作与用户听感记录。",
+    "Q34-P05完整旁白路径仍为PARTIAL；外部字幕选择、部分既有中文场景及全流程覆盖还需复核。",
+    "核心与失败语料、24小时音频、字幕像素和同步、规定重复次数的性能资源、30分钟QuickTime能耗对照以及其他物理门槛尚未在本候选完整通过。"
+  ],
+  "rawEvidenceIndex": {
+    "preflightVerificationSHA256": "740000dced37e180952f20585354e8b0d8df5cc379dda21d6fc08ced543b3a53",
+    "uiAndHumanObservationsSHA256": "e3202f55dce3513c7ab889eb733bbeac02ceab16e638b0e95892d8aaf0e876bd",
+    "restorationVerificationSHA256": "ca272050a894a7b6ef2daee0f43590f129b05b6d8fcb282e1c7c3c4e0881838d",
+    "rawObservationRecords": 177,
+    "retention": "原始UI工具回执、用户选项反馈、备份及恢复证据均保留于本机私有目录；不提交媒体、用户容器或绝对路径。"
+  }
+}
