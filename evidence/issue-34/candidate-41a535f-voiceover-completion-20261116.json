@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-11-16",
+  "timeZone": "Asia/Shanghai",
+  "candidateCommit": "41a535fd15a7c9d19c1fc2d984b0a5fd8bc14930",
+  "candidateRecordSHA256": "098d50e98ceeeb4bddb67ad0a9bb8d34db52583ee6bf3924538a31caf1699f5a",
+  "executableSHA256": "cdc771e0c04e7da6c0e7622906a792986c998371906f4bd05d51d3a3a5df76ff",
+  "dynamicClosureSHA256": "a08a127327efd5403936ff86a6e402568e304d1934cdaec46d45da5bb67526c8",
+  "candidateSignatureAnd12LibrariesVerified": true,
+  "overallQualification": "FAIL",
+  "scenarioResults": {
+    "Q34-P05": "PASS",
+    "Q34-B08": "PASS"
+  },
+  "scope": "仅同一41a535f精确候选在M5物理机的代表性VoiceOver路径与安全作用域书签恢复；不是全量无障碍审计或#34整体PASS。",
+  "environment": {
+    "device": "MacBook Pro Mac17,2",
+    "chip": "Apple M5",
+    "memoryGiB": 24,
+    "macOS": "26.6.2 (25G83)",
+    "applicationLanguage": "English",
+    "appearance": "Dark",
+    "voiceOverDuringP05": true,
+    "voiceOverDuringRestartFollowUp": false,
+    "keyboardNavigationInitialAndFinalMode": 0
+  },
+  "initialState": {
+    "candidateRunning": false,
+    "sourceMode": "0644",
+    "voiceOver": false,
+    "namedPlaylistEntryRestoredPausedAtSeconds": 85.342362,
+    "playerVolume": 1,
+    "currentContainerBackupFilesVerified": 5
+  },
+  "actions": [
+    "环境准备：备份当前容器；开启旁白；仅对专用合成文件临时撤销读取权限。",
+    "精确归档启动，播放器容器获焦后按空格，出现File Missing并将焦点置于Cancel。",
+    "按Tab到Relocate，再按空格打开系统文件面板；恢复源文件0644权限属于试验环境准备，不计产品操作。",
+    "在面板中按Command-Shift-G，确认既有同一合成文件路径，按Return选中，再按Return重新授权。",
+    "回到原播放器容器后，仅按空格暂停，确认该返回焦点仍可控制播放。",
+    "按Command-O、Command-Shift-G及Return完成纯键盘打开媒体，再按空格暂停；Tab三次到进度滑块。",
+    "关闭旁白，确认焦点仍在进度滑块，位置与暂停状态不变；Tab可继续到Open按钮。",
+    "正常退出后从精确归档重新启动，按空格从持久化的2:07位置直接恢复播放，无再次授权或文件缺失提示。"
+  ],
+  "observationsAndHumanFeedback": {
+    "result": "PASS",
+    "missingDialog": "听到了文件缺失及恢复选项提示",
+    "relocationPanel": "听到了重新定位／Relocate Local Media 文件选择面板及文件列表提示",
+    "recoveredPlayback": "恢复了测试音，并听到 Playing／正在播放或播放器提示",
+    "pauseAfterFocusReturn": "测试音停止，并听到了 Paused／已暂停",
+    "keyboardOpen": "有测试音，并听到了 Playing／正在播放提示",
+    "timelineReadout": "听到了当前位置约 1 分 10 秒，以及总时长 3 分钟",
+    "initialPositionSeconds": 85.342362,
+    "restoredPlaybackPositionSeconds": 85.57194900099994,
+    "postRelocationPauseSeconds": 127.4116874999953,
+    "finalPausedPositionSeconds": 70.69350095999927,
+    "finalVolume": 1,
+    "voiceOverOffPreservedFocus": "Playback Position slider",
+    "tabAfterVoiceOverOff": "Open… button",
+    "mouseUsedInRelocationAndOpenPath": false
+  },
+  "bookmarkRecovery": {
+    "recordedAtUTC": "2026-11-15T17:32:59.555177+00:00",
+    "result": "PASS",
+    "newProcessMatchesExactArchive": true,
+    "sourceExecutableSHA256": "cdc771e0c04e7da6c0e7622906a792986c998371906f4bd05d51d3a3a5df76ff",
+    "restartedPausedPositionSeconds": 127.4116874999953,
+    "playingPositionSeconds": 127.6417194169999,
+    "durationSeconds": 180,
+    "errorOrAuthorizationPanelObserved": false,
+    "evidenceBoundary": "本次只验证新进程从已持久书签直接加载并进入Playing；未单独重复用户听感或完整播放质量。"
+  },
+  "sourceEvidence": {
+    "kind": "专用三分钟合成音频",
+    "sha256": "513a7b6ec70d6bb768d03ca0de1f140467b6a0af0b429918455e7f97fa533600",
+    "initialMode": "0644",
+    "failureMode": "0000",
+    "finalMode": "0644",
+    "sourceContentUnchanged": true
+  },
+  "expectations": {
+    "missingAndRecoveryAnnouncements": "PASS",
+    "keyboardOnlyProductInteraction": "PASS",
+    "dialogEntryFocus": "文件列表",
+    "dialogExitFocus": "原播放器容器",
+    "returnedFocusOperable": "空格暂停成功并得到用户播报确认",
+    "currentPositionAndTotalDurationSpeech": "PASS",
+    "voiceOverOffContextAndFocus": "PASS",
+    "newProcessBookmarkRead": "PASS"
+  },
+  "coverage": {
+    "openMedia": "本记录：Command-O、文件面板与实际声音/Playing提示",
+    "playlistAndEntrySelection": "同候选既有mediaEntrySelectionWithVoiceOver及本日browseAnotherPlaylist；各自的语言和环境保持原记录",
+    "playPauseAndNotifications": "本记录重新定位后的播放/暂停及同候选既有voiceOverActivatePlay、voiceOverActivatePause",
+    "seekingAndTimeValues": "同候选既有前后定位；本记录补齐当前位置与总时长实际朗读",
+    "volume": "本日volumeDecreaseWithVoiceOverEnabled及volumeRestoreWithVoiceOverEnabled",
+    "audioAndSubtitles": "本日selectAlternativeAudioTrack及selectEmbeddedSubtitle",
+    "fileMissingRelocationAndFocus": "本记录完整键盘闭环",
+    "recovery": "本记录关闭旁白后的焦点/上下文及本轮数据恢复"
+  },
+  "supportingSameCandidateEvidence": [
+    {
+      "path": "evidence/issue-34/candidate-41a535f-physical-session.json",
+      "sha256": "471b97b05ac08be5aaae1934326f6479fb6991c6418eed2a1ef32b9a8238df9a"
+    },
+    {
+      "path": "evidence/issue-34/candidate-41a535f-resume-20261116.json",
+      "sha256": "046e5a4c82b98dfdfde4acea1d85ba4e49dceb55a02ee94519489309db1852b8"
+    }
+  ],
+  "aggregationBoundary": "各检查来自同一未改变的候选可执行文件，按各场景实测环境分别保留；不继承其他候选的物理PASS。特定旁白组合键不作为原规格之外的独立门槛。",
+  "restoration": {
+    "recordedAtUTC": "2026-11-15T17:34:09.154123+00:00",
+    "result": "PASS",
+    "candidateStopped": true,
+    "voiceOverOff": true,
+    "keyboardNavigationRestored": true,
+    "keyboardNavigationMode": 0,
+    "sourcePermissionsRestored": "0644",
+    "sourceHashUnchanged": true,
+    "restoredOrdinaryFiles": 5,
+    "containerAllOrdinaryFileHashesMatch": true,
+    "testContainerPreserved": true,
+    "historical20261021ContainersUntouched": true
+  },
+  "remainingOverallGates": [
+    "核心格式与完整失败语料、24小时音频",
+    "性能分位、稳态、同步、内存及规定重复规则",
+    "字幕像素对照",
+    "外观、非颜色状态、减弱动态效果与剩余双语代表流程",
+    "30分钟热稳态与QuickTime能耗对照",
+    "全矩阵元数据与原始证据完整性复核"
+  ],
+  "rawEvidence": {
+    "uiAndHumanObservationsSHA256": "8d146195315e53a3409ba14b43b4eac704a8f539633691a9da9fbe3ce996b867",
+    "sessionSHA256": "20dad098474a4324d5ff5ab0aae7284fd4113b8e522775dcf3455f5162d60594",
+    "restorationSHA256": "2df3bf9d6e255379e40fc40b3b17f5fb21f897678f91fe66c8a0d7cb2497d59e",
+    "observationRecordCount": 86,
+    "retention": "原始UI回执、截图、用户选项反馈、会话和测试容器均保存在本机私有目录。",
+    "screenshots": [
+      {
+        "name": "ui-screenshot-1.jpg",
+        "mimeType": "image/jpeg",
+        "sha256": "99b99aecd504a8f97b7891fbc2ec737ef95c4a29327c8ddffbe5098ea9b23ba2"
+      },
+      {
+        "name": "ui-screenshot-2.jpg",
+        "mimeType": "image/jpeg",
+        "sha256": "c7a66e380a84bda367112b7e73b3da5dc573dfcbd85d85a17908388678c58dfe"
+      },
+      {
+        "name": "ui-screenshot-3.jpg",
+        "mimeType": "image/jpeg",
+        "sha256": "fd21bf16e37a115a7602b7ada1c59cb6f82c9a78f3ae036a0d72b657e5959fed"
+      },
+      {
+        "name": "ui-screenshot-4.jpg",
+        "mimeType": "image/jpeg",
+        "sha256": "e583637fce944d8f770fea5bb16dc97216f6134f02a15537a3899e82ccc126aa"
+      }
+    ]
+  },
+  "rawEvidenceCommitted": false
+}
