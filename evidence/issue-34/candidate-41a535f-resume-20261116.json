@@ -240,8 +240,7 @@
     "historicalOriginalAndBackupStillPreserved": true
   },
   "remainingQualificationGaps": [
-    "自动发送旁白专用组合键的激活效果未核实；本轮通过项按实际普通键盘操作与用户听感记录。",
-    "Q34-P05完整旁白路径仍为PARTIAL；外部字幕选择、部分既有中文场景及全流程覆盖还需复核。",
+    "依照Issue #30，尚需确认VoiceOver开启时，不依赖鼠标或纯视觉信息完成文件缺失、重定位、恢复播放及对话框焦点返回的代表性闭环。本轮unsupported文件移除不代替该场景。",
     "核心与失败语料、24小时音频、字幕像素和同步、规定重复次数的性能资源、30分钟QuickTime能耗对照以及其他物理门槛尚未在本候选完整通过。"
   ],
   "rawEvidenceIndex": {
@@ -250,5 +249,15 @@
     "restorationVerificationSHA256": "ca272050a894a7b6ef2daee0f43590f129b05b6d8fcb282e1c7c3c4e0881838d",
     "rawObservationRecords": 177,
     "retention": "原始UI工具回执、用户选项反馈、备份及恢复证据均保留于本机私有目录；不提交媒体、用户容器或绝对路径。"
+  },
+  "inputToolObservation": {
+    "status": "OBSERVATION_ONLY_NOT_AN_ACCEPTANCE_GATE",
+    "observation": "自动发送旁白专用组合键未观察到菜单展开，普通空格能完成菜单操作；原因未确定。",
+    "interpretation": "Issue #30和Q34-P05没有要求固定组合键必须生效。以不依赖鼠标或纯视觉信息的实际可操作路径及正确朗读为准，不据此单独阻断已通过子场景。"
+  },
+  "scopeCorrection": {
+    "recordedAtUTC": "2026-11-15T17:20:02.497299+00:00",
+    "source": "重新对照Issue #30验收条款和Q34-P05模板",
+    "correction": "撤回特定旁白组合键、外部字幕单项和未指明中文复核作为独立新增门槛的表述；保留9项PASS，剩余VoiceOver缺口明确为文件缺失及重定位的无鼠标闭环。"
   }
 }
