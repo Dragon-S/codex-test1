@@ -1,0 +1,1029 @@
+{
+  "scope": "本机离线内部 MVP。下列场景共用该归档、环境与恢复记录。验收总结果按阻断项合取。",
+  "result": "FAIL",
+  "commit": "acf67f0bc4479fedc376afe5cdbf838c25356b50",
+  "candidateRecordSHA256": "26138e7d0efede6f0dcac872b822c4e2aaab4c9831612c517e0cf9ed2b8d212f",
+  "build": {
+    "builtAtUTC": "20261215T175022Z",
+    "configuration": "Release",
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "minimumMacOS": "14.0",
+    "executableSHA256": "fdde55aed6e2a71375457b6f288a86118ee73c15c7c2ccf080d7c2d8958eae00",
+    "dynamicClosureSHA256": "f4ba0fe6213b451d4cf4426d9da88bb08f969497d844844269c4ef0ba650cb5f",
+    "mpvVersion": "v0.41.0",
+    "ffmpegVersion": "n8.1.2",
+    "sourceLockSHA256": "d4196585029d4eb5cf928480ea05c25558982b5335d889cc5b473baacd16e34c",
+    "coreAudioPatchSHA256": "6d4ba0544c4a68c115c5cfa1ea08b0b96141a423eaac632f125ba6eb7e7f9b25",
+    "runtimeInputLockSHA256": "1f4316934b076f63c135bc27843fc0772df6af96c797f8ece27efac3f6ff6050",
+    "noticeLockSHA256": "53d1200502ec02c39399263b01c2205ad5753973fc1cde604b7b0a919b92afb8",
+    "headerLockSHA256": "f28b72470efc6eec5f31ac0774b823e476052def9aaa5af83bc7a1c6536b5c27",
+    "engineBuiltFromSource": false,
+    "xcode": "Xcode 27.3 Build version 27C47",
+    "hostMacOS": "27.2.1 (26B131)"
+  },
+  "automated": {
+    "swiftContracts": "PASS",
+    "appAndRealEngineContracts": "PASS",
+    "freshUserData": "PASS",
+    "populatedUserData": "PASS",
+    "signedLaunch": "PASS",
+    "swift": 95,
+    "xcode": 57,
+    "shell": 4,
+    "xcresult": {
+      "files": 143,
+      "sha256": "f57e046506328001519f29b254d1a5443919e80efae33fe580c6dea115de4507"
+    },
+    "treeHashMethod": "按相对路径排序，逐行拼接小写 SHA-256、两个空格、相对路径和 LF，再对 UTF-8 内容取 SHA-256，仅计普通文件。",
+    "recheck": "签名归档、补丁和 12 个动态库散列复核一致。引擎使用 27.2 SDK，归档使用 27.3 SDK，读取已校验的引擎快照。 清洁提交构建，严格签名复核通过。",
+    "regression": "48 kHz 纯音频修复前单声道进度断言失败，补丁后单声道、双声道均通过。同工具链启用补丁只改变 libmpv，重复构建 12 个规范化散列全部相同。"
+  },
+  "environment": {
+    "device": "Mac17,2 Apple M5 24 GB",
+    "macOS": "27.2.1 (26B131)",
+    "language": "系统简体中文，首个播放器进程为中文，随后各次为英文，QuickTime 为中文。",
+    "appearance": "深色",
+    "accessibility": "旁白、增强对比度和减弱动态效果关闭。",
+    "initial": "原用户容器备份后独立隔离，使用启用内部资格记录的新容器。单个播放器进程，外接电源。"
+  },
+  "Q34-P02": {
+    "result": "PASS",
+    "input": "day.m4a",
+    "initial": "空白数据，48 kHz 立体声静音 ALAC，共 86400 秒。",
+    "operation": "依次打开、存入列表、定位 12 小时、暂停、正常退出、重启后继续、定位至最后 5 秒，等到结尾后退出再打开。",
+    "expected": "时长和定位无溢出，续播保留有效位置，已播完条目再次打开从头播放。",
+    "observedSeconds": {
+      "open": 0.231496,
+      "midpoint": 43200.23149,
+      "saved": 43205.948791,
+      "resume": 43206.477228,
+      "ending": 86395.274162,
+      "endPaused": 86399.964798,
+      "reopen": 0.491797
+    },
+    "recovery": "重启后原条目处于暂停，播放从零附近开始。未连续播放 24 小时。",
+    "additional": "停在自然结尾时，直接按播放仍停在末尾。短 ALAC 也观察到相同现象。与重新打开条目分开记录。",
+    "evidence": "会话 1 至 3 的首个加载和界面观察第 2 至 14 条。"
+  },
+  "Q34-P07": {
+    "initial": "外接电源，先候选后 QuickTime。初始系统负载、热警告与温度字段见对照记录。",
+    "input": "power.mp4",
+    "operation": "同一 3840×2160 HEVC 30 fps、AAC 立体声静音输入，各 1800 秒，每 2 秒记录进程、每 60 秒记录系统。",
+    "expected": "候选 RSS ≤512 MiB，无系统热警告，平均系统能耗比 ≤2。",
+    "evidence": {
+      "retest4k": {
+        "startUTC": "2026-12-15T18:08:06.474845+00:00",
+        "endUTC": "2026-12-15T18:38:06.500635+00:00",
+        "elapsedSeconds": 1800.0097,
+        "processSamples": 901,
+        "systemSamples": 31,
+        "peakRSSMiB": 422.671875,
+        "energyDelta": 11199291,
+        "power": [
+          "Now drawing from 'AC Power'"
+        ],
+        "thermal": [
+          "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+        ],
+        "initialLoad": "{ 3.02 3.70 4.79 }",
+        "peak1minLoad": 4.36,
+        "peakBatteryTemperatureC": null,
+        "backgroundChanged": true,
+        "sha256": "554285a500223ea9f169ef9dd28eaec5dc55e53f4d78e497f957c657d3d62cf4"
+      },
+      "retestQT": {
+        "startUTC": "2026-12-15T18:41:01.379857+00:00",
+        "endUTC": "2026-12-15T19:11:01.405724+00:00",
+        "elapsedSeconds": 1800.008,
+        "processSamples": 901,
+        "systemSamples": 31,
+        "peakRSSMiB": 109.46875,
+        "energyDelta": 7618758,
+        "power": [
+          "Now drawing from 'AC Power'"
+        ],
+        "thermal": [
+          "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+        ],
+        "initialLoad": "{ 3.36 3.61 3.65 }",
+        "peak1minLoad": 3.76,
+        "peakBatteryTemperatureC": null,
+        "backgroundChanged": true,
+        "sha256": "a1ec2e3f12e220ebe52148f9e65873c8aad364217ae5b5a1d878f03c05773e47"
+      },
+      "ratio": 1.46996
+    },
+    "playback": {
+      "samples": 6665,
+      "position": [
+        18.467,
+        1819.296
+      ],
+      "elapsedSeconds": 1799.63,
+      "decoderDelta": 0,
+      "outputDelta": 0,
+      "largestOutputIncrement": 0,
+      "avSyncSamples": 6665,
+      "maxAbsAVms": 21.36,
+      "session": 4,
+      "loadID": 1,
+      "monitorSHA256": "554285a500223ea9f169ef9dd28eaec5dc55e53f4d78e497f957c657d3d62cf4",
+      "startUTC": "2026-12-15T18:08:06.474845+00:00",
+      "endUTC": "2026-12-15T18:38:06.500635+00:00",
+      "monitorSeconds": 1800.0095,
+      "rssSamples": 901,
+      "maxRSSMiB": 422.6719,
+      "maxSampleGapMs": 318.476,
+      "firstFrameMs": 362.168
+    },
+    "method": "用每段 AccumulatedSystemEnergyConsumed 计数增量分别除以单调时钟窗口长度后求比。热状态用 pmset -g therm。 仅按本轮模板评价 RSS、系统热警告与能耗比。",
+    "limits": "温度传感器数值不可用。后台进程有变化。播放器记录未暴露实际硬解路径。QuickTime 的播放时间线从 0 前进至约 1915 秒，独立已用时间文本停在 00:02。仅评本次整机窗口。",
+    "recovery": "两个播放器顺序退出，采样和防休眠任务结束。",
+    "result": "PASS"
+  },
+  "Q34-B03": {
+    "result": "FAIL",
+    "operation": "1080p H.264/AAC 的 steady.mp4 分别在三个新进程播放，每轮取 600 秒。4K 取 P07 的 1800 秒。每 2 秒读取一次 RSS，在同一单调时钟窗口取稳态播放样本。启动及主动定位后首秒均不在窗口内。",
+    "hd": [
+      {
+        "samples": 2214,
+        "position": [
+          22.542,
+          622.78
+        ],
+        "elapsedSeconds": 599.83,
+        "decoderDelta": 0,
+        "outputDelta": 0,
+        "largestOutputIncrement": 0,
+        "avSyncSamples": 2214,
+        "maxAbsAVms": 21.37,
+        "session": 5,
+        "loadID": 1,
+        "monitorSHA256": "a1d19c9ba6c82d33dc61108d058b3197c2af2302d53429637559c49f8374a19f",
+        "startUTC": "2026-12-15T19:14:44.267672+00:00",
+        "endUTC": "2026-12-15T19:24:44.274159+00:00",
+        "monitorSeconds": 600.0005,
+        "rssSamples": 301,
+        "maxRSSMiB": 211.8594,
+        "maxSampleGapMs": 310.304,
+        "firstFrameMs": 285.71
+      },
+      {
+        "samples": 2213,
+        "position": [
+          16.292,
+          616.572
+        ],
+        "elapsedSeconds": 599.87,
+        "decoderDelta": 0,
+        "outputDelta": 0,
+        "largestOutputIncrement": 0,
+        "avSyncSamples": 2213,
+        "maxAbsAVms": 17.306,
+        "session": 6,
+        "loadID": 1,
+        "monitorSHA256": "1ab02cbbb05ea5f1800fd3a2e0f529553377ce29e3c5c676e12e0cf0949d46df",
+        "startUTC": "2026-12-15T19:27:04.000092+00:00",
+        "endUTC": "2026-12-15T19:37:04.009756+00:00",
+        "monitorSeconds": 600.0031,
+        "rssSamples": 301,
+        "maxRSSMiB": 206.3125,
+        "maxSampleGapMs": 301.136,
+        "firstFrameMs": 240.488
+      },
+      {
+        "samples": 2210,
+        "position": [
+          17.542,
+          617.822
+        ],
+        "elapsedSeconds": 599.871,
+        "decoderDelta": 0,
+        "outputDelta": 0,
+        "largestOutputIncrement": 0,
+        "avSyncSamples": 2210,
+        "maxAbsAVms": 21.342,
+        "session": 7,
+        "loadID": 1,
+        "monitorSHA256": "d545ac8d6ff8915d477eb6ff9905dae2b43f02ef250ab4c758fc3ba1e7947251",
+        "startUTC": "2026-12-15T19:37:59.296663+00:00",
+        "endUTC": "2026-12-15T19:47:59.313380+00:00",
+        "monitorSeconds": 600.0091,
+        "rssSamples": 301,
+        "maxRSSMiB": 209.5781,
+        "maxSampleGapMs": 352.644,
+        "firstFrameMs": 234.752
+      }
+    ],
+    "thermal": "Q34-P07.playback",
+    "pureAudio": {
+      "session": 2,
+      "input": "day.m4a",
+      "peakRSSMiB": 188.109,
+      "method": "进程每 0.4 秒采样。取加载 1 秒后至本次播放最后一条引擎记录，短时结果。"
+    },
+    "seek": {
+      "input": "steady.mp4",
+      "session": 7,
+      "loadID": 1,
+      "expected": "10 秒定位 P95 ≤500 ms，每次 ≤1000 ms。",
+      "operation": "第三轮稳态窗口结束后，同进程播放中以左右键执行三轮，每轮向前和向后各 10 次。以本次加载的第 1 个 seek_requested 为序号 1。前 30 个为启动、手动设点、快速连按与节奏预试，另两次复位序号 51、72 也不计。快速连按存在请求合并。",
+      "method": "每次从 seek_requested 到下一次 playback_restart，必须在另一条定位请求之前完成。按单调毫秒配对，每轮独立升序取第 19 个，不做插值。第三轮最后一批界面读取超时，原始事件中六对请求及恢复均在。",
+      "rounds": [
+        {
+          "round": 1,
+          "firstSeekOrdinal": 31,
+          "n": 20,
+          "p95Ms": 709.54,
+          "maximumMs": 739.309,
+          "above500ms": 8,
+          "minSpacingMs": 1722.65,
+          "restartMs": [
+            294.443,
+            335.55,
+            85.988,
+            72.881,
+            482.76,
+            446.16,
+            572.081,
+            577.57,
+            607.971,
+            701.047,
+            739.309,
+            496.59,
+            624.423,
+            59.811,
+            147.429,
+            280.083,
+            454.341,
+            618.802,
+            709.54,
+            60.666
+          ],
+          "restartPositionSeconds": [
+            356.879964,
+            377.901367,
+            395.881022,
+            416.797689,
+            444.06901,
+            455.152344,
+            466.548665,
+            477.673665,
+            488.756999,
+            499.819987,
+            490.694987,
+            497.944987,
+            489.02832,
+            480.069987,
+            471.65332,
+            463.173665,
+            454.590332,
+            445.923665,
+            446.965332,
+            437.81901
+          ]
+        },
+        {
+          "round": 2,
+          "firstSeekOrdinal": 52,
+          "n": 20,
+          "p95Ms": 679.797,
+          "maximumMs": 765.046,
+          "above500ms": 7,
+          "minSpacingMs": 1783.26,
+          "restartMs": [
+            599.736,
+            679.797,
+            678.452,
+            765.046,
+            234.705,
+            276.463,
+            297.12,
+            394.587,
+            386.117,
+            540.543,
+            622.697,
+            326.915,
+            497.132,
+            599.148,
+            71.507,
+            195.122,
+            271.515,
+            468.317,
+            209.312,
+            365.762
+          ],
+          "restartPositionSeconds": [
+            190,
+            201.106608,
+            212.211344,
+            223.253011,
+            248.940999,
+            260.399333,
+            271.795654,
+            283.212321,
+            294.545654,
+            305.941976,
+            297.066976,
+            400.506022,
+            391.839355,
+            382.881022,
+            374.026367,
+            365.568034,
+            356.984701,
+            348.318034,
+            355.943034,
+            347.401367
+          ]
+        },
+        {
+          "round": 3,
+          "firstSeekOrdinal": 73,
+          "n": 20,
+          "p95Ms": 558.548,
+          "maximumMs": 609.667,
+          "above500ms": 6,
+          "minSpacingMs": 1760.3,
+          "restartMs": [
+            324.871,
+            378.937,
+            422.495,
+            514.5,
+            494.231,
+            508.678,
+            537.704,
+            117.036,
+            201.853,
+            225.509,
+            414.45,
+            489.395,
+            609.667,
+            52.133,
+            546.193,
+            67.181,
+            162.185,
+            232.033,
+            405.373,
+            558.548
+          ],
+          "restartPositionSeconds": [
+            207.503011,
+            218.878011,
+            230.294678,
+            241.690999,
+            252.732666,
+            263.857666,
+            275.003988,
+            300.816976,
+            312.316976,
+            323.691976,
+            315.129964,
+            306.275309,
+            297.400309,
+            288.483643,
+            296.608643,
+            287.775309,
+            279.358643,
+            270.878988,
+            262.337321,
+            253.462321
+          ]
+        }
+      ],
+      "previousKeyframe": "对恢复位置减去不晚于该位置的最近视频关键包 PTS，分箱左闭右开。来自 ffprobe 的包标记，关联统计不证明因果。",
+      "distanceBands": [
+        {
+          "rangeSeconds": [
+            0,
+            2
+          ],
+          "n": 7,
+          "medianMs": 67.181,
+          "above500": 0
+        },
+        {
+          "rangeSeconds": [
+            2,
+            4
+          ],
+          "n": 8,
+          "medianMs": 198.488,
+          "above500": 0
+        },
+        {
+          "rangeSeconds": [
+            4,
+            6
+          ],
+          "n": 10,
+          "medianMs": 295.781,
+          "above500": 0
+        },
+        {
+          "rangeSeconds": [
+            6,
+            8
+          ],
+          "n": 18,
+          "medianMs": 475.538,
+          "above500": 4
+        },
+        {
+          "rangeSeconds": [
+            8,
+            10
+          ],
+          "n": 15,
+          "medianMs": 609.667,
+          "above500": 15
+        },
+        {
+          "rangeSeconds": [
+            10,
+            12
+          ],
+          "n": 2,
+          "medianMs": 752.178,
+          "above500": 2
+        }
+      ]
+    },
+    "limits": "采样不能替代听感、正确首帧或同步观感。未覆盖每类样本的所有重复操作、界面反馈及音轨切换、暂停恢复、字幕同步时限。主动定位阶段有掉帧，不纳入稳态。"
+  },
+  "Q34-P01": {
+    "result": "PASS",
+    "initial": "隔离容器，单播放器，系统打开面板，加载本机合成与登记的公开语料。",
+    "operation": "按清单逐项打开，检查名称、时长、轨道、打开事件和播放进度。另选择三种外部字幕。",
+    "expected": "核心容器、编码、帧率和时长边界可加载并进入播放，轨道和字幕可选。",
+    "evidence": [
+      {
+        "input": "day.m4a",
+        "session": 3,
+        "loadID": 1,
+        "fileLoadedMs": 65.465,
+        "playbackRestartMs": 153.878,
+        "firstFrameRenderedMs": null,
+        "samples": 94
+      },
+      {
+        "input": "audio-alac.m4a",
+        "session": 3,
+        "loadID": 2,
+        "fileLoadedMs": 12.053,
+        "playbackRestartMs": 51.865,
+        "firstFrameRenderedMs": null,
+        "samples": 19
+      },
+      {
+        "input": "01-test-tone.wav",
+        "session": 3,
+        "loadID": 3,
+        "fileLoadedMs": 15.504,
+        "playbackRestartMs": 39.033,
+        "firstFrameRenderedMs": null,
+        "samples": 31
+      },
+      {
+        "input": "audio-mp3.mp3",
+        "session": 3,
+        "loadID": 4,
+        "fileLoadedMs": 6.711,
+        "playbackRestartMs": 54.607,
+        "firstFrameRenderedMs": null,
+        "samples": 18
+      },
+      {
+        "input": "audio-aac.m4a",
+        "session": 3,
+        "loadID": 5,
+        "fileLoadedMs": 9.761,
+        "playbackRestartMs": 10.043,
+        "firstFrameRenderedMs": null,
+        "samples": 18
+      },
+      {
+        "input": "audio-wav-24bit.wav",
+        "session": 3,
+        "loadID": 6,
+        "fileLoadedMs": 12.02,
+        "playbackRestartMs": 33.029,
+        "firstFrameRenderedMs": null,
+        "samples": 18
+      },
+      {
+        "input": "audio-flac.flac",
+        "session": 3,
+        "loadID": 7,
+        "fileLoadedMs": 12.98,
+        "playbackRestartMs": 13.08,
+        "firstFrameRenderedMs": null,
+        "samples": 18
+      },
+      {
+        "input": "audio-opus.ogg",
+        "session": 3,
+        "loadID": 8,
+        "fileLoadedMs": 5.85,
+        "playbackRestartMs": 6.214,
+        "firstFrameRenderedMs": null,
+        "samples": 18
+      },
+      {
+        "input": "webm-vp9-opus-1080p5994.webm",
+        "session": 3,
+        "loadID": 9,
+        "fileLoadedMs": 5.751,
+        "playbackRestartMs": 185.733,
+        "firstFrameRenderedMs": 214.959,
+        "samples": 24
+      },
+      {
+        "input": "video-vfr-h264.mkv",
+        "session": 3,
+        "loadID": 10,
+        "fileLoadedMs": 19.329,
+        "playbackRestartMs": 35.712,
+        "firstFrameRenderedMs": 35.736,
+        "samples": 46
+      },
+      {
+        "input": "video-long-gop-h264.mkv",
+        "session": 3,
+        "loadID": 11,
+        "fileLoadedMs": 40.793,
+        "playbackRestartMs": 40.861,
+        "firstFrameRenderedMs": 40.871,
+        "samples": 45
+      },
+      {
+        "input": "test5.mkv",
+        "session": 3,
+        "loadID": 12,
+        "fileLoadedMs": 27.01,
+        "playbackRestartMs": 77.366,
+        "firstFrameRenderedMs": 47.652,
+        "samples": 170
+      },
+      {
+        "input": "test6.mkv",
+        "session": 3,
+        "loadID": 14,
+        "fileLoadedMs": 8.707,
+        "playbackRestartMs": 17.456,
+        "firstFrameRenderedMs": 17.487,
+        "samples": 192
+      },
+      {
+        "input": "test7.mkv",
+        "session": 3,
+        "loadID": 15,
+        "fileLoadedMs": 32.33,
+        "playbackRestartMs": 35.213,
+        "firstFrameRenderedMs": 35.244,
+        "samples": 130
+      },
+      {
+        "input": "test8.mkv",
+        "session": 3,
+        "loadID": 16,
+        "fileLoadedMs": 30.318,
+        "playbackRestartMs": 36.953,
+        "firstFrameRenderedMs": 36.976,
+        "samples": 70
+      },
+      {
+        "input": "power.mp4",
+        "session": 4,
+        "loadID": 1,
+        "fileLoadedMs": 31.326,
+        "playbackRestartMs": 362.151,
+        "firstFrameRenderedMs": 362.168,
+        "samples": 7107
+      },
+      {
+        "input": "steady.mp4",
+        "session": 7,
+        "loadID": 1,
+        "fileLoadedMs": 9.615,
+        "playbackRestartMs": 234.678,
+        "firstFrameRenderedMs": 234.752,
+        "samples": 5883
+      },
+      {
+        "input": "layers.mkv",
+        "session": 7,
+        "loadID": 2,
+        "fileLoadedMs": 70.861,
+        "playbackRestartMs": 71.143,
+        "firstFrameRenderedMs": 71.179,
+        "samples": 111
+      },
+      {
+        "input": "supsample.mkv",
+        "session": 7,
+        "loadID": 3,
+        "fileLoadedMs": 15.345,
+        "playbackRestartMs": 42.459,
+        "firstFrameRenderedMs": 42.506,
+        "samples": 38
+      },
+      {
+        "input": "text.mp4",
+        "session": 7,
+        "loadID": 4,
+        "fileLoadedMs": 20.903,
+        "playbackRestartMs": 69.304,
+        "firstFrameRenderedMs": 69.341,
+        "samples": 47
+      },
+      {
+        "input": "hevc.mov",
+        "session": 7,
+        "loadID": 5,
+        "fileLoadedMs": 13.606,
+        "playbackRestartMs": 79.555,
+        "firstFrameRenderedMs": 79.59,
+        "samples": 46
+      },
+      {
+        "input": "ntsc.mov",
+        "session": 7,
+        "loadID": 6,
+        "fileLoadedMs": 13.025,
+        "playbackRestartMs": 40.998,
+        "firstFrameRenderedMs": 41.021,
+        "samples": 45
+      },
+      {
+        "input": "short.mov",
+        "session": 7,
+        "loadID": 7,
+        "fileLoadedMs": 12.691,
+        "playbackRestartMs": 55.233,
+        "firstFrameRenderedMs": 12.828,
+        "samples": 4
+      },
+      {
+        "input": "sixty.mp4",
+        "session": 7,
+        "loadID": 8,
+        "fileLoadedMs": 11.476,
+        "playbackRestartMs": 58.483,
+        "firstFrameRenderedMs": 58.503,
+        "samples": 32
+      },
+      {
+        "input": "ten.mp4",
+        "session": 7,
+        "loadID": 9,
+        "fileLoadedMs": 32.503,
+        "playbackRestartMs": 54.434,
+        "firstFrameRenderedMs": 54.472,
+        "samples": 46
+      },
+      {
+        "input": "multi.mkv",
+        "session": 7,
+        "loadID": 10,
+        "fileLoadedMs": 12.807,
+        "playbackRestartMs": 42.355,
+        "firstFrameRenderedMs": 42.395,
+        "samples": 133
+      },
+      {
+        "input": "04-tracks-subtitles.mkv",
+        "session": 7,
+        "loadID": 11,
+        "fileLoadedMs": 84.856,
+        "playbackRestartMs": 86.925,
+        "firstFrameRenderedMs": 86.951,
+        "samples": 580
+      },
+      {
+        "input": "fraction.mp4",
+        "session": 10,
+        "loadID": 7,
+        "fileLoadedMs": 10.609,
+        "playbackRestartMs": 68.152,
+        "firstFrameRenderedMs": 68.195,
+        "samples": 45
+      },
+      {
+        "input": "vfr.mp4",
+        "session": 10,
+        "loadID": 8,
+        "fileLoadedMs": 21.5,
+        "playbackRestartMs": 38.87,
+        "firstFrameRenderedMs": 38.895,
+        "samples": 87
+      }
+    ],
+    "external": [
+      "external-sample.srt",
+      "external-sample.ass",
+      "external-sample.ssa"
+    ],
+    "observations": [
+      "8 份独立音频均有时间推进。视频均记录首帧。1 秒 MOV 回读时已暂停在 0.8 秒，内部有 4 个采样。",
+      "会话 3 的 test6.mkv 有两次加载，13 号在零点仅一条采样，14 号定位 71 秒后推进至末段。会话 7 的数字从该进程启动时起计。",
+      "multi.mkv 三条音轨均进入播放。04-tracks-subtitles.mkv 从 eng 切至 zho。外部 SRT、ASS、SSA 在 vfr.mp4 的 2 秒处逐一选中，最后恢复播放。",
+      "视频包括 23.976、24、25、29.97、50、59.94 fps、8/10 位 HEVC、长 GOP 和 VFR。vfr.mp4 实际包间隔有 16、17、33、34、50 毫秒。",
+      "04-tracks-subtitles.mkv 切换瞬间的 SRT 画面未见字幕，暂停重选后的第 20 秒可见完整两行。切换时延另属 B03。"
+    ],
+    "recovery": "切换样本或退出，原输入未修改。",
+    "limits": "仅评所列核心格式功能。会话按 session_started 顺序编号，文件由界面操作顺序对应。加载到渲染事件不代表正确首帧或可听声。未读取个人日常媒体。"
+  },
+  "Q34-B04": {
+    "result": "PASS",
+    "session": 7,
+    "operation": "固定在 2 秒，依次选择内嵌 ASS、SSA 和独立 PGS 样本的字幕，读取播放器帧缓冲 PNG。附 MP4 文本与 SRT 对照。",
+    "frames": [
+      {
+        "sequence": 1,
+        "loadID": 2,
+        "input": "layers.mkv",
+        "positionSeconds": 2.021,
+        "sha256": "5e96ffafad9c2910b35797a41f9ef949e72f29f2e245d8d83a15c966aaa5c935",
+        "observed": "ASS 顶部黄字加粗，下方两行白字描边，两层同时可见。"
+      },
+      {
+        "sequence": 2,
+        "loadID": 2,
+        "input": "layers.mkv",
+        "positionSeconds": 2.021,
+        "sha256": "b50b5c06e558a9c1e6d57578ec218071f3bbab0af6c544f7524c18de5e99a06b",
+        "observed": "SSA 底部居中白字描边，明确换行。源为 SSA，封装后 ffprobe 将两轨均列为 ass。"
+      },
+      {
+        "sequence": 3,
+        "loadID": 3,
+        "input": "supsample.mkv",
+        "positionSeconds": 2.002,
+        "sha256": "adcfe571ee91d43531f1faa4eb04100cdd8d4c211edf74831a2dabb1fdfbd9a5",
+        "observed": "PGS 白底下方居中红色斜体、深色描边。"
+      },
+      {
+        "sequence": 4,
+        "loadID": 4,
+        "input": "text.mp4",
+        "positionSeconds": 1.5015,
+        "sha256": "e8718ed9266af2d0cf816b2829770f0ecfa1942a27ab9fa3926aadf221accbd8",
+        "observed": "MP4 文本字幕底部两行中文。"
+      },
+      {
+        "sequence": 5,
+        "loadID": 11,
+        "input": "04-tracks-subtitles.mkv",
+        "positionSeconds": 107.292,
+        "sha256": "6fac6d8c939fbbf1f6109bc017c21a4addab95bb736a8f90730cd36ae4989c57",
+        "observed": "切换时的首张 SRT 画面未见文字。"
+      },
+      {
+        "sequence": 6,
+        "loadID": 11,
+        "input": "04-tracks-subtitles.mkv",
+        "positionSeconds": 20,
+        "sha256": "ca7178c12ddb7d8e12a330b94bfd6359ff2a6306a2b2bf53cdf1de4b8d560773",
+        "observed": "暂停后关闭再选，底部中英文双行可见。"
+      }
+    ],
+    "limits": "固定帧只证明该帧可见内容。未判定整个播放过程的字幕同步和切换时延。"
+  },
+  "diagnostics": {
+    "seekProbe": "独立程序链接归档动态库，音视频输出均设为 null。对三组各 20 个播放器实际恢复位置执行 absolute+exact，分别按产品配置使用 videotoolbox-copy 和禁用硬解。每次确认解码器、1920 宽及实际 hwdec-current。首版实验未正确配置软件回退且读不到实际路径，已排除。此处耗时不代替真实显示和音频恢复。",
+    "seek": [
+      {
+        "round": 1,
+        "decoder": "videotoolbox-copy",
+        "n": 20,
+        "p95Ms": 707.629,
+        "maxPositionDifferenceMs": 63.07
+      },
+      {
+        "round": 1,
+        "decoder": "no",
+        "n": 20,
+        "p95Ms": 81.42,
+        "maxPositionDifferenceMs": 63.07
+      },
+      {
+        "round": 2,
+        "decoder": "no",
+        "n": 20,
+        "p95Ms": 74.119,
+        "maxPositionDifferenceMs": 64.941
+      },
+      {
+        "round": 2,
+        "decoder": "videotoolbox-copy",
+        "n": 20,
+        "p95Ms": 610.217,
+        "maxPositionDifferenceMs": 64.941
+      },
+      {
+        "round": 3,
+        "decoder": "videotoolbox-copy",
+        "n": 20,
+        "p95Ms": 629.524,
+        "maxPositionDifferenceMs": 62.988
+      },
+      {
+        "round": 3,
+        "decoder": "no",
+        "n": 20,
+        "p95Ms": 65.389,
+        "maxPositionDifferenceMs": 62.988
+      }
+    ],
+    "errorProbe": "另一独立程序以同一闭包禁用硬解和真实音视频输出。未知编码和损坏索引均返回 MPV_ERROR_NOTHING_TO_PLAY，MPVClient.failureForError 将该值统一映射成无法读取。生产记录没有底层错误码，以下原始码仅来自探针。"
+  },
+  "Q34-P03": {
+    "result": "FAIL",
+    "initial": "可正常播放的隔离候选。异常输入均为单独测试文件。",
+    "operation": "逐份打开或挂载字幕，观察错误和可用操作，复测分类，恢复正常输入。",
+    "expected": "无法打开的文件在 5 秒内停止尝试，区分无法读取、不支持和损坏。损坏字幕不阻断媒体。",
+    "method": "界面操作开始至首次取得对应界面状态的墙钟差，含工具往返，仅作该次上界。表内时间包括成功启动、轨道提示或暂停状态，不能都解释成错误耗时。位置以界面及引擎原始观察为准。",
+    "cases": [
+      {
+        "input": "unknown.mkv",
+        "setup": "只替换长 GOP 样本的 CodecID 为 V_TEST0/ZZZ/XXX，应提示不支持。",
+        "observed": "无法读取文件，重试相同。原文件可播放。",
+        "observationUpperBoundMs": 1019,
+        "sessionAndLoadIDs": "10/2–4",
+        "independentEndError": -16
+      },
+      {
+        "input": "damaged-index.mp4",
+        "setup": "对 fraction.mp4 保留 moov 头，将其负载清零。应提示文件内容损坏。",
+        "observed": "无法读取文件，重试相同。原文件可播放。",
+        "observationUpperBoundMs": 940,
+        "sessionAndLoadIDs": "10/5–7",
+        "independentEndError": -16
+      },
+      {
+        "input": "damaged-truncated.webm",
+        "setup": "只保留 WebM 开头 131072 字节，头中时长仍为 6 秒。",
+        "observed": "出现首帧，约 0.033 秒显示暂停，按播放后仍暂停在 0.1945 秒，无损坏提示。引擎探针报告文件不完整并正常结束。",
+        "observationUpperBoundMs": 924,
+        "sessionAndLoadIDs": "7/18",
+        "independentEndError": 0
+      },
+      {
+        "input": "gap.mkv",
+        "setup": "第 3 秒开始人为增加 4 秒时间戳空隙。",
+        "observed": "从 1.625 秒推进至 8.333 秒，最后记录 11.958 秒。未见打开失败。",
+        "observationUpperBoundMs": 3439,
+        "sessionAndLoadIDs": "7/19",
+        "independentEndError": null
+      },
+      {
+        "input": "forged-extension.mp4",
+        "setup": "以 MP4 扩展名打开有效 MP3。",
+        "observed": "按音频播放至 4.87 秒，出现硬解失败及软件回退提示。",
+        "observationUpperBoundMs": 1158,
+        "sessionAndLoadIDs": "7/20–21",
+        "independentEndError": null
+      },
+      {
+        "input": "broken.srt",
+        "setup": "给暂停的双语样本选择含非法时间与字节的外部字幕。",
+        "observed": "显示轨道提示并保留原字幕。播放从 20.542 秒推进至 31.208 秒。",
+        "observationUpperBoundMs": 895,
+        "sessionAndLoadIDs": "7/11",
+        "independentEndError": null
+      },
+      {
+        "input": "denied.wav",
+        "setup": "专用 WAV 设为 0000，重启后播放。",
+        "observed": "两次都出现文件缺失对话框，取消后状态为无法读取文件。恢复权限重试和重新定位均成功。",
+        "observationUpperBoundMs": 818,
+        "sessionAndLoadIDs": "8/1–2、9/1–2",
+        "independentEndError": null
+      },
+      {
+        "input": "05-corrupt.mp4",
+        "setup": "42 字节不可识别内容，仅用于格式不支持路径。",
+        "observed": "提示媒体不支持。从列表移除后显示已停止，源文件仍在。",
+        "observationUpperBoundMs": 827,
+        "sessionAndLoadIDs": "7/12、22",
+        "independentEndError": -17
+      },
+      {
+        "input": "unknown.avi",
+        "setup": "兼容性观察，FourCC 从 FMP4 改为 ZQ99。",
+        "observed": "无法读取文件。重试相同。原版 fourcc.avi 可软件解码。",
+        "observationUpperBoundMs": 812,
+        "sessionAndLoadIDs": "7/13–17",
+        "independentEndError": -16
+      }
+    ],
+    "evidence": "界面记录第 117–154 条及对应会话，独立探针另存。",
+    "recovery": "恢复专用副本权限，正常文件重新打开，所有输入哈希未变。"
+  },
+  "Q34-B05": {
+    "result": "FAIL",
+    "reason": "P03 已覆盖七类输入，未知编码和损坏索引未正确区分，截断文件早停未提示。"
+  },
+  "Q34-B08": {
+    "result": "PASS",
+    "initial": "专用 WAV 副本 0644，经系统面板打开并存为独立条目，暂停于 24.629375 秒。",
+    "operation": "退出，撤销副本读权限，重启播放并取消。恢复后重试。再退出并撤销，重启后打开重新定位面板，恢复权限并重选同一文件。暂停后退出并重启。",
+    "expected": "权限丢失可操作，取消不丢失条目。恢复同一引用及位置，重启后书签可读。",
+    "observed": "两次分别在 818 和 861 毫秒内出现文件缺失与恢复选项。第一次恢复重试读到 24.860456 秒。第二次由 31.765313 秒恢复至 32.259644 秒，焦点返回播放器。空格暂停在 41.637498 秒，下次重启直接读到 41.865505 秒，无额外提示。",
+    "evidence": "会话 7 加载 23 至会话 10 加载 1，界面记录第 135–149 条及权限清单。",
+    "recovery": "副本 0644，内容哈希不变。归档带只读用户选择文件权限。未开启旁白。"
+  },
+  "remaining": "新候选的媒体键、键盘和全屏、VoiceOver、外观和动态效果、双语完整路径、性能重复与同步、全矩阵字段和原始证据总复核尚未全部完成。旧候选的通过结果独立保留。",
+  "inputs": {
+    "01-test-tone.wav": "5ccefa36a4d682b3654e8cdac3c9f05c0f178a9c6c1747ec6c9e91d798df30c3",
+    "04-tracks-subtitles.mkv": "760fd2783807478c8540b5049e114a9c60a3ced90bb6150b0051be52be64d761",
+    "05-corrupt.mp4": "321e1812c764ab36748c716c8efb5cd628e6af46c7324c408453cd60781712cf",
+    "audio-aac.m4a": "bd0bc7ac571179abfa45f82a1977642770247ca6c17f70f8ea37df48d10c5c8f",
+    "audio-alac.m4a": "fdb6001cf473e261e70fec8ad2d05a66f30f5d95696b0f0ce193bb9fa47d7e39",
+    "audio-flac.flac": "7232158d4cd588f22ba87460d5b4c1b1ec7d0253c448651af16f0d1b8f7338b4",
+    "audio-mp3.mp3": "7a3d858e5f976d91def4f7d3fbdd1d1af78cb3c33df3bee7c13ab39396f74a81",
+    "audio-opus.ogg": "7cc3e9dd4587b8487d7ec78e54ad619519428519b9f67922b25d79295a2e1c00",
+    "audio-wav-24bit.wav": "7cb966a2f455e83b658379ef39decf259a90479fa5d904da54c4a81528af64b2",
+    "broken.srt": "e883622a832f0eff98acf4092460a3bf0bbc951adb460630fd83b4597d208443",
+    "damaged-index.mp4": "754928d1a791bf1fd9b190aa5437247a181d4f0066829570c7d654cab7ce2fa1",
+    "damaged-truncated.webm": "ed93ed320a1cdba88ebfa4d3d874c266d34a58452bd6486fb5603d28d1e53f66",
+    "day.m4a": "db86ca29291cea1b899eda7f24124e380d1249d3b53b9fb86308488a37e54e45",
+    "denied.wav": "5ccefa36a4d682b3654e8cdac3c9f05c0f178a9c6c1747ec6c9e91d798df30c3",
+    "external-sample.ass": "25e46ae5d7e6f19f62e7a3956dcbd804046ce995136934d8a549b1da89a2ac11",
+    "external-sample.srt": "0cd7f6eb74fc74285fa42caf350217eaa7c50510e18a2447112e5a592be9c7cb",
+    "external-sample.ssa": "aeae967c27120433bddc73e8dccb568afad47f2d106f8adc54a319ba47cddf03",
+    "forged-extension.mp4": "7a3d858e5f976d91def4f7d3fbdd1d1af78cb3c33df3bee7c13ab39396f74a81",
+    "fourcc.avi": "2c6e9702cfb71bea30ec471e6d19381502f5c4296fb1adbadd89ab4b69a9becb",
+    "fraction.mp4": "38be1e05c587e2fb0f17973aa9afb8aad18d89bd9189b05cedbb0b8f2fcf3a6a",
+    "gap.mkv": "e38c2aa27e209336e38385595f2472695cd21939bd5e2fcaf4317d48d628407c",
+    "hevc.mov": "b62321f1becda44842e4c678bdd3cf0c6b02acdb9f9989348d382eaf300b35e1",
+    "layers.mkv": "95a0895a880d4e361808fd0eeacff771a48ef01c4477fb4d3d384aed7a4ada1a",
+    "multi.mkv": "a90f128a6950011b2a9b8d458c5b368829c14a633c2cdd45f475530fbbd3ae1e",
+    "ntsc.mov": "72c42660e6ed7affaa19212685c55f18d30af1d3c41ee4a581e8a36ece9488f7",
+    "power.mp4": "9e35b5d3250433849b09463077666035373c5e15d5d5d3d414f0e899bbda70e4",
+    "short.mov": "be601a2859889c4e306197d3d6945d5d121d131bfd51916f806dd951950fe8fa",
+    "sixty.mp4": "99c8ac9fb3770f12aed65ce2b4d9c8ea56322a2806ee53c434591e14a3d281ce",
+    "steady.mp4": "3a41e8ba08bf5a512a611928df60e53fcf3d260b8a8562cd489bf764ae2b7e05",
+    "supsample.mkv": "e6c8f93f57d0371603704d7e7b16933e6c4c5df669da42b42a2a84de881e0f27",
+    "ten.mp4": "63e5d05c2dca891220b5948892bc9e778673047686abc088760b677a216e2450",
+    "test5.mkv": "92acdc33bb0b5d7a4d9b0d6ca792230a78c786a30179dc9999cee41c28642842",
+    "test6.mkv": "7cad84b434116e023d340dd584ac833b93f03fb1bd7ea2727fa45de50af0abb9",
+    "test7.mkv": "95b21c92ad5a4fe00914ff5009e2a64f12fd4c5fb9cb1c3c888ab50bf0ffe483",
+    "test8.mkv": "9dddcd1550b814dae44d62e2b9f27c0eca31d5e190df2220cbf7492e3d6c63da",
+    "text.mp4": "f269cf3f46b79b12245f0604962e49ae38fcf82c1bb07ddfc663d5d1bbb640ed",
+    "unknown.avi": "63cbe227a67cdcb9f3c3047157231a810818bda5055baeef6c2e7a95dc98c3aa",
+    "unknown.mkv": "70453e3758791aa081add543b266bfc8e0fd150de6936085bb1f684300f2c8b6",
+    "vfr.mp4": "6c8b35ba6a06c8e9e7193901f37b51dfa19f867934ff645c92be3654f1e9194e",
+    "video-long-gop-h264.mkv": "1e98874fd41bd155f4364259b2063488a266254b35b89fbd6a36236b7cb9475c",
+    "video-vfr-h264.mkv": "fca05658d635507da845b95a315deee5363d68c00106da02c728135c4200d986",
+    "webm-vp9-opus-1080p5994.webm": "74163eac4629529e46f98db6bad0f2b1d8e35b7face9412bc253183e1cc8f4f2"
+  },
+  "generation": [
+    "合成和公开语料登记见 b73cd45 的 prototypes/libmpv-corpus-probe。test5–8 与 supsample.mkv 于本地 2026-12-15 下载并与登记的公开源 SHA-256 核对，仅用于本机测试。另保留 ffprobe 清单。",
+    "FFmpeg 8.1.2。day.m4a 是 48 kHz 双声道静音 ALAC。steady.mp4 和 power.mp4 为 32 秒 testsrc2 及静音 AAC 无重编码循环封装到 672 秒与 1920 秒，分别为 1080p24 H.264 ultrafast CRF 22、4K30 HEVC hvc1 12M。",
+    "layers.mkv 原样封装外部 ASS 与 SSA 源，text.mp4 和 hevc.mov 将 SRT 转为 mov_text。vfr.mp4 复制 VFR MKV 视频和 ten.mp4 音轨。multi.mkv 以十位 HEVC、AAC 另加 FLAC 和 Opus。"
+  ],
+  "rawSHA256": {
+    "candidate-3.log": "e73d55bff52c6d720d4dd3a6d4e8a3eca1dc43f294c4ecc1e355b022a8aad4cc",
+    "red.log": "43e33c44cdeed8172e80ed19bea9b7e88480c6b34720a98a0358f3c29b516bfa",
+    "green.log": "69742e017ae473099d2b691d71711e15c01926819d99cb5c21814972e334dd3f",
+    "layout9.log": "4fb47f8e501fa8031262d50a14cc9f9c9660209c4422a5f9e84cb7a9a3c9cca6",
+    "engine3.log": "ddfdb288d1bd43a8f5d4be66de8c676c316b23715a4c89b9c564680ff4fa8247",
+    "canonical-control/hashes.json": "bcaee4475f07de1555a4cea615bb706fd38b0ded1fa838cbc6970207ac7affca",
+    "canonical-new/hashes.json": "a68bbdee932186b38783ab7121c8b469173eee580cbd0afc2ab0b45afec036c7",
+    "canonical-repeated/hashes.json": "a68bbdee932186b38783ab7121c8b469173eee580cbd0afc2ab0b45afec036c7",
+    "inventory.json": "3fd32f935477599e1507adad7d707b308d1a11f0e9c3906d0b3a055ac66ca9aa",
+    "supplementary.json": "8d389e4944b3266455648f085576d8a6e233c1a2d478941ab20c91bb87e582a6",
+    "supplementary2.json": "e779ba309c789b320ed001e41e38720b4dee2957e86ffbc0bdd3a822571fd3e2",
+    "supplementary3.json": "9a4665a793c8b1bf8df7f35412bc47345a770d81d3623afbb6db286b74588a4b",
+    "generate.py": "d418f885d364b08a77a407cbae9ba2a77f9559ce303306411229f423603d07ca",
+    "prepare.txt": "068926162074457606162272f990916558346c48af746d78ff3cc6ac4c4dd906",
+    "newmedia.jsonl": "869f502cfebfbff1aaac15fb0714fad44664d779ae8d53274e0e552b4128f744",
+    "corpus.jsonl": "07decb394c5d64380addd5445ae5687193daed890e9511a34bc8f2be2938ae7c",
+    "watch.py": "4a802802ba4b75a078427dd551e40104ac2ae97e6fcd9173d3d7a6dedf52b866",
+    "power-retest.json": "f417ac70cf677a3577940162031e811194624283172afcfda87b1f8dbc1f570a",
+    "perm.jsonl": "0b012a058925786a4367a158fedf6f3f3867d7c9fe72d238186160bbbbe5425b",
+    "probe-errors.json": "3e6fd605f2b2825578979c004db0a3f671f4ffca64cd8b83944d0b07bd3449b3",
+    "debug/error-probe.c": "7c277f05d28afe677643710f294f7c0285968506384081a24dba5e98d4269444",
+    "probe-seek-check.json": "081d162e0241c9ef3e2c8cdbbd76922bd42183215b7bb939feff4b45ad8eb7c2",
+    "debug/seek-check.c": "107eacc5ed4aa13763d913d63c700744c7a7c4ab755e299e1e544cc98d83650c",
+    "observations-new.jsonl": "248d437b3f52b4d121515385e91a7119b01ebc2a2495c4ca24b6a4a0f92b3023",
+    "internal-qualification.jsonl": "cf61bb0d7cbd3b426155ede72776fe698940ec1f777ef5dce78f602ce8fe091c"
+  },
+  "evidenceCounts": {
+    "sessions": 10,
+    "events": 20834,
+    "uiReceiptsIncludingRetries": 163,
+    "frameBuffers": 6,
+    "listedInputs": 42
+  },
+  "restoration": {
+    "result": "PASS",
+    "manifestSHA256": "cb1dc308c52efdbb4b4ca367c614ebe1e017445c5ac573fbd0eaba066588fe5b",
+    "files": 5,
+    "description": "归档、QuickTime、采样和防休眠进程均退出。所有 50 个测试输入内容一致。原容器、备份及运行前清单普通文件哈希和模式相同。新旧测试容器独立保存。键盘导航、增强对比度、减弱动态效果均为 0，旁白未运行。"
+  }
+}
