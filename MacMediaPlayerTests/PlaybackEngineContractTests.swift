@@ -231,6 +231,22 @@ struct LibMPVPlaybackEngineContractTests {
         )
     }
 
+    @Test("纯音频在 48 kHz 单声道和双声道下均能持续推进", arguments: [UInt16(1), UInt16(2)])
+    func audioOutputAdvancesWithoutSeeking(channels: UInt16) async throws {
+        let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
+        let engine = LibMPVPlaybackEngine(videoView: videoView)
+        let recorder = ContractEventRecorder(events: engine.events)
+        let url = try makeSilentWAV(durationSeconds: 4, sampleRate: 48_000, channels: channels)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let loadID = PlaybackLoadID(rawValue: 21)
+
+        await engine.load(LocalMedia(url: url), loadID: loadID)
+        try await recorder.waitForState(.playing, loadID: loadID)
+        // 输出设备可能在首次播放状态通知之后才初始化失败。
+        try await recorder.waitForPlaybackProgress(past: 0.5, loadID: loadID)
+        try await recorder.expectNoFailure(loadID: loadID, during: .milliseconds(150))
+    }
+
     @Test("真实适配器在文件就绪后兑现紧随加载的续播位置")
     func realAdapterAppliesSeekRequestedImmediatelyAfterLoad() async throws {
         let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
@@ -428,20 +444,24 @@ struct LibMPVPlaybackEngineContractTests {
         return (videoView, window)
     }
 
-    private func makeSilentWAV(durationSeconds: UInt32 = 2) throws -> URL {
-        let sampleRate: UInt32 = 8_000
-        let sampleCount = sampleRate * durationSeconds
-        let dataSize = sampleCount * 2
+    private func makeSilentWAV(
+        durationSeconds: UInt32 = 2,
+        sampleRate: UInt32 = 8_000,
+        channels: UInt16 = 1
+    ) throws -> URL {
+        let blockAlign = channels * 2
+        let byteRate = sampleRate * UInt32(blockAlign)
+        let dataSize = byteRate * durationSeconds
         var data = Data()
         data.appendASCII("RIFF")
         data.appendLittleEndian(36 + dataSize)
         data.appendASCII("WAVEfmt ")
         data.appendLittleEndian(UInt32(16))
         data.appendLittleEndian(UInt16(1))
-        data.appendLittleEndian(UInt16(1))
+        data.appendLittleEndian(channels)
         data.appendLittleEndian(sampleRate)
-        data.appendLittleEndian(sampleRate * 2)
-        data.appendLittleEndian(UInt16(2))
+        data.appendLittleEndian(byteRate)
+        data.appendLittleEndian(blockAlign)
         data.appendLittleEndian(UInt16(16))
         data.appendASCII("data")
         data.appendLittleEndian(dataSize)

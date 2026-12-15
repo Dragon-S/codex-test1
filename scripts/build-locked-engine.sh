@@ -70,6 +70,11 @@ for source_name in mpv ffmpeg libplacebo libass harfbuzz fribidi freetype pkgcon
   fetch_git_source "$source_name"
 done
 
+# 声道布局结构必须传给输入端的布局属性，不能作为声道编号数组传入。
+git -C "$build_root/mpv" apply --index \
+  "$repository_root/prototypes/lgpl-packaging-proof/mpv-coreaudio-layout.patch" \
+  || fail "无法应用锁定版本的 CoreAudio 声道布局补丁"
+
 if [[ -n "$source_cache" && -e "$source_cache/libplacebo/3rdparty/Vulkan-Headers/.git" ]]; then
   for submodule_name in \
     '3rdparty/Vulkan-Headers' \
@@ -107,7 +112,11 @@ for tool_name in meson ninja; do
   tool_url="$(lock_field "$tool_name" 2)"
   tool_hash="$(lock_field "$tool_name" 4)"
   archive="$build_root/downloads/${tool_url:t}"
-  curl -fL --retry 3 --retry-all-errors "$tool_url" -o "$archive"
+  if [[ -n "$source_cache" && -f "$source_cache/downloads/${tool_url:t}" ]]; then
+    cp "$source_cache/downloads/${tool_url:t}" "$archive"
+  else
+    curl -fL --retry 3 --retry-all-errors "$tool_url" -o "$archive"
+  fi
   [[ "$(shasum -a 256 "$archive" | awk '{print $1}')" == "$tool_hash" ]] \
     || fail "$tool_name 归档哈希不匹配"
   tool_archives[$tool_name]="$archive"

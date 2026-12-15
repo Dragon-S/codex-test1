@@ -68,8 +68,10 @@ scripts/build-internal-candidate.sh
 `PHYSICAL-ACCEPTANCE.md` 从独立模板生成，并绑定当前候选身份及 #34 的逐场景
 必需元数据；已完成候选的结果报告不会被当作下一候选的模板复用。自动化通过只表示
 `AUTOMATED_PASS_PHYSICAL_PENDING`，不代表公开发布或 App Store 资格。
-候选记录中的 mpv 与 FFmpeg 版本直接取自 `sources.lock`，该文件是版本、来源与
-修订的唯一数据源。
+候选记录中的 mpv 与 FFmpeg 上游版本、来源和修订来自 `sources.lock`。
+本地 CoreAudio 补丁的 SHA-256 单独记录在 `build.coreAudioPatchSHA256` 中。
+复用旧闭包前必须与当前运行时锁逐项比对。若指定 `LOCKED_ENGINE_SOURCE_CACHE`，
+脚本也会查找其 `downloads/` 下的 Meson 与 Ninja 归档，校验不符时构建立即失败。
 动态库输入锁在计算哈希前会移除代码签名，并清零链接器生成的 `LC_UUID` 与 Swift
 模块时间戳符号；候选记录仍另外保存实际签名产物的闭包清单哈希，以绑定本次可执行
 构建。

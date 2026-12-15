@@ -276,6 +276,22 @@ final class ContractEventRecorder: @unchecked Sendable {
         ContractEventMark(index: eventSnapshot().count)
     }
 
+    func waitForPlaybackProgress(past position: TimeInterval, loadID: PlaybackLoadID) async throws {
+        if try await waitUntilTestCondition(
+            for: .seconds(5),
+            pollingEvery: .milliseconds(20),
+            condition: {
+                self.eventSnapshot().contains { event in
+                    guard case let .timelineChanged(observed, _, id) = event else { return false }
+                    return id == loadID && observed > position
+                }
+            }
+        ) {
+            return
+        }
+        throw ContractTimelineTimeout(expected: position, observed: eventSnapshot())
+    }
+
     func waitForPosition(_ position: TimeInterval, loadID: PlaybackLoadID) async throws {
         if try await waitUntilTestCondition(
             for: .seconds(5),

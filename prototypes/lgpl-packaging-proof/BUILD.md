@@ -89,6 +89,16 @@ libplacebo:
 
 ## mpv / libmpv
 
+2026-12-16 起，构建脚本在检出 `sources.lock` 指定的 mpv v0.41.0 后，
+在 mpv 源码根目录执行 `git apply --index` 应用同目录的
+[`mpv-coreaudio-layout.patch`](mpv-coreaudio-layout.patch)。该补丁将
+`AudioChannelLayout` 传给输入端的 `kAudioUnitProperty_AudioChannelLayout`。
+原调用使用的 `kAudioOutputUnitProperty_ChannelMap` 需要声道编号数组，
+在实测 macOS 27.2.1 上可能导致初始化失败。两种架构使用同一补丁。
+手工构建也须在 Meson 配置前应用补丁，保留下列功能开关。
+本次 `runtime-closure.sha256` 使用 Xcode 27.2（27B52）生成。使用其他版本的
+工具链时，先复核产物差异，不能直接复用旧版哈希或跳过输入校验。
+
 ```text
 -Dgpl=false -Dcplayer=false -Dlibmpv=true -Dbuild-date=false
 -Dcdda=disabled -Dcplugins=disabled -Ddvbin=disabled -Ddvdnav=disabled
