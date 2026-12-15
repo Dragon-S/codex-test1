@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+import Vision
 @testable import MacMediaPlayer
 
 @MainActor
@@ -296,29 +297,21 @@ struct PlaybackViewControllerTests {
         )
         let size = NSSize(width: 960, height: 600)
         let window = host(controller, size: size)
+        window.orderFront(nil)
+        defer { window.orderOut(nil) }
         layout(controller, in: window, size: size)
         let sidebar = try #require(controller.view.subviews.first {
             $0.accessibilityLabel() == "Playlist sidebar"
         })
-        let playbackOrder = try await waitForPopUpButton(
-            titled: "Sequential",
-            in: sidebar,
-            window: window
-        )
-        let repeatMode = try await waitForPopUpButton(
-            titled: "No Repeat",
-            in: sidebar,
-            window: window
-        )
-        let playbackOrderFrame = sidebar.convert(playbackOrder.bounds, from: playbackOrder)
-        let repeatModeFrame = sidebar.convert(repeatMode.bounds, from: repeatMode)
+        let rows = try playbackOptionFrames(in: sidebar)
+        let playbackOrderFrame = try #require(rows["Sequential"])
+        let repeatModeFrame = try #require(rows["No Repeat"])
 
         #expect(sidebar.frame.width >= 320)
         #expect(sidebar.fittingSize.width <= sidebar.frame.width)
-        #expect(abs(playbackOrderFrame.midY - repeatModeFrame.midY) >= min(
-            playbackOrderFrame.height,
-            repeatModeFrame.height
-        ))
+        #expect(!playbackOrderFrame.isEmpty && !repeatModeFrame.isEmpty)
+        #expect(playbackOrderFrame.minY >= repeatModeFrame.maxY ||
+                repeatModeFrame.minY >= playbackOrderFrame.maxY)
     }
 
     @Test("重启恢复后 Playlist 条目列表保留至少一行可见高度")
@@ -693,25 +686,39 @@ struct PlaybackViewControllerTests {
         root.subviews.flatMap { [$0] + viewDescendants(of: $0) }
     }
 
-    private func waitForPopUpButton(
-        titled title: String,
-        in root: NSView,
-        window: NSWindow
-    ) async throws -> NSPopUpButton {
-        func matchingButton() -> NSPopUpButton? {
-            viewDescendants(of: root)
-                .compactMap { $0 as? NSPopUpButton }
-                .first { $0.titleOfSelectedItem == title }
-        }
-        let deadline = ContinuousClock.now + .seconds(2)
-        while ContinuousClock.now < deadline {
-            window.contentView?.layoutSubtreeIfNeeded()
-            if let button = matchingButton() {
-                return button
+    // 新版 SwiftUI 可以直接绘制 Picker，不保证其下存在 NSPopUpButton。
+    // 只读取测试窗口侧栏自身的位图，不采集屏幕或其他窗口。
+    private func playbackOptionFrames(in sidebar: NSView) throws -> [String: CGRect] {
+        sidebar.layoutSubtreeIfNeeded()
+        sidebar.displayIfNeeded()
+        var rows: [String: CGRect] = [:]
+        let buttons = viewDescendants(of: sidebar).compactMap { $0 as? NSPopUpButton }
+        if !buttons.isEmpty {
+            for button in buttons where !button.isHiddenOrHasHiddenAncestor {
+                if let title = button.titleOfSelectedItem {
+                    rows[title] = sidebar.convert(button.bounds, from: button)
+                }
             }
-            try await Task.sleep(for: .milliseconds(10))
+            return rows
         }
-        return try #require(matchingButton())
+
+        let bitmap = try #require(sidebar.bitmapImageRepForCachingDisplay(in: sidebar.bounds))
+        sidebar.cacheDisplay(in: sidebar.bounds, to: bitmap)
+        let image = try #require(bitmap.cgImage)
+        let request = VNRecognizeTextRequest()
+        request.recognitionLanguages = ["en-US"]
+        request.usesLanguageCorrection = false
+        try VNImageRequestHandler(cgImage: image).perform([request])
+
+        for observation in request.results ?? [] {
+            guard let text = observation.topCandidates(1).first else { continue }
+            for option in ["Sequential", "No Repeat"] {
+                guard let range = text.string.range(of: option),
+                      let box = try text.boundingBox(for: range) else { continue }
+                rows[option] = box.boundingBox
+            }
+        }
+        return rows
     }
 
 }
