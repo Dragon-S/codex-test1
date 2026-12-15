@@ -1,0 +1,281 @@
+{
+  "scope": "2026-12-15 至 16 日 M5 上的原归档。以下场景共用本节候选和环境。修复实验独立计数。",
+  "commit": "41a535fd15a7c9d19c1fc2d984b0a5fd8bc14930",
+  "executableSHA256": "cdc771e0c04e7da6c0e7622906a792986c998371906f4bd05d51d3a3a5df76ff",
+  "candidateRecordSHA256": "098d50e98ceeeb4bddb67ad0a9bb8d34db52583ee6bf3924538a31caf1699f5a",
+  "closureManifestSHA256": "a08a127327efd5403936ff86a6e402568e304d1934cdaec46d45da5bb67526c8",
+  "environment": {
+    "macOS": "27.2.1 (26B131)",
+    "device": "Mac17,2 Apple M5 24 GB",
+    "xcode": "27.2 (27B52)",
+    "language": "系统简中，首轮候选及 QuickTime 为简中，随后重启候选实际显示英文。未修改语言。",
+    "appearance": "深色",
+    "accessibility": "旁白未运行，增强对比度和减弱动态效果均关闭。",
+    "initial": "候选与 QuickTime 均未运行，外接电源，系统未报告热警告。在备份隔离后启用内部记录。"
+  },
+  "inputs": {
+    "01-test-tone.wav": "5ccefa36a4d682b3654e8cdac3c9f05c0f178a9c6c1747ec6c9e91d798df30c3",
+    "04-tracks-subtitles.mkv": "760fd2783807478c8540b5049e114a9c60a3ced90bb6150b0051be52be64d761",
+    "audio-alac.m4a": "fdb6001cf473e261e70fec8ad2d05a66f30f5d95696b0f0ce193bb9fa47d7e39",
+    "day.m4a": "db86ca29291cea1b899eda7f24124e380d1249d3b53b9fb86308488a37e54e45",
+    "power.mp4": "9e35b5d3250433849b09463077666035373c5e15d5d5d3d414f0e899bbda70e4"
+  },
+  "generation": "FFmpeg 8.1.2。24 小时按 b73cd45 的 GENERATED-CORPUS.md 生成，哈希与登记相符。4K 采用 testsrc2 3840x2160 30 fps、48 kHz 立体声静音、hevc_videotoolbox yuv420p hvc1 12M 和 AAC，32 秒片段循环无重编码封装到 1920 秒，取其中 1800 秒。其余为既有合成样本及原型脚本音频。",
+  "sessions": [
+    [
+      {
+        "input": "power.mp4",
+        "id": 1,
+        "fileLoadedMs": 15.198,
+        "firstFrameMs": 265.085,
+        "playbackRestartMs": 265.039,
+        "samples": 7142,
+        "lastPosition": 1919.927,
+        "seeksMs": [
+          41.832
+        ],
+        "peakSampledRSSMiB": null,
+        "validAV": 0
+      }
+    ],
+    [
+      {
+        "input": "power.mp4",
+        "id": 1,
+        "fileLoadedMs": 38.973,
+        "firstFrameMs": 371.788,
+        "playbackRestartMs": 371.77,
+        "samples": 3309,
+        "lastPosition": 1830.384,
+        "seeksMs": [
+          189.267,
+          82.545,
+          83.424
+        ],
+        "peakSampledRSSMiB": null,
+        "validAV": 0
+      },
+      {
+        "input": "day.m4a",
+        "id": 2,
+        "fileLoadedMs": 80.628,
+        "firstFrameMs": null,
+        "playbackRestartMs": 80.684,
+        "samples": 0,
+        "lastPosition": 0,
+        "seeksMs": [
+          0.043
+        ],
+        "peakSampledRSSMiB": null,
+        "validAV": 0
+      },
+      {
+        "input": "day.m4a",
+        "id": 3,
+        "fileLoadedMs": 52.064,
+        "firstFrameMs": null,
+        "playbackRestartMs": 52.254,
+        "samples": 0,
+        "lastPosition": 0,
+        "seeksMs": [
+          0.139
+        ],
+        "peakSampledRSSMiB": null,
+        "validAV": 0
+      },
+      {
+        "input": "audio-alac.m4a",
+        "id": 4,
+        "fileLoadedMs": 11.097,
+        "firstFrameMs": null,
+        "playbackRestartMs": 11.194,
+        "samples": 0,
+        "lastPosition": 0,
+        "seeksMs": [],
+        "peakSampledRSSMiB": null,
+        "validAV": 0
+      }
+    ],
+    [
+      {
+        "input": "day.m4a",
+        "id": 1,
+        "fileLoadedMs": 74.645,
+        "firstFrameMs": null,
+        "playbackRestartMs": 147.124,
+        "samples": 0,
+        "lastPosition": 0,
+        "seeksMs": [
+          0.155
+        ],
+        "peakSampledRSSMiB": null,
+        "validAV": 0
+      },
+      {
+        "input": "01-test-tone.wav",
+        "id": 2,
+        "fileLoadedMs": 10.944,
+        "firstFrameMs": null,
+        "playbackRestartMs": 11.354,
+        "samples": 0,
+        "lastPosition": 0,
+        "seeksMs": [],
+        "peakSampledRSSMiB": null,
+        "validAV": 0
+      },
+      {
+        "input": "04-tracks-subtitles.mkv",
+        "id": 3,
+        "fileLoadedMs": 91.025,
+        "firstFrameMs": 132.451,
+        "playbackRestartMs": 132.403,
+        "samples": 439,
+        "lastPosition": 119.833,
+        "seeksMs": [
+          58.044
+        ],
+        "peakSampledRSSMiB": null,
+        "validAV": 0
+      }
+    ]
+  ],
+  "Q34-P01": {
+    "result": "FAIL",
+    "initial": "新数据后追加打开与重新启动",
+    "actions": "分别打开 HEVC、带字幕双音轨 MKV、ALAC、WAV。",
+    "expected": "格式可播放且名称、时长、轨道匹配。",
+    "observation": "两种视频的时间轴推进，独立音频报播放引擎不可用。视频播放态无法证明音频输出。其余锁定语料尚未在原归档逐一执行。",
+    "recovery": "打开双音轨视频恢复画面与时间轴后正常退出。"
+  },
+  "Q34-P02": {
+    "result": "FAIL",
+    "initial": "4K 播放后和重新启动后",
+    "actions": "打开 24 小时 ALAC，重试并在新进程仅打开该文件。",
+    "expected": "起点、中点、重启续播、结尾和再次打开均正确。",
+    "observation": "两进程都报 Playback engine unavailable，重试无效。首个 playback_restart 后无稳态进度。未能执行中点及结尾。",
+    "recovery": "退出，保留输入和失败证据。"
+  },
+  "Q34-P07": {
+    "result": "PARTIAL",
+    "initial": "同一台机器、同一文件，交流供电。初始负载分列于两轮记录。",
+    "actions": "候选退出后用 QuickTime 从头播放。相邻窗口每两秒采进程，每分钟采系统。",
+    "expected": "候选 RSS ≤512 MiB，无热警告，平均整机能耗 ≤QuickTime 的两倍。",
+    "observation": "三项读数在限内。比值为 AccumulatedSystemEnergyConsumed 增量分别除以窗口长度再相除。后台进程变化，电池温度未返回数值。候选无有效音画偏差且同机音频初始化异常，无法确认两边均启用音频输出，暂不认定等效负载。QuickTime 时间线从 0 到 1913 秒，结束检查时经过时间文本仍为 00:00。",
+    "samples": {
+      "candidate4k": {
+        "startUTC": "2026-12-15T15:45:45.881715+00:00",
+        "endUTC": "2026-12-15T16:15:45.889549+00:00",
+        "elapsedSeconds": 1800.0039,
+        "processSamples": 901,
+        "systemSamples": 31,
+        "peakRSSMiB": 411.859375,
+        "energyDelta": 15193606,
+        "power": [
+          "Now drawing from 'AC Power'"
+        ],
+        "thermal": [
+          "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+        ],
+        "initialLoad": "{ 3.59 3.35 3.34 }",
+        "peak1minLoad": 4.84,
+        "peakBatteryTemperatureC": null,
+        "backgroundChanged": true,
+        "sha256": "b544a503e560997ab2fbf4b21531fd4e290f6c90f457a639349974b452bd2c63"
+      },
+      "quicktime4k": {
+        "startUTC": "2026-12-15T16:18:45.640853+00:00",
+        "endUTC": "2026-12-15T16:48:45.657115+00:00",
+        "elapsedSeconds": 1800.005,
+        "processSamples": 901,
+        "systemSamples": 31,
+        "peakRSSMiB": 122.109375,
+        "energyDelta": 9134367,
+        "power": [
+          "Now drawing from 'AC Power'"
+        ],
+        "thermal": [
+          "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+        ],
+        "initialLoad": "{ 3.61 4.03 3.90 }",
+        "peak1minLoad": 4.5,
+        "peakBatteryTemperatureC": null,
+        "backgroundChanged": true,
+        "sha256": "1945d56ec48273e65d2a252f6f2a00ef4218209777e811c7c790999549817e9c"
+      },
+      "ratio": 1.66335
+    },
+    "recovery": "退出候选及 QuickTime，两轮保持唤醒进程已结束。"
+  },
+  "Q34-B03": {
+    "result": "FAIL",
+    "window": {
+      "samples": 6695,
+      "position": [
+        14.4,
+        1814.396
+      ],
+      "elapsedSeconds": 1799.99,
+      "decoderDelta": 0,
+      "outputDelta": 609,
+      "largestOutputIncrement": 4,
+      "avSyncSamples": 0,
+      "maxAbsAVms": null,
+      "videoPackets": 53965,
+      "dropPercent": 1.12851
+    },
+    "replays": [
+      {
+        "samples": 423,
+        "position": [
+          1532.104,
+          1644.856
+        ],
+        "elapsedSeconds": 112.749,
+        "decoderDelta": 0,
+        "outputDelta": 0,
+        "largestOutputIncrement": 0,
+        "avSyncSamples": 0,
+        "maxAbsAVms": null
+      },
+      {
+        "samples": 424,
+        "position": [
+          1532.104,
+          1644.989
+        ],
+        "elapsedSeconds": 112.88,
+        "decoderDelta": 0,
+        "outputDelta": 0,
+        "largestOutputIncrement": 0,
+        "avSyncSamples": 0,
+        "maxAbsAVms": null
+      }
+    ],
+    "observation": "按 14.4 至 1814.395833 秒视频包数估算输出掉帧率，远超 0.01%。其中 608 帧集中于 1554.76 至 1633.69 秒。两次从 1530 秒定位重播未复现，不能抵消首次失败。采样计数增量不等于连续丢帧数。无可用音画同步数值。首帧指标仅表示渲染事件，播放恢复不代表可听，不统计为完整三轮分位验收。"
+  },
+  "diagnosis": {
+    "scope": "独立诊断，未替换原候选。",
+    "symptom": "默认 CoreAudio 传入声道布局失败，状态 -50。原引擎探针无音频输出。",
+    "method": "按锁定源码 41f6a645 本地对照重链接 arm64，除声道布局属性和作用域外相同。每组对 5 秒 ALAC、24 小时 ALAC、WAV 各运行三次，检测默认输出设备为 coreaudio 且进度超过 0.5 秒。",
+    "controlFailures": 9,
+    "patchedAdvances": 9,
+    "limit": "不代表完整播放器通过，亦不证明 4K 掉帧由此造成。"
+  },
+  "evidence": {
+    "internal-qualification.jsonl": "6d13404deef85ae8065e21390b51aae358a51398337e6c42d7b0b116450df857",
+    "media.jsonl": "f8c44452bd01ccafd95fa690226db1f5124e0407cacd718a82c0adcee57c8140",
+    "observations.jsonl": "3428d564b77acf6b74212bb9ee5a347b4f875201a0b3663eac3517a850783260",
+    "pts.txt": "1e0e4335e4b480db9114518e2f8dde06f373beded9faa4f77439da2aafa2456c",
+    "monitor.py": "4b120711a9b0253398f22bf8796cd947ca4e68e130bbd6c87ba742df4c8591a8",
+    "inventory.json": "3fd32f935477599e1507adad7d707b308d1a11f0e9c3906d0b3a055ac66ca9aa",
+    "generate.py": "d418f885d364b08a77a407cbae9ba2a77f9559ce303306411229f423603d07ca",
+    "layout.c": "c083d5bfe8a9d86d0d1ae420388e9b21e83c58075113c1dd2c34f6a2cf216ecd",
+    "layout.log": "f42fa43a2adbf43427a467cbb92b73632b2dffab1f4b85239b2bb79541276877",
+    "probe.c": "2306262e85d97165e488f557d2b239c7f1a79f077ca967a1ea52230f17564128",
+    "results.log": "4997ef495110a9ae4b2fa8ec3c7e78770648cad901fb23082ea5602bce29c1c4",
+    "ab.json": "3b55a61c814704841dc430de3dc36d5f4e93651ba4359eadea603311b05491e7",
+    "red.log": "43e33c44cdeed8172e80ed19bea9b7e88480c6b34720a98a0358f3c29b516bfa"
+  },
+  "recovery": "两款应用和采样进程均已退出。原测试容器单独保存。当前数据的最终恢复另记于本轮结果。",
+  "result": "FAIL"
+}
