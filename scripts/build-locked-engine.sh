@@ -75,6 +75,14 @@ git -C "$build_root/mpv" apply --index \
   "$repository_root/prototypes/lgpl-packaging-proof/mpv-coreaudio-layout.patch" \
   || fail "无法应用锁定版本的 CoreAudio 声道布局补丁"
 
+git -C "$build_root/mpv" apply --index \
+  "$repository_root/prototypes/lgpl-packaging-proof/mpv-precise-seek.patch" \
+  "$repository_root/prototypes/lgpl-packaging-proof/mpv-media-errors.patch" \
+  || fail "无法应用锁定版本的定位与媒体错误补丁"
+git -C "$build_root/ffmpeg" apply --index \
+  "$repository_root/prototypes/lgpl-packaging-proof/ffmpeg-videotoolbox-preroll.patch" \
+  || fail "无法应用锁定版本的 VideoToolbox 预卷补丁"
+
 if [[ -n "$source_cache" && -e "$source_cache/libplacebo/3rdparty/Vulkan-Headers/.git" ]]; then
   for submodule_name in \
     '3rdparty/Vulkan-Headers' \

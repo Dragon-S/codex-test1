@@ -87,8 +87,8 @@ struct LibMPVPlaybackEngineContractTests {
         #expect(record["positionSeconds"] is NSNull)
     }
 
-    @Test("显式启用的内部资格记录器只写脱敏播放指标")
-    func qualificationRecorderWritesPrivacySafeRealEngineMetrics() async throws {
+    @Test("显式启用的内部资格记录器只写脱敏播放指标", arguments: [true, false])
+    func qualificationRecorderWritesPrivacySafeRealEngineMetrics(hardware: Bool) async throws {
         let supportDirectory = FileManager.default.temporaryDirectory
             .appending(path: "qualification-enabled-\(UUID().uuidString)", directoryHint: .isDirectory)
         let recorderDirectory = supportDirectory
@@ -114,7 +114,11 @@ struct LibMPVPlaybackEngineContractTests {
         defer { try? FileManager.default.removeItem(at: mediaURL) }
         let loadID = PlaybackLoadID(rawValue: 411)
 
-        await engine.loadUsingSoftwareDecoding(LocalMedia(url: mediaURL), loadID: loadID)
+        if hardware {
+            await engine.load(LocalMedia(url: mediaURL), loadID: loadID)
+        } else {
+            await engine.loadUsingSoftwareDecoding(LocalMedia(url: mediaURL), loadID: loadID)
+        }
         try await eventRecorder.waitForState(.playing, loadID: loadID)
         _ = try await eventRecorder.waitForVideoPresentationWithDimensions(loadID: loadID)
         await engine.seek(to: 1)
@@ -130,6 +134,8 @@ struct LibMPVPlaybackEngineContractTests {
         #expect(log.contains("\"kind\":\"first_frame_rendered\""))
         #expect(log.contains("\"kind\":\"seek_requested\""))
         #expect(log.contains("\"kind\":\"steady_state_sample\""))
+        #expect(log.contains("\"seekTargetSeconds\":1"))
+        #expect(log.contains("\"videoToolboxActive\":\(hardware)"))
         #expect(!log.contains(mediaURL.lastPathComponent))
         #expect(!log.contains(mediaURL.path))
 
@@ -176,6 +182,80 @@ struct LibMPVPlaybackEngineContractTests {
 
         try await recorder.waitForState(.loading, loadID: loadID)
         try await recorder.waitForState(.failed(.unreadable), loadID: loadID)
+    }
+
+    @Test("可读容器含有未知视频编码时提示不支持")
+    func realAdapterRejectsUnknownVideoCodec() async throws {
+        let url = try makeEmbeddedSSAMKV()
+        defer { try? FileManager.default.removeItem(at: url) }
+        // 保留容器、字幕和轨道结构，只替换等长的视频编码标识。
+        var bytes = try Data(contentsOf: url)
+        let codec = try #require(bytes.range(of: Data("V_MPEG4/ISO/AVC".utf8)))
+        bytes.replaceSubrange(codec, with: Data("V_TEST0/ZZZ/XXX".utf8))
+        try bytes.write(to: url, options: .atomic)
+        try await verifyOpeningFailure(.unsupported, for: url)
+    }
+
+    @Test("可读的 MP4 轨道索引被清空时提示损坏")
+    func realAdapterRejectsDamagedTrackIndex() async throws {
+        let url = try makeRedMP4()
+        defer { try? FileManager.default.removeItem(at: url) }
+        // 保留 moov 的长度和类型，清空里面的轨道索引。
+        var bytes = try Data(contentsOf: url)
+        let moov = try #require(bytes.range(of: Data("moov".utf8)))
+        let size = bytes[..<moov.lowerBound].suffix(4).reduce(0) { ($0 << 8) | Int($1) }
+        try #require(size >= 8 && moov.upperBound + size - 8 <= bytes.count)
+        bytes.resetBytes(in: moov.upperBound..<(moov.upperBound + size - 8))
+        try bytes.write(to: url, options: .atomic)
+        try await verifyOpeningFailure(.corrupted, for: url)
+    }
+
+    @Test("声明长度超过文件边界的 Matroska 即使有首帧也提示损坏")
+    func realAdapterRejectsTruncatedMatroska() async throws {
+        let url = try makeEmbeddedSSAMKV()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let bytes = try Data(contentsOf: url)
+        try bytes.prefix(bytes.count / 2).write(to: url, options: .atomic)
+        try await verifyOpeningFailure(.corrupted, for: url)
+    }
+
+    @Test("Matroska 未声明段长度时仍可播放")
+    func realAdapterAcceptsUnknownMatroskaLength() async throws {
+        let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
+        let engine = LibMPVPlaybackEngine(videoView: videoView)
+        let recorder = ContractEventRecorder(events: engine.events)
+        let url = try makeEmbeddedSSAMKV()
+        defer { try? FileManager.default.removeItem(at: url) }
+        var bytes = try Data(contentsOf: url)
+        let segment = try #require(bytes.range(of: Data([0x18, 0x53, 0x80, 0x67])))
+        let start = segment.upperBound
+        try #require(bytes[start] == 0x01)
+        bytes.replaceSubrange((start + 1)..<(start + 8), with: repeatElement(UInt8.max, count: 7))
+        try bytes.write(to: url, options: .atomic)
+
+        let id = PlaybackLoadID(rawValue: 35)
+        await engine.load(LocalMedia(url: url), loadID: id)
+        try await recorder.waitForPlaybackProgress(past: 0.3, loadID: id)
+        try await recorder.expectNoFailure(loadID: id, during: .milliseconds(150))
+    }
+
+    @Test("从硬解视频切换到纯音频时不误报解码器初始化失败")
+    func realAdapterDoesNotRetryHardwareForAudioOnlyReplacement() async throws {
+        let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
+        let engine = LibMPVPlaybackEngine(videoView: videoView)
+        let recorder = ContractEventRecorder(events: engine.events)
+        let video = try makeRedMP4()
+        defer { try? FileManager.default.removeItem(at: video) }
+        let audio = try makeSilentWAV(sampleRate: 48_000, channels: 2)
+        defer { try? FileManager.default.removeItem(at: audio) }
+
+        let videoID = PlaybackLoadID(rawValue: 36)
+        await engine.load(LocalMedia(url: video), loadID: videoID)
+        try await recorder.waitForPlaybackProgress(past: 0.2, loadID: videoID)
+        let audioID = PlaybackLoadID(rawValue: 37)
+        await engine.load(LocalMedia(url: audio), loadID: audioID)
+        try await recorder.waitForPlaybackProgress(past: 0.3, loadID: audioID)
+        try await recorder.expectNoFailure(loadID: audioID, during: .milliseconds(200))
     }
 
     @Test("真实适配器在成功加载后仍识别被撤销权限的文件")
@@ -275,6 +355,46 @@ struct LibMPVPlaybackEngineContractTests {
         try await verifyVideoLoad(loadID: PlaybackLoadID(rawValue: 18)) { engine, media, loadID in
             await engine.load(media, loadID: loadID)
         }
+    }
+
+    @Test("单个 GOP 内前后精确定位显示目标颜色，保持暂停且无硬解回退")
+    func realAdapterSeeksToCorrectFramesInsideGOP() async throws {
+        let (videoView, window) = makeVisiblePlaybackCanvas()
+        defer { window.orderOut(nil) }
+        let engine = LibMPVPlaybackEngine(videoView: videoView)
+        let recorder = ContractEventRecorder(events: engine.events)
+        let url = try makeSeekVideo()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let id = PlaybackLoadID(rawValue: 38)
+        await engine.load(LocalMedia(url: url), loadID: id)
+        try await recorder.waitForState(.playing, loadID: id)
+        try await expectRedCenterPixel(in: videoView)
+        await engine.pause()
+        try await recorder.waitForState(.paused, loadID: id)
+
+        // 仅起点有关键帧。前两秒红色，随后两秒蓝色，末两秒绿色。
+        // 6 秒至 10 秒仅有音频，此时应保留最后一张绿色画面。
+        let paused = recorder.eventMark()
+        for (position, channel) in [(8.5, 1), (2.5, 2), (5.5, 1), (1.0, 0)] {
+            await engine.seek(to: position)
+            try await recorder.waitForPosition(position, loadID: id)
+            let deadline = ContinuousClock.now + .seconds(2)
+            var matches = false
+            while ContinuousClock.now < deadline {
+                videoView.openGLContext?.makeCurrentContext()
+                glReadBuffer(GLenum(GL_FRONT))
+                var pixel = [UInt8](repeating: 0, count: 4)
+                glReadPixels(160, 90, 1, 1, GLenum(GL_RGBA), GLenum(GL_UNSIGNED_BYTE), &pixel)
+                if pixel[channel] > 160 && pixel[(channel + 1) % 3] < 80 && pixel[(channel + 2) % 3] < 80 {
+                    matches = true
+                    break
+                }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            #expect(matches, "未显示 \(position) 秒的目标画面")
+        }
+        #expect(!recorder.hasState(.playing, loadID: id, after: paused))
+        try await recorder.expectNoFailure(loadID: id, during: .milliseconds(150))
     }
 
     @Test("真实适配器在加载期间释放后结束事件流")
@@ -407,6 +527,23 @@ struct LibMPVPlaybackEngineContractTests {
         #expect(presentation.artist == "测试艺人")
         #expect(presentation.album == "测试专辑")
         #expect(!presentation.hasArtwork)
+    }
+
+    private func verifyOpeningFailure(_ failure: PlaybackFailure, for url: URL) async throws {
+        let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
+        let engine = LibMPVPlaybackEngine(videoView: videoView)
+        let recorder = ContractEventRecorder(events: engine.events)
+        let failedID = PlaybackLoadID(rawValue: 31)
+        await engine.load(LocalMedia(url: url), loadID: failedID)
+        try await recorder.waitForState(.failed(failure), loadID: failedID)
+        #expect(!recorder.hasState(.playing, loadID: failedID))
+
+        let valid = try makeRedMP4()
+        defer { try? FileManager.default.removeItem(at: valid) }
+        let recoveredID = PlaybackLoadID(rawValue: 32)
+        await engine.load(LocalMedia(url: valid), loadID: recoveredID)
+        try await recorder.waitForPlaybackProgress(past: 0.3, loadID: recoveredID)
+        try await recorder.expectNoFailure(loadID: recoveredID, during: .milliseconds(150))
     }
 
     private func verifyVideoLoad(
@@ -566,6 +703,67 @@ struct LibMPVPlaybackEngineContractTests {
 
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("audio-presentation-\(UUID().uuidString).wav")
+        try data.write(to: url, options: .atomic)
+        return url
+    }
+
+    // 64 × 64 合成 H.264，12 帧/秒，含 1 个 I 帧、24 个 P 帧与 47 个 B 帧。
+    private func makeSeekVideo() throws -> URL {
+        let base64 = """
+        AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAuZbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAJxAAAQAAAQAAAAAAAAAAAAAAAAEAAAAA
+        AAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAB8Z0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAAB
+        AAAAAAAAF3AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAABAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAA
+        AAEAABdwAAAIAAABAAAAAAc+bWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAwAAABJABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRl
+        b0hhbmRsZXIAAAAG6W1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAABqlzdGJsAAAAvXN0c2QA
+        AAAAAAAAAQAAAK1hdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAQABIAAAASAAAAAAAAAABFUxhdmM2Mi4yOC4xMDIgbGlieDI2NAAAAAAAAAAAAAAA
+        GP//AAAAM2F2Y0MBZAAK/+EAGGdkAAqs2UQmwEQAAAMABAAAAwBgPEiWWAEABGjvj8v9+PgAAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAABbUAAAW1
+        AAAAGHN0dHMAAAAAAAAAAQAAAEgAAAQAAAAAFHN0c3MAAAAAAAAAAQAAAAEAAAGYY3R0cwAAAAAAAAAxAAAAAQAACAAAAAABAAAQAAAAAAIAAAQAAAAAAQAA
+        EAAAAAACAAAEAAAAAAEAABAAAAAAAgAABAAAAAABAAAQAAAAAAIAAAQAAAAAAQAAEAAAAAACAAAEAAAAAAEAABAAAAAAAgAABAAAAAABAAAQAAAAAAIAAAQA
+        AAAAAQAAEAAAAAACAAAEAAAAAAEAABAAAAAAAgAABAAAAAABAAAQAAAAAAIAAAQAAAAAAQAAEAAAAAACAAAEAAAAAAEAABAAAAAAAgAABAAAAAABAAAQAAAA
+        AAIAAAQAAAAAAQAAEAAAAAACAAAEAAAAAAEAABAAAAAAAgAABAAAAAABAAAQAAAAAAIAAAQAAAAAAQAAEAAAAAACAAAEAAAAAAEAABAAAAAAAgAABAAAAAAB
+        AAAQAAAAAAIAAAQAAAAAAQAAEAAAAAACAAAEAAAAAAEAABAAAAAAAgAABAAAAAABAAAQAAAAAAIAAAQAAAAAAQAAEAAAAAACAAAEAAAAAAEAAAwAAAAAAQAA
+        BAAAAAIgc3RzYwAAAAAAAAAsAAAAAQAAAAEAAAABAAAAAgAAAAIAAAABAAAAAwAAAAEAAAABAAAABAAAAAIAAAABAAAABQAAAAEAAAABAAAABgAAAAIAAAAB
+        AAAABwAAAAEAAAABAAAACAAAAAIAAAABAAAACQAAAAEAAAABAAAACgAAAAIAAAABAAAACwAAAAEAAAABAAAADAAAAAIAAAABAAAADQAAAAEAAAABAAAADgAA
+        AAIAAAABAAAADwAAAAEAAAABAAAAEAAAAAIAAAABAAAAEgAAAAEAAAABAAAAEwAAAAIAAAABAAAAFAAAAAEAAAABAAAAFQAAAAIAAAABAAAAFgAAAAEAAAAB
+        AAAAFwAAAAIAAAABAAAAGAAAAAEAAAABAAAAGQAAAAIAAAABAAAAGgAAAAEAAAABAAAAGwAAAAIAAAABAAAAHAAAAAEAAAABAAAAHQAAAAIAAAABAAAAHwAA
+        AAEAAAABAAAAIAAAAAIAAAABAAAAIQAAAAEAAAABAAAAIgAAAAIAAAABAAAAIwAAAAEAAAABAAAAJAAAAAIAAAABAAAAJQAAAAEAAAABAAAAJgAAAAIAAAAB
+        AAAAJwAAAAEAAAABAAAAKAAAAAIAAAABAAAAKQAAAAEAAAABAAAAKgAAAAIAAAABAAAAKwAAAAEAAAABAAAALAAAAAIAAAABAAAALgAAAAEAAAABAAAALwAA
+        AAIAAAABAAABNHN0c3oAAAAAAAAAAAAAAEgAAAAvAAAADgAAAAwAAAAMAAAADwAAAA4AAAAMAAAADwAAAA4AAAAMAAAADwAAAA4AAAAMAAAADwAAAA4AAAAM
+        AAAADwAAAA4AAAAMAAAADwAAAA4AAAAMAAAAMAAAABEAAAAPAAAADwAAAA4AAAAMAAAADwAAAA4AAAAMAAAADwAAAA4AAAAMAAAADwAAAA4AAAAMAAAADwAA
+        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
+        GCAHARggBwEYIAcBGCAHARggBwEYIAc=
+        """
+        let data = try #require(Data(base64Encoded: base64, options: .ignoreUnknownCharacters))
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("playback-seek-\(UUID().uuidString).mp4")
         try data.write(to: url, options: .atomic)
         return url
     }

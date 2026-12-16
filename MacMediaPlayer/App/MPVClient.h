@@ -44,6 +44,8 @@ typedef NS_ENUM(NSInteger, MPVClientQualificationEventKind) {
 @property (nonatomic, readonly) uint64_t loadID;
 @property (nonatomic, readonly) double monotonicMilliseconds;
 @property (nonatomic, readonly) double position;
+@property (nonatomic, readonly, nullable) NSNumber *seekTargetSeconds;
+@property (nonatomic, readonly, nullable) NSNumber *videoToolboxActive;
 @property (nonatomic, readonly) int64_t decoderDroppedFrames;
 @property (nonatomic, readonly) int64_t outputDroppedFrames;
 @property (nonatomic, readonly) int64_t mistimedFrames;

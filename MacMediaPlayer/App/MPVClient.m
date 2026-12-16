@@ -94,6 +94,9 @@ static BOOL MPVFileIsReadable(NSURL *url) {
 
 @interface MPVClientQualificationEvent ()
 
+@property (nonatomic, readwrite, nullable) NSNumber *seekTargetSeconds;
+@property (nonatomic, readwrite, nullable) NSNumber *videoToolboxActive;
+
 - (instancetype)initWithKind:(MPVClientQualificationEventKind)kind
                        loadID:(uint64_t)loadID
         monotonicMilliseconds:(double)monotonicMilliseconds
@@ -588,10 +591,18 @@ static BOOL MPVFileIsReadable(NSURL *url) {
     }
 }
 
+- (BOOL)hasSelectedVideo {
+    return [self integerProperty:@"current-tracks/video/id" fallback:0] > 0
+        && ![self flagProperty:@"current-tracks/video/albumart"];
+}
+
 - (void)reportHardwareFallbackIfNeeded {
     NSNumber *loadID = @(_eventLoadID);
-    if (![_hardwareDecodingByLoadID[loadID] boolValue]
-        || [_reportedHardwareFallbackLoadIDs containsObject:loadID]) {
+    // 视频输出拆除也会发出重配事件。切到纯音频或封面时没有需要回退的视频解码器。
+    if (_eventLoadID != _requestedLoadID
+        || ![_hardwareDecodingByLoadID[loadID] boolValue]
+        || [_reportedHardwareFallbackLoadIDs containsObject:loadID]
+        || ![self hasSelectedVideo]) {
         return;
     }
     NSString *activeHardwareDecoder = [self stringProperty:@"hwdec-current"];
@@ -601,7 +612,9 @@ static BOOL MPVFileIsReadable(NSURL *url) {
             if (atomic_load_explicit(&self->_shuttingDown, memory_order_acquire)
                 || self->_handle == NULL
                 || self->_eventLoadID != loadID.unsignedLongLongValue
-                || ![self->_hardwareDecodingByLoadID[loadID] boolValue]) {
+                || self->_requestedLoadID != self->_eventLoadID
+                || ![self->_hardwareDecodingByLoadID[loadID] boolValue]
+                || ![self hasSelectedVideo]) {
                 [self->_reportedHardwareFallbackLoadIDs removeObject:loadID];
                 return;
             }
@@ -829,6 +842,12 @@ static BOOL MPVFileIsReadable(NSURL *url) {
 
 - (void)reportQualificationEvent:(MPVClientQualificationEventKind)kind
                           loadID:(uint64_t)loadID {
+    [self reportQualificationEvent:kind loadID:loadID seekTarget:nil];
+}
+
+- (void)reportQualificationEvent:(MPVClientQualificationEventKind)kind
+                          loadID:(uint64_t)loadID
+                      seekTarget:(nullable NSNumber *)seekTarget {
     if (self.qualificationEventHandler == nil || _handle == NULL) {
         return;
     }
@@ -841,6 +860,13 @@ static BOOL MPVFileIsReadable(NSURL *url) {
         outputDroppedFrames:[self integerProperty:@"frame-drop-count" fallback:-1]
         mistimedFrames:[self integerProperty:@"mistimed-frame-count" fallback:-1]
         avSyncSeconds:[self doubleProperty:@"avsync" fallback:NAN]];
+    event.seekTargetSeconds = seekTarget;
+    if (kind == MPVClientQualificationEventKindPlaybackRestart && [self hasSelectedVideo]) {
+        NSString *decoder = [self stringProperty:@"hwdec-current"];
+        if (decoder.length > 0) {
+            event.videoToolboxActive = @([decoder isEqualToString:MPVHardwareDecoder]);
+        }
+    }
     self.qualificationEventHandler(event);
 }
 
@@ -848,7 +874,8 @@ static BOOL MPVFileIsReadable(NSURL *url) {
     NSString *value = [NSString stringWithFormat:@"%.6f", position];
     _forceNextPositionReport = YES;
     [self reportQualificationEvent:MPVClientQualificationEventKindSeekRequested
-                            loadID:loadID];
+                            loadID:loadID
+                        seekTarget:@(position)];
     int result = [self executeCommand:@[ @"seek", value, @"absolute+exact" ]];
     if (result < 0) {
         _forceNextPositionReport = NO;
@@ -911,7 +938,6 @@ static BOOL MPVFileIsReadable(NSURL *url) {
 - (MPVClientFailure)failureForError:(int)error {
     switch (error) {
         case MPV_ERROR_LOADING_FAILED:
-        case MPV_ERROR_NOTHING_TO_PLAY:
             return MPVClientFailureUnreadable;
         case MPV_ERROR_UNKNOWN_FORMAT:
         case MPV_ERROR_UNSUPPORTED:
@@ -919,6 +945,7 @@ static BOOL MPVFileIsReadable(NSURL *url) {
         case MPV_ERROR_AO_INIT_FAILED:
         case MPV_ERROR_VO_INIT_FAILED:
             return MPVClientFailureEngineUnavailable;
+        case MPV_ERROR_NOTHING_TO_PLAY:
         case MPV_ERROR_GENERIC:
             return MPVClientFailureCorrupted;
         default:

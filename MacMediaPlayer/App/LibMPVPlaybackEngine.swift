@@ -17,6 +17,8 @@ private struct InternalQualificationRecord: Encodable, Sendable {
     let monotonicMilliseconds: Double
     let loadID: UInt64?
     let positionSeconds: Double?
+    let seekTargetSeconds: Double?
+    let videoToolboxActive: Bool?
     let decoderDroppedFrames: Int64?
     let outputDroppedFrames: Int64?
     let mistimedFrames: Int64?
@@ -30,6 +32,8 @@ private struct InternalQualificationRecord: Encodable, Sendable {
         case monotonicMilliseconds
         case loadID
         case positionSeconds
+        case seekTargetSeconds
+        case videoToolboxActive
         case decoderDroppedFrames
         case outputDroppedFrames
         case mistimedFrames
@@ -44,6 +48,8 @@ private struct InternalQualificationRecord: Encodable, Sendable {
             monotonicMilliseconds: monotonicMilliseconds,
             loadID: nil,
             positionSeconds: nil,
+            seekTargetSeconds: nil,
+            videoToolboxActive: nil,
             decoderDroppedFrames: nil,
             outputDroppedFrames: nil,
             mistimedFrames: nil,
@@ -59,6 +65,8 @@ private struct InternalQualificationRecord: Encodable, Sendable {
             monotonicMilliseconds: event.monotonicMilliseconds,
             loadID: event.loadID,
             positionSeconds: event.position,
+            seekTargetSeconds: event.seekTargetSeconds?.doubleValue,
+            videoToolboxActive: event.videoToolboxActive?.boolValue,
             decoderDroppedFrames: event.decoderDroppedFrames,
             outputDroppedFrames: event.outputDroppedFrames,
             mistimedFrames: event.mistimedFrames,
@@ -80,6 +88,8 @@ private struct InternalQualificationRecord: Encodable, Sendable {
             monotonicMilliseconds: monotonicMilliseconds,
             loadID: loadID,
             positionSeconds: positionSeconds,
+            seekTargetSeconds: nil,
+            videoToolboxActive: nil,
             decoderDroppedFrames: nil,
             outputDroppedFrames: nil,
             mistimedFrames: nil,
@@ -106,6 +116,8 @@ private struct InternalQualificationRecord: Encodable, Sendable {
              .seekRequested, .steadyStateSample, .unknown:
             try container.encode(loadID, forKey: .loadID)
             try container.encode(positionSeconds, forKey: .positionSeconds)
+            try container.encodeIfPresent(seekTargetSeconds, forKey: .seekTargetSeconds)
+            try container.encodeIfPresent(videoToolboxActive, forKey: .videoToolboxActive)
             try container.encode(decoderDroppedFrames, forKey: .decoderDroppedFrames)
             try container.encode(outputDroppedFrames, forKey: .outputDroppedFrames)
             try container.encode(mistimedFrames, forKey: .mistimedFrames)

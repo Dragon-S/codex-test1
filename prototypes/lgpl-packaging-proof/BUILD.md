@@ -29,6 +29,13 @@ c_link_args/cpp_link_args/objc_link_args = -mmacosx-version-min=14.0
 
 ## FFmpeg
 
+配置前在锁定的 FFmpeg 源码根目录用 `git apply --index` 应用
+[`ffmpeg-videotoolbox-preroll.patch`](ffmpeg-videotoolbox-preroll.patch)。
+在内部 VideoToolbox 会话中，只有精确定位时明确标记可丢弃的 H.264 帧才使用
+异步解码并省去图像输出。解码器仍处理参考帧。每批至多 16 个独立的压缩数据副本，
+每个至多 1 MiB。较大的包沿用同步路径。普通输出帧返回前会等待异步任务完成并检查
+回调错误。取消定位并销毁会话前也会等回调退出。
+
 ```text
 configure
 --prefix=<ROOT>/prefix/<ARCH>
@@ -95,9 +102,21 @@ libplacebo:
 `AudioChannelLayout` 传给输入端的 `kAudioUnitProperty_AudioChannelLayout`。
 原调用使用的 `kAudioOutputUnitProperty_ChannelMap` 需要声道编号数组，
 在实测 macOS 27.2.1 上可能导致初始化失败。两种架构使用同一补丁。
-手工构建也须在 Meson 配置前应用补丁，保留下列功能开关。
-本次 `runtime-closure.sha256` 使用 Xcode 27.2（27B52）生成。使用其他版本的
-工具链时，先复核产物差异，不能直接复用旧版哈希或跳过输入校验。
+
+手工构建时，两种架构还须在 Meson 配置前应用以下两个补丁，并保留下列功能开关。
+
+- [`mpv-precise-seek.patch`](mpv-precise-seek.patch) 只为已完成硬解探测的
+  H.264 视频标记定位预卷包。时间戳须可靠，同一视频轨道须已缓冲更晚的包，
+  且当前包的结束时间距离目标超过 250 毫秒。最后一帧、目标附近的帧仍交给
+  mpv 原有的选帧逻辑。复用缓存、软件回退及常规播放不继承丢弃标记。
+- [`mpv-media-errors.patch`](mpv-media-errors.patch) 在没有可用输出时保留
+  未知音视频编码与空轨道索引之间的区别。对已声明段长的本地 Matroska 和 WebM，
+  若段尾超出文件边界，打开阶段即报告损坏。未声明段长的文件仍可播放。
+
+本次 `runtime-closure.sha256` 使用 Xcode 27.3（27C47）、macOS 27.3 SDK 生成，
+最低系统仍为 14.0。换工具链时应先用旧补丁重建对照，按架构核对导出符号、动态依赖、
+系统版本、头文件和许可材料，再核对新增补丁的影响。候选记录保存四份补丁各自的
+SHA-256。重建须通过完整动态库哈希校验。
 
 ```text
 -Dgpl=false -Dcplayer=false -Dlibmpv=true -Dbuild-date=false

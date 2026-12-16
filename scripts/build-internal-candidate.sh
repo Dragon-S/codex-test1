@@ -123,6 +123,9 @@ kill -TERM "$candidate_pid"
 binary_sha256="$(shasum -a 256 "$executable" | awk '{print $1}')"
 source_lock_sha256="$(shasum -a 256 "$source_lock" | awk '{print $1}')"
 coreaudio_patch_sha256="$(shasum -a 256 "$repository_root/prototypes/lgpl-packaging-proof/mpv-coreaudio-layout.patch" | awk '{print $1}')"
+seek_patch_sha256="$(shasum -a 256 "$repository_root/prototypes/lgpl-packaging-proof/mpv-precise-seek.patch" | awk '{print $1}')"
+errors_patch_sha256="$(shasum -a 256 "$repository_root/prototypes/lgpl-packaging-proof/mpv-media-errors.patch" | awk '{print $1}')"
+preroll_patch_sha256="$(shasum -a 256 "$repository_root/prototypes/lgpl-packaging-proof/ffmpeg-videotoolbox-preroll.patch" | awk '{print $1}')"
 mpv_version="$(awk -F '|' '$1 == "mpv" { print $3; exit }' "$source_lock")"
 ffmpeg_version="$(awk -F '|' '$1 == "ffmpeg" { print $3; exit }' "$source_lock")"
 runtime_lock_sha256="$(shasum -a 256 "$repository_root/prototypes/lgpl-packaging-proof/runtime-closure.sha256" | awk '{print $1}')"
@@ -150,6 +153,9 @@ jq -n \
   --arg ffmpegVersion "$ffmpeg_version" \
   --arg sourceLockSHA256 "$source_lock_sha256" \
   --arg coreAudioPatchSHA256 "$coreaudio_patch_sha256" \
+  --arg preciseSeekPatchSHA256 "$seek_patch_sha256" \
+  --arg mediaErrorsPatchSHA256 "$errors_patch_sha256" \
+  --arg videoToolboxPrerollPatchSHA256 "$preroll_patch_sha256" \
   --arg runtimeLockSHA256 "$runtime_lock_sha256" \
   --arg noticeLockSHA256 "$notice_lock_sha256" \
   --arg headerLockSHA256 "$header_lock_sha256" \
@@ -174,6 +180,9 @@ jq -n \
       ffmpegVersion: $ffmpegVersion,
       sourceLockSHA256: $sourceLockSHA256,
       coreAudioPatchSHA256: $coreAudioPatchSHA256,
+      preciseSeekPatchSHA256: $preciseSeekPatchSHA256,
+      mediaErrorsPatchSHA256: $mediaErrorsPatchSHA256,
+      videoToolboxPrerollPatchSHA256: $videoToolboxPrerollPatchSHA256,
       runtimeInputLockSHA256: $runtimeLockSHA256,
       noticeLockSHA256: $noticeLockSHA256,
       headerLockSHA256: $headerLockSHA256,

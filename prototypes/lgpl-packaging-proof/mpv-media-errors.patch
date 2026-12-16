@@ -1,0 +1,88 @@
+diff --git a/demux/demux.h b/demux/demux.h
+index 6f2f38c..12c308e 100644
+--- a/demux/demux.h
++++ b/demux/demux.h
+@@ -171,6 +171,7 @@ struct matroska_segment_uid {
+ };
+
+ struct matroska_data {
++    bool truncated;
+     struct matroska_segment_uid uid;
+     // Ordered chapter information if any
+     struct matroska_chapter {
+diff --git a/demux/demux_mkv.c b/demux/demux_mkv.c
+index 501d20e..e4613ad 100644
+--- a/demux/demux_mkv.c
++++ b/demux/demux_mkv.c
+@@ -2377,8 +2377,14 @@ static int read_mkv_segment_header(demuxer_t *demuxer, int64_t *segment_end)
+             return 0;
+         }
+         MP_DBG(demuxer, "+ a segment...\n");
++        int64_t size_pos = stream_tell(s);
+         uint64_t len = ebml_read_length(s);
+-        *segment_end = (len == EBML_UINT_INVALID) ? 0 : stream_tell(s) + len;
++        int64_t data_pos = stream_tell(s);
++        int64_t width = data_pos - size_pos;
++        // EBML 的未知段长为所用宽度的所有有效位均为 1，不能将其当作字节数。
++        bool known = width >= 1 && width <= 8 && len != EBML_UINT_INVALID &&
++                     len != (UINT64_C(1) << (7 * width)) - 1;
++        *segment_end = known ? data_pos + len : 0;
+         if (num_skip <= 0)
+             return 1;
+         num_skip--;
+@@ -2429,6 +2435,13 @@ static int demux_mkv_open(demuxer_t *demuxer, enum demux_check check)
+     mkv_d->segment_start = stream_tell(s);
+     mkv_d->segment_end = end_pos;
+
++    // 只检查已声明段长的本地文件，未知长度和分段输入不能据此判定截断。
++    if (s->is_local_fs && s->seekable && !s->streaming &&
++        !mkv_d->probably_webm_dash_init && end_pos > 0) {
++        int64_t size = stream_get_size(s);
++        demuxer->matroska_data.truncated = size >= 0 && end_pos > size;
++    }
++
+     struct MPOpts *mp_opts = mp_get_config_group(mkv_d, demuxer->global, &mp_opt_root);
+     mkv_d->edition_id = mp_opts->edition_id;
+     talloc_free(mp_opts);
+diff --git a/player/loadfile.c b/player/loadfile.c
+index f9b6531..fde0d1a 100644
+--- a/player/loadfile.c
++++ b/player/loadfile.c
+@@ -53,6 +53,7 @@
+ #include "filters/f_lavfi.h"
+ #include "filters/filter_internal.h"
+ #include "demux/demux.h"
++#include "demux/stheader.h"
+ #include "stream/stream.h"
+ #include "sub/dec_sub.h"
+ #include "external_files.h"
+@@ -1745,6 +1746,12 @@ static void play_current_file(struct MPContext *mpctx)
+     if (!mpctx->demuxer || mpctx->stop_play)
+         goto terminate_playback;
+
++    // 在进入 keep-open 之前拦截确定截断的本地容器，避免把残缺的首帧当作正常片尾。
++    if (mpctx->demuxer->matroska_data.truncated) {
++        mpctx->error_playing = MPV_ERROR_NOTHING_TO_PLAY;
++        goto terminate_playback;
++    }
++
+     struct playlist *pl = mpctx->demuxer->playlist;
+     if (pl) {
+         // pl->playlist_dir indicates that the playlist was auto-created from
+@@ -1849,5 +1856,16 @@ static void play_current_file(struct MPContext *mpctx)
+     if (!mpctx->vo_chain && !mpctx->ao_chain && opts->stream_auto_sel) {
+         MP_FATAL(mpctx, "No video or audio streams selected.\n");
+         mpctx->error_playing = MPV_ERROR_NOTHING_TO_PLAY;
++        // 此处仍持有轨道目录。只在没有可用音视频输出时区分未知编码与损坏的空索引。
++        for (int n = 0; n < mpctx->num_tracks; n++) {
++            struct track *t = mpctx->tracks[n];
++            if (t->is_external || !t->stream || (t->type != STREAM_VIDEO && t->type != STREAM_AUDIO))
++                continue;
++            const char *codec = t->stream->codec->codec;
++            if (!codec || !codec[0]) {
++                mpctx->error_playing = MPV_ERROR_UNSUPPORTED;
++                break;
++            }
++        }
+         goto terminate_playback;
+     }
