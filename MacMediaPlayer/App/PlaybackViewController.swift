@@ -469,6 +469,15 @@ final class PlaybackViewController: NSViewController {
             .sink { [weak self] message in self?.announceForAccessibility(message) }
             .store(in: &accessibilityCancellables)
 
+        coordinator.$trackNotice
+            .removeDuplicates()
+            .dropFirst()
+            .compactMap { [localization] in
+                PlaybackStatusText.trackNotice($0, localization: localization)
+            }
+            .sink { [weak self] message in self?.announceForAccessibility(message) }
+            .store(in: &accessibilityCancellables)
+
         coordinator.$persistenceNotice
             .removeDuplicates()
             .dropFirst()

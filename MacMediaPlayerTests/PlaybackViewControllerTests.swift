@@ -96,6 +96,27 @@ struct PlaybackViewControllerTests {
         try await expectAccessibilityAnnouncement("已暂停", from: controller)
     }
 
+    @Test("外挂字幕损坏时以界面语言向旁白说明文件名和播放状态", arguments: ["zh-Hans", "en"])
+    func damagedSubtitleAnnouncesRecovery(_ language: String) async throws {
+        let localization = AppLocalization(
+            languageIdentifier: language,
+            locale: Locale(identifier: language)
+        )
+        let coordinator = PlaybackCoordinator(engine: LayoutFakePlaybackEngine())
+        let controller = makeController(coordinator: coordinator, localization: localization)
+        controller.loadViewIfNeeded()
+        await coordinator.open(LocalMedia(url: URL(fileURLWithPath: "/tmp/clip.mp4")))
+
+        await coordinator.selectExternalSubtitle(
+            LocalExternalSubtitle(url: URL(fileURLWithPath: "/tmp/private/broken.srt"))
+        )
+
+        try await expectAccessibilityAnnouncement(
+            localization.format("subtitle.externalDamaged", "broken.srt"),
+            from: controller
+        )
+    }
+
     @Test("重复媒体条目切换时 VoiceOver 仍可分辨当前位置")
     func duplicateMediaChangesExposeCurrentEntryPosition() async throws {
         let engine = LayoutFakePlaybackEngine()

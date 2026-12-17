@@ -3,6 +3,19 @@ import Foundation
 import SwiftUI
 
 enum PlaybackStatusText {
+    static func trackNotice(_ notice: TrackNotice, localization: AppLocalization) -> String? {
+        switch notice {
+        case .none:
+            nil
+        case let .preferenceUnavailable(message), let .selectionFailed(message):
+            message
+        case let .externalSubtitleMissing(name):
+            localization.format("subtitle.externalMissing", name)
+        case let .externalSubtitleDamaged(name):
+            localization.format("subtitle.externalDamaged", name)
+        }
+    }
+
     static func status(
         for state: PlaybackState,
         localization: AppLocalization = .live
@@ -165,6 +178,7 @@ struct PlaybackControlsView: View {
                         .font(.caption)
                         .labelStyle(SemanticStatusLabelStyle(iconColor: .orange))
                         .accessibilityLabel("轨道提示")
+                        .accessibilityValue(noticeText)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -345,16 +359,7 @@ struct PlaybackControlsView: View {
     }
 
     private var noticeText: String? {
-        switch coordinator.trackNotice {
-        case .none:
-            nil
-        case let .preferenceUnavailable(message), let .selectionFailed(message):
-            message
-        case let .externalSubtitleMissing(name):
-            localization.format("subtitle.externalMissing", name)
-        case let .externalSubtitleDamaged(name):
-            localization.format("subtitle.externalDamaged", name)
-        }
+        PlaybackStatusText.trackNotice(coordinator.trackNotice, localization: localization)
     }
 
     private var statusText: String {
