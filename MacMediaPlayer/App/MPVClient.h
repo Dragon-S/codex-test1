@@ -128,6 +128,7 @@ typedef NS_ENUM(NSInteger, MPVClientQualificationEventKind) {
 - (void)selectAudioTrack:(NSUUID *)identifier completion:(void (^)(BOOL success))completion;
 - (void)selectSubtitleTrack:(nullable NSUUID *)identifier completion:(void (^)(BOOL success))completion;
 - (void)captureScreenshotToURL:(NSURL *)url
+              forSubtitleTrack:(NSUUID *)identifier
                     completion:(void (^)(MPVClientScreenshotCapture *capture))completion;
 - (void)loadExternalSubtitleURL:(NSURL *)url completion:(void (^)(MPVClientExternalSubtitleResult result, NSUUID * _Nullable identifier))completion;
 - (void)shutdown;

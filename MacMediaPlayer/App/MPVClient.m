@@ -2,6 +2,7 @@
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #import "MPVClient.h"
+#import "PlaybackCanvasView.h"
 #import <mpv/client.h>
 #import <mpv/render_gl.h>
 #import <dlfcn.h>
@@ -311,26 +312,41 @@ static BOOL MPVFileIsReadable(NSURL *url) {
 }
 
 - (void)captureScreenshotToURL:(NSURL *)url
+              forSubtitleTrack:(NSUUID *)identifier
                     completion:(void (^)(MPVClientScreenshotCapture *))completion {
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 300 * NSEC_PER_MSEC), _queue, ^{
+    dispatch_async(_queue, ^{
         uint64_t loadID = self->_eventLoadID;
-        if (self->_handle == NULL) {
-            completion([[MPVClientScreenshotCapture alloc]
-                initWithSucceeded:NO
-                           loadID:loadID
-                         position:nil]);
-            return;
-        }
-        int result = [self executeCommand:@[ @"screenshot-to-file", url.path, @"subtitles" ]];
-        double capturedPosition = 0;
-        NSNumber *position = nil;
-        if (mpv_get_property(self->_handle, "time-pos", MPV_FORMAT_DOUBLE, &capturedPosition) >= 0) {
-            position = @(capturedPosition);
-        }
+        // 仅在内部验收时调用。等待选轨后的重绘，再在绘制线程读出画布。
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 300 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+            PlaybackCanvasView *canvas = (PlaybackCanvasView *)self->_videoView;
+            NSBitmapImageRep *frame = [canvas isKindOfClass:PlaybackCanvasView.class]
+                ? [canvas presentedFrameForQualification] : nil;
+            dispatch_async(self->_queue, ^{
+                [self saveFrame:frame toURL:url forSubtitleTrack:identifier loadID:loadID completion:completion];
+            });
+        });
+    });
+}
+
+- (void)saveFrame:(NSBitmapImageRep *)frame
+            toURL:(NSURL *)url
+ forSubtitleTrack:(NSUUID *)identifier
+           loadID:(uint64_t)loadID
+       completion:(void (^)(MPVClientScreenshotCapture *))completion {
+    // 等待期间可能已换片、停止或切轨。只写入仍可关联到原字幕和播放位置的画面。
+    NSNumber *track = _subtitleTrackIDs[identifier];
+    BOOL selected = _handle && _hasLoadedFile && _eventLoadID == loadID && _requestedLoadID == loadID
+        && track && [self integerProperty:@"sid" fallback:-1] == track.longLongValue;
+    double position = selected ? [self doubleProperty:@"time-pos" fallback:NAN] : NAN;
+    if (!frame || !isfinite(position)) {
+        completion([[MPVClientScreenshotCapture alloc] initWithSucceeded:NO loadID:loadID position:nil]);
+        return;
+    }
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        NSData *png = [frame representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
+        BOOL saved = [png writeToURL:url options:NSDataWritingWithoutOverwriting error:nil];
         completion([[MPVClientScreenshotCapture alloc]
-            initWithSucceeded:result >= 0
-                       loadID:loadID
-                     position:position]);
+            initWithSucceeded:saved loadID:loadID position:@(position)]);
     });
 }
 

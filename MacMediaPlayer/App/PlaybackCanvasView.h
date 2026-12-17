@@ -3,6 +3,7 @@
 #import <AppKit/AppKit.h>
 
 @interface PlaybackCanvasView : NSOpenGLView
+- (nullable NSBitmapImageRep *)presentedFrameForQualification;
 @end
 
 #pragma clang diagnostic pop

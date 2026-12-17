@@ -547,10 +547,29 @@ struct LibMPVPlaybackEngineContractTests {
         #expect(recorder.trackCatalogCount(loadID: loadID) == catalogCountBeforeExternalSubtitle)
     }
 
-    @Test("真实适配器把已选择的内嵌 SSA 字幕渲染到 AppKit 画布")
-    func realAdapterRendersSelectedEmbeddedSSASubtitleToAppKitCanvas() async throws {
+    @Test("重启资格记录器后不覆盖已有的字幕帧")
+    func subtitleFramesSurviveRecorderRestart() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appending(path: "subtitle-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let log = directory.appending(path: InternalQualificationRecorder.logName)
+        let previous = try InternalQualificationRecorder(fileURL: log).nextSubtitleFrameURL()
+        try Data([42]).write(to: previous)
+        let next = try InternalQualificationRecorder(fileURL: log).nextSubtitleFrameURL()
+        #expect(next != previous)
+    }
+
+    @Test("已选择的内嵌 SSA 字幕同时出现在画布和启用的资格截图中", arguments: [false, true])
+    func realAdapterRendersSelectedEmbeddedSSASubtitleToAppKitCanvas(recording: Bool) async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appending(path: "subtitle-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let log = directory.appending(path: InternalQualificationRecorder.logName)
+        let evidence = recording ? try InternalQualificationRecorder(fileURL: log) : nil
         let (videoView, window) = makeVisiblePlaybackCanvas()
-        let engine = LibMPVPlaybackEngine(videoView: videoView)
+        let engine = LibMPVPlaybackEngine(videoView: videoView, qualificationRecorder: evidence)
         let recorder = ContractEventRecorder(events: engine.events)
         let mediaURL = try makeEmbeddedSSAMKV()
         defer {
@@ -571,6 +590,36 @@ struct LibMPVPlaybackEngineContractTests {
 
         #expect(await engine.selectSubtitle(.embedded(subtitleTrack.id)))
         try await expectBrightSubtitlePixel(in: videoView, exceeding: brightPixelBaseline)
+        guard let evidence else {
+            #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).isEmpty)
+            return
+        }
+        await evidence.flush()
+        let events = try QualificationEvent.read(String(contentsOf: log, encoding: .utf8))
+        let frames = events.filter { $0.kind == "subtitle_frame_captured" }
+        try #require(frames.count == 1)
+        let capture = frames[0]
+        #expect(capture.loadID == loadID.rawValue)
+        #expect(abs((capture.positionSeconds ?? 0) - 1) < 0.1)
+        try #require(capture.succeeded == true)
+        let name = try #require(capture.fileName)
+        let url = directory.appending(path: name)
+        let png = try Data(contentsOf: url)
+        let image = try #require(NSBitmapImageRep(data: png))
+        let size = videoView.convertToBacking(videoView.bounds).size
+        try #require(image.pixelsWide == Int(size.width) && image.pixelsHigh == Int(size.height))
+        let bytes = try #require(image.bitmapData)
+        try #require(image.bitsPerSample == 8 && image.samplesPerPixel >= 3 && !image.isPlanar)
+        let counts = (0..<image.pixelsHigh).map { row in
+            let base = bytes.advanced(by: row * image.bytesPerRow)
+            return (0..<image.pixelsWide).count { column in
+                let pixel = base.advanced(by: column * image.samplesPerPixel)
+                return pixel[0] > 180 && pixel[1] > 180 && pixel[2] > 180
+            }
+        }
+        // 测试字幕在画布下半部，倒置的帧或仅保留背景的帧都不能用作验收证据。
+        let mid = image.pixelsHigh / 2
+        #expect(counts.suffix(from: mid).reduce(0, +) > counts.prefix(mid).reduce(0, +) + 100)
     }
 
     @Test("默认硬解策略下，带 PNG 封面的音频正常推进并在画布显示封面")

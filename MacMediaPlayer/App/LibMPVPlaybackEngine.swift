@@ -266,9 +266,13 @@ final class InternalQualificationRecorder: @unchecked Sendable {
     func nextSubtitleFrameURL() -> URL {
         sequenceLock.lock()
         defer { sequenceLock.unlock() }
-        subtitleFrameSequence += 1
-        let name = String(format: "%@-%04d.png", Self.subtitleFramePrefix, subtitleFrameSequence)
-        return directory.appending(path: name)
+        var url: URL
+        repeat {
+            subtitleFrameSequence += 1
+            let name = String(format: "%@-%04d.png", Self.subtitleFramePrefix, subtitleFrameSequence)
+            url = directory.appending(path: name)
+        } while FileManager.default.fileExists(atPath: url.path)
+        return url
     }
 
     func recordSubtitleFrame(
@@ -456,9 +460,9 @@ final class LibMPVPlaybackEngine: PlaybackEngine, @unchecked Sendable {
             }
         }
         if success,
-           case .embedded = selection,
+           let identifier,
            let screenshotURL = qualificationRecorder?.nextSubtitleFrameURL() {
-            let capture = await client.captureScreenshot(to: screenshotURL)
+            let capture = await client.captureScreenshot(to: screenshotURL, forSubtitleTrack: identifier)
             qualificationRecorder?.recordSubtitleFrame(
                 fileName: screenshotURL.lastPathComponent,
                 capture: capture
