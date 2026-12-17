@@ -57,12 +57,14 @@ static BOOL MPVFileIsReadable(NSURL *url) {
 
 - (instancetype)initWithSucceeded:(BOOL)succeeded
                             loadID:(uint64_t)loadID
-                          position:(NSNumber *)position {
+                          position:(NSNumber *)position
+             monotonicMilliseconds:(double)monotonicMilliseconds {
     self = [super init];
     if (self != nil) {
         _succeeded = succeeded && position != nil;
         _loadID = loadID;
         _position = position;
+        _monotonicMilliseconds = monotonicMilliseconds;
     }
     return self;
 }
@@ -162,6 +164,9 @@ static BOOL MPVFileIsReadable(NSURL *url) {
     double _playerVolume;
     BOOL _muted;
     uint64_t _qualificationFirstFrameLoadID;
+    uint64_t _subtitleRevision;
+    double _subtitleSelectionTime;
+    double _lastSwapTime;
     CFAbsoluteTime _lastQualificationSampleTime;
     atomic_bool _shuttingDown;
 }
@@ -301,12 +306,14 @@ static BOOL MPVFileIsReadable(NSURL *url) {
 
 - (void)selectSubtitleTrack:(NSUUID *)identifier completion:(void (^)(BOOL))completion {
     dispatch_async(_queue, ^{
+        self->_subtitleRevision++;
         if (identifier == nil) {
             completion(mpv_set_property_string(self->_handle, "sid", "no") >= 0);
             return;
         }
         NSNumber *rawID = self->_subtitleTrackIDs[identifier];
         BOOL success = rawID != nil && [self setTrackProperty:@"sid" rawID:rawID];
+        self->_subtitleSelectionTime = NSProcessInfo.processInfo.systemUptime;
         completion(success);
     });
 }
@@ -316,13 +323,20 @@ static BOOL MPVFileIsReadable(NSURL *url) {
                     completion:(void (^)(MPVClientScreenshotCapture *))completion {
     dispatch_async(_queue, ^{
         uint64_t loadID = self->_eventLoadID;
+        uint64_t revision = self->_subtitleRevision;
         // 仅在内部验收时调用。等待选轨后的重绘，再在绘制线程读出画布。
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 300 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
             PlaybackCanvasView *canvas = (PlaybackCanvasView *)self->_videoView;
+            double readTime = NSProcessInfo.processInfo.systemUptime;
             NSBitmapImageRep *frame = [canvas isKindOfClass:PlaybackCanvasView.class]
                 ? [canvas presentedFrameForQualification] : nil;
             dispatch_async(self->_queue, ^{
-                [self saveFrame:frame toURL:url forSubtitleTrack:identifier loadID:loadID completion:completion];
+                // 已完成换帧才可取证。选轨之后再定位或切轨都会使原请求失效。
+                BOOL current = revision == self->_subtitleRevision
+                    && self->_lastSwapTime > self->_subtitleSelectionTime
+                    && self->_lastSwapTime <= readTime;
+                [self saveFrame:current ? frame : nil toURL:url forSubtitleTrack:identifier
+                         loadID:loadID readTime:readTime completion:completion];
             });
         });
     });
@@ -332,21 +346,24 @@ static BOOL MPVFileIsReadable(NSURL *url) {
             toURL:(NSURL *)url
  forSubtitleTrack:(NSUUID *)identifier
            loadID:(uint64_t)loadID
+         readTime:(double)readTime
        completion:(void (^)(MPVClientScreenshotCapture *))completion {
     // 等待期间可能已换片、停止或切轨。只写入仍可关联到原字幕和播放位置的画面。
     NSNumber *track = _subtitleTrackIDs[identifier];
     BOOL selected = _handle && _hasLoadedFile && _eventLoadID == loadID && _requestedLoadID == loadID
         && track && [self integerProperty:@"sid" fallback:-1] == track.longLongValue;
     double position = selected ? [self doubleProperty:@"time-pos" fallback:NAN] : NAN;
-    if (!frame || !isfinite(position)) {
-        completion([[MPVClientScreenshotCapture alloc] initWithSucceeded:NO loadID:loadID position:nil]);
+    // 同时限制读取像素、跨队列调度及查询播放位置的总耗时。
+    if (!frame || !isfinite(position) || NSProcessInfo.processInfo.systemUptime - readTime > 0.050) {
+        completion([[MPVClientScreenshotCapture alloc]
+            initWithSucceeded:NO loadID:loadID position:nil monotonicMilliseconds:readTime * 1000]);
         return;
     }
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
         NSData *png = [frame representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
         BOOL saved = [png writeToURL:url options:NSDataWritingWithoutOverwriting error:nil];
         completion([[MPVClientScreenshotCapture alloc]
-            initWithSucceeded:saved loadID:loadID position:@(position)]);
+            initWithSucceeded:saved loadID:loadID position:@(position) monotonicMilliseconds:readTime * 1000]);
     });
 }
 
@@ -356,6 +373,7 @@ static BOOL MPVFileIsReadable(NSURL *url) {
             completion(MPVClientExternalSubtitleResultMissing, nil);
             return;
         }
+        self->_subtitleRevision++;
         int result = [self executeCommand:@[ @"sub-add", url.path, @"select" ]];
         if (result < 0) {
             completion(MPVClientExternalSubtitleResultDamaged, nil);
@@ -450,11 +468,13 @@ static BOOL MPVFileIsReadable(NSURL *url) {
         { MPV_RENDER_PARAM_FLIP_Y, &flipY },
         { MPV_RENDER_PARAM_INVALID, NULL },
     };
-    mpv_render_context_render(_renderContext, parameters);
+    int result = mpv_render_context_render(_renderContext, parameters);
     [openGLContext flushBuffer];
     mpv_render_context_report_swap(_renderContext);
-    if ((updateFlags & MPV_RENDER_UPDATE_FRAME) != 0) {
+    if (result >= 0 && (updateFlags & MPV_RENDER_UPDATE_FRAME) != 0) {
+        double swapTime = NSProcessInfo.processInfo.systemUptime;
         dispatch_async(_queue, ^{
+            self->_lastSwapTime = swapTime;
             if (self->_hasLoadedFile
                 && self->_qualificationFirstFrameLoadID == self->_eventLoadID) {
                 self->_qualificationFirstFrameLoadID = 0;
@@ -887,6 +907,7 @@ static BOOL MPVFileIsReadable(NSURL *url) {
 }
 
 - (void)performSeekToPosition:(double)position loadID:(uint64_t)loadID {
+    _subtitleRevision++;
     NSString *value = [NSString stringWithFormat:@"%.6f", position];
     _forceNextPositionReport = YES;
     [self reportQualificationEvent:MPVClientQualificationEventKindSeekRequested

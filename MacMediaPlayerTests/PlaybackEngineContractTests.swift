@@ -10,6 +10,7 @@ struct LibMPVPlaybackEngineContractTests {
     private struct QualificationEvent: Decodable {
         let kind: String
         let loadID: UInt64?
+        let monotonicMilliseconds: Double
         let positionSeconds: Double?
         let seekTargetSeconds: Double?
         let videoToolboxActive: Bool?
@@ -63,7 +64,8 @@ struct LibMPVPlaybackEngineContractTests {
             capture: MPVClientScreenshotCapture(
                 succeeded: true,
                 loadID: 7,
-                position: NSNumber(value: 12.5)
+                position: NSNumber(value: 12.5),
+                monotonicMilliseconds: 123
             )
         )
         #expect(try Data(contentsOf: logURL).isEmpty)
@@ -88,7 +90,7 @@ struct LibMPVPlaybackEngineContractTests {
 
         recorder.recordSubtitleFrame(
             fileName: "qualification-subtitle-frame-0001.png",
-            capture: MPVClientScreenshotCapture(succeeded: true, loadID: 7, position: nil)
+            capture: MPVClientScreenshotCapture(succeeded: true, loadID: 7, position: nil, monotonicMilliseconds: 123)
         )
         await recorder.flush()
 
@@ -164,7 +166,8 @@ struct LibMPVPlaybackEngineContractTests {
             capture: MPVClientScreenshotCapture(
                 succeeded: true,
                 loadID: loadID.rawValue,
-                position: NSNumber(value: 1)
+                position: NSNumber(value: 1),
+                monotonicMilliseconds: 321
             )
         )
         await recorder.flush()
@@ -175,6 +178,7 @@ struct LibMPVPlaybackEngineContractTests {
         #expect(frame.fileName == frameURL.lastPathComponent)
         #expect(frame.loadID == loadID.rawValue)
         #expect(frame.positionSeconds == 1)
+        #expect(frame.monotonicMilliseconds == 321)
         #expect(!updatedLog.contains(supportDirectory.path))
     }
 
@@ -560,6 +564,41 @@ struct LibMPVPlaybackEngineContractTests {
         #expect(next != previous)
     }
 
+    @Test("选轨后立即定位或关闭字幕，不保存已失效的画面", arguments: [true, false])
+    func pendingSubtitleFrameIsInvalidated(seek: Bool) async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appending(path: "subtitle-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let log = directory.appending(path: InternalQualificationRecorder.logName)
+        let evidence = try InternalQualificationRecorder(fileURL: log)
+        let (view, window) = makeVisiblePlaybackCanvas()
+        defer { window.orderOut(nil) }
+        let engine = LibMPVPlaybackEngine(videoView: view, qualificationRecorder: evidence)
+        let recorder = ContractEventRecorder(events: engine.events)
+        let url = try makeEmbeddedSSAMKV()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let id = PlaybackLoadID(rawValue: 76)
+        await engine.load(LocalMedia(url: url), loadID: id)
+        try await recorder.waitForState(.playing, loadID: id)
+        let catalog = try await recorder.waitForTrackCatalog(loadID: id)
+        let track = try #require(catalog.embeddedSubtitleTracks.first)
+        #expect(await engine.selectSubtitle(.embedded(track.id)))
+        if seek {
+            await engine.seek(to: 2)
+        } else {
+            #expect(await engine.selectSubtitle(.off))
+        }
+        await evidence.flush()
+        let events = try QualificationEvent.read(String(contentsOf: log, encoding: .utf8))
+        let frame = try #require(events.first { $0.kind == "subtitle_frame_captured" })
+        #expect(frame.loadID == id.rawValue)
+        #expect(frame.succeeded == false)
+        #expect(frame.positionSeconds == nil)
+        let saved = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+        #expect(!saved.contains { $0.hasSuffix(".png") })
+    }
+
     @Test("已选择的内嵌 SSA 字幕同时出现在画布和启用的资格截图中", arguments: [false, true])
     func realAdapterRendersSelectedEmbeddedSSASubtitleToAppKitCanvas(recording: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory
@@ -614,7 +653,7 @@ struct LibMPVPlaybackEngineContractTests {
             let base = bytes.advanced(by: row * image.bytesPerRow)
             return (0..<image.pixelsWide).count { column in
                 let pixel = base.advanced(by: column * image.samplesPerPixel)
-                return pixel[0] > 180 && pixel[1] > 180 && pixel[2] > 180
+                return isBrightNeutral(pixel[0], pixel[1], pixel[2])
             }
         }
         // 测试字幕在画布下半部，倒置的帧或仅保留背景的帧都不能用作验收证据。
@@ -769,13 +808,12 @@ struct LibMPVPlaybackEngineContractTests {
         Issue.record("已选择的 SSA 字幕没有渲染到真实 AppKit 画布")
     }
 
-    private func brightNeutralPixelCount(in view: PlaybackCanvasView) -> Int {
-        brightNeutralPixelCount(in: GLenum(GL_FRONT), view: view)
-            + brightNeutralPixelCount(in: GLenum(GL_BACK), view: view)
+    private func isBrightNeutral(_ red: UInt8, _ green: UInt8, _ blue: UInt8) -> Bool {
+        red > 180 && green > 180 && blue > 180
     }
 
-    private func brightNeutralPixelCount(in buffer: GLenum, view: PlaybackCanvasView) -> Int {
-        glReadBuffer(buffer)
+    private func brightNeutralPixelCount(in view: PlaybackCanvasView) -> Int {
+        glReadBuffer(GLenum(GL_FRONT))
         let backingBounds = view.convertToBacking(view.bounds)
         let width = Int(backingBounds.width)
         let height = Int(backingBounds.height)
@@ -790,7 +828,7 @@ struct LibMPVPlaybackEngineContractTests {
             &pixels
         )
         return stride(from: 0, to: pixels.count, by: 4).count { index in
-            pixels[index] > 180 && pixels[index + 1] > 180 && pixels[index + 2] > 180
+            isBrightNeutral(pixels[index], pixels[index + 1], pixels[index + 2])
         }
     }
 

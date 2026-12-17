@@ -217,6 +217,7 @@ final class InternalQualificationRecorder: @unchecked Sendable {
     private let directory: URL
     private let writer: InternalQualificationLogWriter
     private let sequenceLock = NSLock()
+    private let pendingFrames = DispatchGroup()
     private var subtitleFrameSequence = 0
 
     static func enabledRecorder(
@@ -275,6 +276,15 @@ final class InternalQualificationRecorder: @unchecked Sendable {
         return url
     }
 
+    func captureSubtitleFrame(client: MPVClient, track: UUID) {
+        let url = nextSubtitleFrameURL()
+        pendingFrames.enter()
+        client.captureScreenshot(to: url, forSubtitleTrack: track) { [self] capture in
+            recordSubtitleFrame(fileName: url.lastPathComponent, capture: capture)
+            pendingFrames.leave()
+        }
+    }
+
     func recordSubtitleFrame(
         fileName: String,
         capture: MPVClientScreenshotCapture
@@ -284,11 +294,16 @@ final class InternalQualificationRecorder: @unchecked Sendable {
             succeeded: capture.succeeded,
             loadID: capture.loadID,
             positionSeconds: capture.position?.doubleValue,
-            monotonicMilliseconds: ProcessInfo.processInfo.systemUptime * 1_000
+            monotonicMilliseconds: capture.monotonicMilliseconds
         ))
     }
 
     func flush() async {
+        await withCheckedContinuation { continuation in
+            pendingFrames.notify(queue: .global(qos: .utility)) {
+                continuation.resume()
+            }
+        }
         await writer.flush()
     }
 }
@@ -459,14 +474,8 @@ final class LibMPVPlaybackEngine: PlaybackEngine, @unchecked Sendable {
                 continuation.resume(returning: success)
             }
         }
-        if success,
-           let identifier,
-           let screenshotURL = qualificationRecorder?.nextSubtitleFrameURL() {
-            let capture = await client.captureScreenshot(to: screenshotURL, forSubtitleTrack: identifier)
-            qualificationRecorder?.recordSubtitleFrame(
-                fileName: screenshotURL.lastPathComponent,
-                capture: capture
-            )
+        if success, let identifier {
+            qualificationRecorder?.captureSubtitleFrame(client: client, track: identifier)
         }
         return success
     }

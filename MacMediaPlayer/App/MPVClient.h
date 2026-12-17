@@ -59,10 +59,12 @@ typedef NS_ENUM(NSInteger, MPVClientQualificationEventKind) {
 @property (nonatomic, readonly) BOOL succeeded;
 @property (nonatomic, readonly) uint64_t loadID;
 @property (nonatomic, readonly, nullable) NSNumber *position;
+@property (nonatomic, readonly) double monotonicMilliseconds;
 
 - (instancetype)initWithSucceeded:(BOOL)succeeded
                             loadID:(uint64_t)loadID
-                          position:(nullable NSNumber *)position;
+                          position:(nullable NSNumber *)position
+             monotonicMilliseconds:(double)monotonicMilliseconds;
 
 @end
 
