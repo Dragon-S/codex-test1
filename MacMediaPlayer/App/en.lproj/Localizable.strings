@@ -87,7 +87,7 @@
 "missingMedia.title" = "File Missing";
 "missingMedia.message" = "“%1$@” cannot be located. Relocate the file or remove only this entry from the Playlist; Cancel leaves all data unchanged.";
 "replacement.title" = "Replace with a Different File?";
-"replacement.message" = "The selected file has a clearly different identity. Confirming updates the shared local media reference and resets resume position, completion state, and audio and subtitle preferences for %1$@ Playlists and %2$@ related entries.";
+"replacement.message" = "The selected file is different from the original. Replacing it updates the shared file reference and resets the resume position, completion state, and audio and subtitle preferences for all related entries.\n\nAffected Playlists (%1$@) · Related entries (%2$@)";
 "subtitle.externalShort" = "External: %1$@";
 "subtitle.externalRelocationPending" = "External subtitle needs relocation: %1$@";
 "playlist.browsing" = "Browsing";

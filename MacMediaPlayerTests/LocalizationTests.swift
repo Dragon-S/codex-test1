@@ -41,6 +41,19 @@ struct LocalizationTests {
         #expect(english.text("menu.file") == "File")
     }
 
+    @Test("英文替换警告分别列出受影响的列表与条目数量", arguments: [1, 3])
+    func englishReplacementImpact(entryCount: Int) {
+        let english = AppLocalization(languageIdentifier: "en", locale: Locale(identifier: "en_US"))
+        let message = english.format(
+            "replacement.message",
+            english.integer(1),
+            english.integer(entryCount)
+        )
+
+        #expect(message.contains("Affected Playlists (1)"))
+        #expect(message.contains("Related entries (\(entryCount))"))
+    }
+
     @Test("数量与日期时间遵循区域而媒体时长保持无歧义")
     func appliesRegionalFormatsWithoutAmbiguousMediaDuration() throws {
         let date = try #require(
