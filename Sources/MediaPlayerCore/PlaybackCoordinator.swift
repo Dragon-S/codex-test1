@@ -147,6 +147,20 @@ public enum MissingMediaNotice: Equatable, Sendable {
     case replacementConfirmationRequired(MediaReplacementImpact)
 }
 
+/// 一次移除的撤销信息。只恢复对应条目，保留其余条目的实时进度和列表设置。
+public struct SidebarRemoval: Sendable, Identifiable {
+    public let id: PlaylistEntryID
+    public let name: String
+    public let playlistID: PlaylistID?
+    public let remainingIDs: [PlaylistEntryID]
+    fileprivate let index: Int
+    fileprivate let saved: PlaylistEntry?
+    fileprivate let queued: NowPlayingEntry?
+    fileprivate let wasCurrent: Bool
+    fileprivate let randomRound: RandomPlaybackRound?
+    fileprivate let successors: [PlaylistEntryID]
+}
+
 @MainActor
 public final class PlaybackCoordinator: ObservableObject {
     @Published public private(set) var state: PlaybackState = .idle
@@ -155,6 +169,9 @@ public final class PlaybackCoordinator: ObservableObject {
     @Published public private(set) var activePlaylistID: PlaylistID?
     @Published public private(set) var browsingPlaylistID: PlaylistID?
     @Published public private(set) var detachedNowPlayingEntry: NowPlayingEntry?
+    public var displayedMedia: LocalMedia? {
+        nowPlayingList.currentMedia ?? detachedNowPlayingEntry?.media
+    }
     @Published public private(set) var persistenceNotice: PlaylistPersistenceNotice = .none
     @Published public private(set) var position: TimeInterval = 0
     @Published public private(set) var duration: TimeInterval = 0
@@ -494,9 +511,8 @@ public final class PlaybackCoordinator: ObservableObject {
         let successorID = entries.first(where: { detachedCandidates.contains($0.id) })?.id
         var updatedPlaylist = playlist.replacingEntries(
             entries,
-            currentEntryID: removedCurrentEntry || detachedNowPlayingEntry != nil
-                ? successorID
-                : playlist.currentEntryID
+            currentEntryID: removedCurrentEntry || (activePlaylistID == playlistID && detachedNowPlayingEntry != nil)
+                ? successorID : (playlist.currentEntryID == entryID ? nil : playlist.currentEntryID)
         )
         if let round = playlist.randomRound {
             updatedPlaylist = updatedPlaylist.replacingRandomRound(round.removing(entryID))
@@ -517,6 +533,79 @@ public final class PlaybackCoordinator: ObservableObject {
             detachedSuccessorEntryIDs = detachedCandidates
         }
         reorderNowPlayingEntries(toMatch: entries)
+    }
+
+    public func removeFromSidebar(_ id: PlaylistEntryID, in playlistID: PlaylistID?) async throws -> SidebarRemoval {
+        let list = playlists.first { $0.id == playlistID }
+        guard list != nil || (playlistID == nil && activePlaylistID == nil) else {
+            throw PlaylistPersistenceError.entryNotFound(id)
+        }
+        var ids = list?.entries.map(\.id) ?? nowPlayingList.entries.map(\.id)
+        guard let index = ids.firstIndex(of: id) else { throw PlaylistPersistenceError.entryNotFound(id) }
+        ids.remove(at: index)
+        let saved = list?.entries[index]
+        let queued = playlistID == activePlaylistID ? nowPlayingList.entries.first { $0.id == id } : nil
+        let removal = SidebarRemoval(
+            id: id, name: queued?.media.url.lastPathComponent
+                ?? URL(fileURLWithPath: saved?.media.lastKnownPath ?? "").lastPathComponent,
+            playlistID: playlistID, remainingIDs: ids, index: index, saved: saved, queued: queued,
+            wasCurrent: list?.currentEntryID == id, randomRound: list?.randomRound,
+            successors: detachedSuccessorEntryIDs
+        )
+        if case let .recovery(recovery) = playbackFailureNotice, recovery.entryID == id,
+           recovery.actions.contains(.removeEntryFromList), playlistID == activePlaylistID {
+            try await removeFailedEntry()
+        } else if let playlistID {
+            try await removeEntry(id, from: playlistID)
+        } else {
+            var entries = nowPlayingList.entries
+            let removed = entries.remove(at: index)
+            if currentEntry?.id == id {
+                detachedNowPlayingEntry = removed
+                detachedSuccessorEntryIDs = Array(ids.dropFirst(index))
+            } else {
+                detachedSuccessorEntryIDs.removeAll { $0 == id }
+            }
+            let currentID = currentEntry?.id
+            nowPlayingList = NowPlayingList(entries: entries, currentIndex: ids.firstIndex { $0 == currentID })
+        }
+        return removal
+    }
+
+    public func undoRemoval(_ removal: SidebarRemoval) async throws {
+        // 旧的撤销操作不能把条目插入刚打开的文件队列，也不能回滚后续排序。
+        let active = removal.playlistID == activePlaylistID
+        if active {
+            guard removal.queued != nil, nowPlayingList.entries.map(\.id) == removal.remainingIDs else { return }
+        }
+        let reattach = active && detachedNowPlayingEntry?.id == removal.id
+        if let playlistID = removal.playlistID, let saved = removal.saved {
+            guard let index = playlists.firstIndex(where: { $0.id == playlistID }) else { return }
+            let list = playlists[index]
+            guard list.entries.map(\.id) == removal.remainingIDs else { return }
+            var entries = list.entries
+            entries.insert(saved, at: removal.index)
+            let restoreCurrent = reattach || (!active && removal.wasCurrent && list.currentEntryID == nil)
+            var restored = list.replacingEntries(entries, currentEntryID: restoreCurrent ? removal.id : list.currentEntryID)
+            if let round = list.randomRound {
+                if let original = removal.randomRound, original.removing(removal.id) == round {
+                    restored = restored.replacingRandomRound(original)
+                } else {
+                    restored = restored.replacingRandomRound(round.addingUnplayed(removal.id))
+                }
+            }
+            var updated = playlists
+            updated[index] = restored
+            try await commit(updated, activePlaylistID: activePlaylistID)
+        }
+        guard active, let queued = removal.queued, removal.playlistID == activePlaylistID,
+              nowPlayingList.entries.map(\.id) == removal.remainingIDs else { return }
+        var entries = nowPlayingList.entries
+        entries.insert(queued, at: removal.index)
+        let currentID = reattach ? removal.id : currentEntry?.id
+        nowPlayingList = NowPlayingList(entries: entries, currentIndex: entries.firstIndex { $0.id == currentID })
+        if reattach { detachedNowPlayingEntry = nil }
+        if reattach || detachedNowPlayingEntry != nil { detachedSuccessorEntryIDs = removal.successors }
     }
 
     public func deletePlaylist(_ playlistID: PlaylistID, confirmed: Bool) async throws {
@@ -551,6 +640,11 @@ public final class PlaybackCoordinator: ObservableObject {
 
     public func playEntry(_ entryID: PlaylistEntryID, in playlistID: PlaylistID) async throws {
         resetAutomaticFailureCycle()
+        // 侧栏直接选片也需要保存离开前的进度。保存后再读取目标列表，
+        // 否则同一列表中的旧条目会覆盖刚写入的续播位置。
+        if activePlaylistID != nil, currentEntry != nil {
+            await persistCurrentState(force: true)
+        }
         guard let playlistIndex = playlists.firstIndex(where: { $0.id == playlistID }) else {
             throw PlaylistPersistenceError.playlistNotFound(playlistID)
         }
@@ -622,6 +716,7 @@ public final class PlaybackCoordinator: ObservableObject {
         detachedNowPlayingEntry = nil
         detachedSuccessorEntryIDs = []
         nowPlayingList = NowPlayingList(entries: restoredEntries, currentIndex: currentIndex)
+        resetTimeline(for: restoredEntries[currentIndex])
         isRestoredMediaPendingLoad = false
         if let failure = accessFailuresByReferenceID[selectedEntry.media.id] {
             state = .failed(failure)
@@ -966,7 +1061,7 @@ public final class PlaybackCoordinator: ObservableObject {
             )
             return
         }
-        if isRestoredMediaPendingLoad, let media = nowPlayingList.currentMedia {
+        if isRestoredMediaPendingLoad, let media = displayedMedia {
             isRestoredMediaPendingLoad = false
             await load(media)
             return
@@ -975,7 +1070,7 @@ public final class PlaybackCoordinator: ObservableObject {
     }
 
     public func togglePlayback() async {
-        guard nowPlayingList.currentMedia != nil else { return }
+        guard displayedMedia != nil else { return }
         switch state {
         case .playing:
             await pause()
@@ -1315,6 +1410,21 @@ public final class PlaybackCoordinator: ObservableObject {
         if saved { trackNotice = .none }
     }
 
+    public func playNowPlayingEntry(_ entryID: PlaylistEntryID) async {
+        guard let entry = nowPlayingList.entries.first(where: { $0.id == entryID }) else { return }
+        if let playlistID = activePlaylistID {
+            try? await playEntry(entryID, in: playlistID)
+        } else {
+            guard !entry.isMediaMissing else { return }
+            resetAutomaticFailureCycle()
+            await persistCurrentState(force: true)
+            guard activePlaylistID == nil,
+                  let index = nowPlayingList.entries.firstIndex(where: { $0.id == entryID && !$0.isMediaMissing })
+            else { return }
+            await move(to: index)
+        }
+    }
+
     public func next() async {
         resetAutomaticFailureCycle()
         await persistCurrentState(force: true)
@@ -1366,6 +1476,8 @@ public final class PlaybackCoordinator: ObservableObject {
             await engine.stop()
             return
         }
+        detachedNowPlayingEntry = nil
+        detachedSuccessorEntryIDs = []
         nowPlayingList = NowPlayingList(entries: nowPlayingList.entries, currentIndex: index)
         let entry = nowPlayingList.entries[index]
         resetTimeline(for: entry)
@@ -1529,6 +1641,7 @@ public final class PlaybackCoordinator: ObservableObject {
                         entries: nowPlayingList.entries,
                         currentIndex: successorIndex
                     )
+                    resetTimeline(for: successor)
                     await load(successor.media, automaticallySelected: true)
                 } else {
                     state = .stopped

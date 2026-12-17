@@ -86,7 +86,7 @@ final class PlaybackViewController: NSViewController {
     }
 
     let videoView: PlaybackCanvasView
-    private(set) var isPlaylistVisible = true
+    private(set) var isPlaylistVisible = false
     private(set) var isFullScreen = false
     private(set) var isControlsVisible = true
     var isCanvasUsingFullWidth: Bool {
@@ -101,6 +101,19 @@ final class PlaybackViewController: NSViewController {
     private let localization: AppLocalization
     private let displayPreferences: DisplayAccessibilityPreferences
     private let playlistToggleButton = NSButton()
+    private let openButton = NSButton()
+    private let fullScreenButton = NSButton()
+    private let titleField = NSTextField(labelWithString: "Mac Media Player")
+    private let statusField = NSTextField(labelWithString: "")
+    private let headerView = NSVisualEffectView()
+    private let chrome = PlaybackChromePresentation()
+    private var dockedConstraints: [NSLayoutConstraint] = []
+    private var floatingConstraints: [NSLayoutConstraint] = []
+    private var sidebarFullHeight: NSLayoutConstraint?
+    private var sidebarAboveControls: NSLayoutConstraint?
+    private var stageTrailing: NSLayoutConstraint?
+    private static let sidebarWidth: CGFloat = 300
+    private var isTrackingMenu = false
     private var canvasBesidePlaylistConstraint: NSLayoutConstraint?
     private var canvasFullWidthConstraint: NSLayoutConstraint?
     private var controlsAutoHideWorkItem: DispatchWorkItem?
@@ -129,6 +142,7 @@ final class PlaybackViewController: NSViewController {
             rootView: PlaybackHostingRoot(
                 content: PlaybackControlsView(
                     coordinator: coordinator,
+                    chrome: chrome,
                     openMedia: openMedia,
                     openExternalSubtitle: openExternalSubtitle,
                     relocateExternalSubtitle: relocateExternalSubtitle,
@@ -142,7 +156,8 @@ final class PlaybackViewController: NSViewController {
             rootView: PlaybackHostingRoot(
                 content: AudioNowPlayingView(
                     coordinator: coordinator,
-                    localization: localization
+                    localization: localization,
+                    openMedia: openMedia
                 ),
                 preferences: displayPreferences,
                 localization: localization
@@ -191,13 +206,10 @@ final class PlaybackViewController: NSViewController {
         audioNowPlayingView.translatesAutoresizingMaskIntoConstraints = false
         // 音频信息层由画布四边定位。没有音频时，空视图的尺寸约束会把整个窗口压缩。
         audioNowPlayingView.sizingOptions = []
+        audioNowPlayingView.setAccessibilityIdentifier("player.stage")
         nowPlayingListView.translatesAutoresizingMaskIntoConstraints = false
-        playlistToggleButton.translatesAutoresizingMaskIntoConstraints = false
-        playlistToggleButton.title = localization.text("playlist.hide")
-        playlistToggleButton.bezelStyle = .texturedRounded
-        playlistToggleButton.target = self
-        playlistToggleButton.action = #selector(togglePlaylist)
-        updatePlaylistToggleAccessibility()
+        configureButton(playlistToggleButton, symbol: "sidebar.right",
+                        label: localization.text("playlist.show"), action: #selector(togglePlaylist))
         nowPlayingListView.setAccessibilityRole(.group)
         nowPlayingListView.setAccessibilityLabel(localization.text("accessibility.playlistSidebar"))
         videoView.setAccessibilityLabel(localization.text("accessibility.playbackCanvas"))
@@ -207,36 +219,114 @@ final class PlaybackViewController: NSViewController {
         container.addSubview(nowPlayingListView)
         container.addSubview(playlistToggleButton)
 
-        let canvasBesidePlaylistConstraint = videoView.trailingAnchor.constraint(
-            equalTo: nowPlayingListView.leadingAnchor
-        )
-        let canvasFullWidthConstraint = videoView.trailingAnchor.constraint(
-            equalTo: container.trailingAnchor
-        )
-        self.canvasBesidePlaylistConstraint = canvasBesidePlaylistConstraint
-        self.canvasFullWidthConstraint = canvasFullWidthConstraint
+        headerView.material = .headerView
+        headerView.blendingMode = .withinWindow
+        headerView.state = .followsWindowActiveState
+        headerView.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(headerView, positioned: .below, relativeTo: playlistToggleButton)
+        titleField.font = .systemFont(ofSize: 13, weight: .semibold)
+        titleField.lineBreakMode = .byTruncatingMiddle
+        titleField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        titleField.textColor = .labelColor
+        titleField.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(titleField)
+        statusField.font = .systemFont(ofSize: 11, weight: .medium)
+        statusField.textColor = .secondaryLabelColor
+        statusField.setAccessibilityLabel(localization.text("播放状态"))
+        statusField.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(statusField)
+        configureButton(openButton, symbol: "folder", label: localization.text("ui.openFiles"), action: #selector(openFiles))
+        configureButton(fullScreenButton, symbol: "arrow.up.left.and.arrow.down.right",
+                        label: localization.text("menu.enterFullScreen"), action: #selector(toggleFullScreen))
+        container.addSubview(openButton)
+        container.addSubview(fullScreenButton)
+        // 空状态切换为视频时，托管视图不能反向改变原生窗口的最小/最大尺寸。
+        // 只有底栏按内容决定高度。侧栏中的列表和空状态必须跟随窗口，
+        // 否则从双栏缩到覆盖布局时，空列表的理想高度会把底栏撑高。
+        controlsView.sizingOptions = [.intrinsicContentSize]
+        controlsView.setContentHuggingPriority(.required, for: .vertical)
+        controlsView.setContentCompressionResistancePriority(.required, for: .vertical)
+        nowPlayingListView.sizingOptions = []
+        controlsView.setAccessibilityIdentifier("player.controls")
+        controlsView.wantsLayer = true
+        controlsView.layer?.masksToBounds = true
 
-        NSLayoutConstraint.activate([
-            videoView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-            canvasBesidePlaylistConstraint,
-            videoView.topAnchor.constraint(equalTo: container.topAnchor),
-            videoView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-            audioNowPlayingView.leadingAnchor.constraint(equalTo: videoView.leadingAnchor),
-            audioNowPlayingView.trailingAnchor.constraint(equalTo: videoView.trailingAnchor),
-            audioNowPlayingView.topAnchor.constraint(equalTo: videoView.topAnchor),
-            audioNowPlayingView.bottomAnchor.constraint(equalTo: videoView.bottomAnchor),
+        canvasBesidePlaylistConstraint = videoView.trailingAnchor.constraint(equalTo: nowPlayingListView.leadingAnchor)
+        canvasFullWidthConstraint = videoView.trailingAnchor.constraint(equalTo: container.trailingAnchor)
+        sidebarFullHeight = nowPlayingListView.bottomAnchor.constraint(equalTo: container.bottomAnchor)
+        sidebarAboveControls = nowPlayingListView.bottomAnchor.constraint(equalTo: controlsView.topAnchor)
+        stageTrailing = audioNowPlayingView.trailingAnchor.constraint(equalTo: container.trailingAnchor)
+        stageTrailing?.isActive = true
+        dockedConstraints = [
+            videoView.topAnchor.constraint(equalTo: headerView.bottomAnchor),
+            videoView.bottomAnchor.constraint(equalTo: controlsView.topAnchor),
             controlsView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
             controlsView.trailingAnchor.constraint(equalTo: videoView.trailingAnchor),
             controlsView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+        ]
+        let preferredWidth = controlsView.widthAnchor.constraint(equalToConstant: 640)
+        preferredWidth.priority = .defaultHigh
+        floatingConstraints = [
+            videoView.topAnchor.constraint(equalTo: container.topAnchor),
+            videoView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            controlsView.centerXAnchor.constraint(equalTo: container.centerXAnchor),
+            controlsView.widthAnchor.constraint(lessThanOrEqualTo: container.widthAnchor, constant: -48),
+            preferredWidth,
+            controlsView.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -24),
+        ]
+        NSLayoutConstraint.activate([
+            videoView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            audioNowPlayingView.leadingAnchor.constraint(equalTo: videoView.leadingAnchor),
+            audioNowPlayingView.topAnchor.constraint(equalTo: videoView.topAnchor),
+            audioNowPlayingView.bottomAnchor.constraint(equalTo: videoView.bottomAnchor),
+            headerView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            headerView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            headerView.topAnchor.constraint(equalTo: container.topAnchor),
+            headerView.heightAnchor.constraint(equalToConstant: 40),
+            // 为系统窗口按钮保留左侧区域，播放操作统一靠右。
+            titleField.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 86),
+            titleField.trailingAnchor.constraint(lessThanOrEqualTo: statusField.leadingAnchor, constant: -16),
+            titleField.centerYAnchor.constraint(equalTo: headerView.centerYAnchor, constant: -2),
+            statusField.centerYAnchor.constraint(equalTo: titleField.centerYAnchor),
+            statusField.trailingAnchor.constraint(equalTo: openButton.leadingAnchor, constant: -12),
+            openButton.trailingAnchor.constraint(equalTo: playlistToggleButton.leadingAnchor, constant: -4),
+            openButton.centerYAnchor.constraint(equalTo: titleField.centerYAnchor),
+            fullScreenButton.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -12),
+            fullScreenButton.centerYAnchor.constraint(equalTo: titleField.centerYAnchor),
+            playlistToggleButton.trailingAnchor.constraint(equalTo: fullScreenButton.leadingAnchor, constant: -4),
+            playlistToggleButton.centerYAnchor.constraint(equalTo: titleField.centerYAnchor),
             nowPlayingListView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            nowPlayingListView.topAnchor.constraint(equalTo: container.topAnchor),
-            nowPlayingListView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-            nowPlayingListView.widthAnchor.constraint(equalToConstant: 320),
-            playlistToggleButton.topAnchor.constraint(equalTo: container.topAnchor, constant: 12),
-            playlistToggleButton.trailingAnchor.constraint(equalTo: videoView.trailingAnchor, constant: -12),
+            nowPlayingListView.topAnchor.constraint(equalTo: headerView.bottomAnchor),
+            nowPlayingListView.widthAnchor.constraint(equalToConstant: Self.sidebarWidth),
         ])
         view = container
+        updateTheaterLayout()
     }
+
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        updateSidebarLayout()
+    }
+
+    private func configureButton(_ button: NSButton, symbol: String, label: String, action: Selector) {
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+        button.imagePosition = .imageOnly
+        button.title = ""
+        button.bezelStyle = .accessoryBarAction
+        button.isBordered = false
+        button.contentTintColor = .secondaryLabelColor
+        button.image = button.image?.withSymbolConfiguration(.init(pointSize: 14, weight: .medium))
+        button.widthAnchor.constraint(equalToConstant: 34).isActive = true
+        button.heightAnchor.constraint(equalToConstant: 28).isActive = true
+        button.toolTip = label
+        button.setAccessibilityLabel(label)
+        button.target = self
+        button.action = action
+    }
+
+    @objc private func openFiles() { openMedia() }
+    @objc private func toggleFullScreen() { view.window?.toggleFullScreen(nil) }
 
     override func viewDidAppear() {
         super.viewDidAppear()
@@ -272,6 +362,7 @@ final class PlaybackViewController: NSViewController {
     func setPlaylistVisible(_ isVisible: Bool) {
         guard isPlaylistVisible != isVisible else { return }
         isPlaylistVisible = isVisible
+        if isFullScreen { setControlsVisible(true) }
         updateTheaterLayout()
         if isVisible {
             view.window?.focusForAccessibility(nowPlayingListView)
@@ -283,6 +374,13 @@ final class PlaybackViewController: NSViewController {
     func setFullScreenMode(_ isFullScreen: Bool) {
         guard self.isFullScreen != isFullScreen else { return }
         self.isFullScreen = isFullScreen
+        chrome.isFloating = isFullScreen
+        let action = localization.text(isFullScreen ? "menu.exitFullScreen" : "menu.enterFullScreen")
+        fullScreenButton.image = NSImage(systemSymbolName: isFullScreen
+            ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
+            accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 14, weight: .medium))
+        fullScreenButton.setAccessibilityLabel(action)
+        fullScreenButton.toolTip = action
         setControlsVisible(true)
         updateTheaterLayout()
         scheduleControlsAutoHide()
@@ -290,11 +388,11 @@ final class PlaybackViewController: NSViewController {
 
     @discardableResult
     func handleEscapeKey() -> EscapeKeyResult {
-        guard isFullScreen else { return .ignored }
         if isPlaylistVisible {
             setPlaylistVisible(false)
             return .dismissedPlaylist
         }
+        guard isFullScreen else { return .ignored }
         if isControlsVisible {
             setControlsVisible(false)
             return .dismissedControls
@@ -309,15 +407,29 @@ final class PlaybackViewController: NSViewController {
         scheduleControlsAutoHide()
     }
 
+    func handleCanvasClick(at point: NSPoint) {
+        guard let window = view.window, window.attachedSheet == nil, coordinator.mediaPresentation != nil,
+              case .none = coordinator.playbackFailureNotice,
+              videoView.bounds.contains(videoView.convert(point, from: nil)) else { return }
+        let interactiveViews: [NSView] = [
+            controlsView, nowPlayingListView, playlistToggleButton, openButton, fullScreenButton,
+        ]
+        guard !interactiveViews.contains(where: { !$0.isHidden && $0.bounds.contains($0.convert(point, from: nil)) })
+        else { return }
+        window.makeFirstResponder(view)
+        handlePointerActivity()
+    }
+
     func performKeyboardShortcut(_ shortcut: PlaybackKeyboardShortcut) async {
+        if isFullScreen { handlePointerActivity() }
         switch shortcut {
         case .togglePlayback:
             await coordinator.togglePlayback()
         case .skipBackward:
-            guard coordinator.nowPlayingList.currentMedia != nil else { return }
+            guard coordinator.displayedMedia != nil else { return }
             await coordinator.skipBackward()
         case .skipForward:
-            guard coordinator.nowPlayingList.currentMedia != nil else { return }
+            guard coordinator.displayedMedia != nil else { return }
             await coordinator.skipForward()
         case .increasePlayerVolume:
             await coordinator.setPlayerVolume(coordinator.playerVolume + 0.05)
@@ -333,6 +445,7 @@ final class PlaybackViewController: NSViewController {
     }
 
     func installKeyboardHandling(on window: PlaybackWindow) {
+        window.canvasClickHandler = { [weak self] point in self?.handleCanvasClick(at: point) }
         window.playbackShortcutHandler = { [weak self] event, firstResponder in
             self?.handleKeyboardEquivalent(event, firstResponder: firstResponder) ?? false
         }
@@ -342,6 +455,12 @@ final class PlaybackViewController: NSViewController {
         _ event: NSEvent,
         firstResponder: NSResponder?
     ) -> Bool {
+        if event.type == .keyDown, event.keyCode == PlaybackKeyCode.escape,
+           event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty,
+           isPlaylistVisible, !isTrackingMenu, !isTextEditor(firstResponder),
+           view.window?.attachedSheet == nil {
+            return handleEscapeKey() == .dismissedPlaylist
+        }
         guard let shortcut = PlaybackKeyboardShortcut(event: event) else { return false }
         guard !shouldDefer(shortcut, to: firstResponder) else { return false }
         Task { await performKeyboardShortcut(shortcut) }
@@ -374,7 +493,9 @@ final class PlaybackViewController: NSViewController {
 
     private func isFocusedInsideLocalControls(_ responder: NSResponder?) -> Bool {
         guard let focusedView = responder as? NSView else { return false }
-        return focusedView === controlsView
+        return focusedView === audioNowPlayingView
+            || focusedView.isDescendant(of: audioNowPlayingView)
+            || focusedView === controlsView
             || focusedView.isDescendant(of: controlsView)
             || focusedView === nowPlayingListView
             || focusedView.isDescendant(of: nowPlayingListView)
@@ -385,20 +506,41 @@ final class PlaybackViewController: NSViewController {
            let focusedView = view.window?.firstResponder as? NSView,
            focusedView === controlsView
             || focusedView.isDescendant(of: controlsView)
-            || focusedView === playlistToggleButton {
+            || focusedView === playlistToggleButton
+            || focusedView === openButton
+            || focusedView === fullScreenButton
+            || focusedView === audioNowPlayingView
+            || focusedView.isDescendant(of: audioNowPlayingView) {
             view.window?.makeFirstResponder(view)
         }
         isControlsVisible = isVisible
         controlsView.isHidden = isFullScreen && !isVisible
         playlistToggleButton.isHidden = isFullScreen && !isVisible
+        openButton.isHidden = isFullScreen && !isVisible
+        fullScreenButton.isHidden = isFullScreen && !isVisible
+    }
+
+    // 自动隐藏只适用于闲置的视频观看；辅助技术或局部操作优先。
+    func canAutomaticallyHideControls(pointerInControls: Bool) -> Bool {
+        guard isFullScreen, isControlsVisible, chrome.autoHide, coordinator.state == .playing,
+              coordinator.mediaPresentation?.kind == .video,
+              !isPlaylistVisible, !isTrackingMenu, !pointerInControls,
+              !NSWorkspace.shared.isVoiceOverEnabled, view.window?.attachedSheet == nil else { return false }
+        if let focused = view.window?.firstResponder as? NSView,
+           isFocusedInsideLocalControls(focused) || focused === playlistToggleButton
+            || focused === openButton || focused === fullScreenButton { return false }
+        return true
     }
 
     private func scheduleControlsAutoHide() {
         controlsAutoHideWorkItem?.cancel()
         guard isFullScreen, isControlsVisible else { return }
         let workItem = DispatchWorkItem { [weak self] in
-            guard let self, self.isFullScreen else { return }
-            self.setControlsVisible(false)
+            guard let self, let window = self.view.window else { return }
+            let point = self.controlsView.convert(window.mouseLocationOutsideOfEventStream, from: nil)
+            if self.canAutomaticallyHideControls(pointerInControls: self.controlsView.bounds.contains(point)) {
+                self.setControlsVisible(false)
+            }
         }
         controlsAutoHideWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: workItem)
@@ -406,11 +548,24 @@ final class PlaybackViewController: NSViewController {
 
     private func updateTheaterLayout() {
         nowPlayingListView.isHidden = !isPlaylistVisible
-        playlistToggleButton.title = isPlaylistVisible
-            ? localization.text("playlist.hide")
-            : localization.text("playlist.show")
+        playlistToggleButton.toolTip = localization.text(isPlaylistVisible ? "playlist.hide" : "playlist.show")
         updatePlaylistToggleAccessibility()
-        let overlaysCanvas = isFullScreen || !isPlaylistVisible
+        headerView.isHidden = isFullScreen
+        titleField.isHidden = isFullScreen
+        statusField.isHidden = isFullScreen
+        NSLayoutConstraint.deactivate(isFullScreen ? dockedConstraints : floatingConstraints)
+        NSLayoutConstraint.activate(isFullScreen ? floatingConstraints : dockedConstraints)
+        controlsView.layer?.cornerRadius = isFullScreen ? 14 : 0
+        updateSidebarLayout()
+        view.needsLayout = true
+    }
+
+    private func updateSidebarLayout() {
+        // 窄窗口用覆盖侧栏，控制条始终保留完整可操作宽度。
+        // 空状态和恢复按钮仍需完整可见，不能跟视频一起被侧栏遮住。
+        stageTrailing?.constant = isPlaylistVisible ? -Self.sidebarWidth : 0
+        sidebarAboveControls?.constant = isFullScreen ? -12 : 0
+        let overlaysCanvas = isFullScreen || !isPlaylistVisible || view.bounds.width < 900
         if overlaysCanvas {
             canvasBesidePlaylistConstraint?.isActive = false
             canvasFullWidthConstraint?.isActive = true
@@ -418,14 +573,44 @@ final class PlaybackViewController: NSViewController {
             canvasFullWidthConstraint?.isActive = false
             canvasBesidePlaylistConstraint?.isActive = true
         }
-        view.needsLayout = true
+        let aboveControls = isFullScreen || view.bounds.width < 900
+        if aboveControls {
+            sidebarFullHeight?.isActive = false
+            sidebarAboveControls?.isActive = true
+        } else {
+            sidebarAboveControls?.isActive = false
+            sidebarFullHeight?.isActive = true
+        }
     }
 
     private func observeAccessibilityAnnouncements() {
+        for (name, tracking) in [(NSMenu.didBeginTrackingNotification, true), (NSMenu.didEndTrackingNotification, false)] {
+            NotificationCenter.default.publisher(for: name).sink { [weak self] _ in
+                self?.isTrackingMenu = tracking
+                self?.handlePointerActivity()
+            }.store(in: &accessibilityCancellables)
+        }
+        chrome.$autoHide
+            .dropFirst()
+            .sink { [weak self] _ in self?.handlePointerActivity() }
+            .store(in: &accessibilityCancellables)
+        coordinator.$state.combineLatest(coordinator.$mediaPresentation)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] state, _ in
+                guard let self else { return }
+                let text = PlaybackStatusText.status(for: state, localization: self.localization)
+                self.statusField.stringValue = state == .idle ? "" : text
+                guard self.isViewLoaded else { return }
+                self.setControlsVisible(true)
+                self.scheduleControlsAutoHide()
+            }.store(in: &accessibilityCancellables)
         coordinator.$nowPlayingList
-            .map { $0.currentMedia?.url.lastPathComponent }
+            .combineLatest(coordinator.$detachedNowPlayingEntry)
+            .map { list, detached in (list.currentMedia ?? detached?.media)?.url.lastPathComponent }
             .removeDuplicates()
             .sink { [weak self] name in
+                self?.titleField.stringValue = name ?? "Mac Media Player"
+                self?.titleField.toolTip = name
                 self?.videoView.setAccessibilityValue(
                     name ?? self?.localization.text("accessibility.noCurrentMedia")
                 )
@@ -433,12 +618,12 @@ final class PlaybackViewController: NSViewController {
             .store(in: &accessibilityCancellables)
 
         coordinator.$nowPlayingList
-            .map { list in
+            .map { [localization] list in
                 guard let index = list.currentIndex,
                       list.entries.indices.contains(index) else { return nil }
                 let entry = list.entries[index]
                 guard entry.media.availability != .missing else { return nil }
-                return self.localization.format(
+                return localization.format(
                     "accessibility.currentEntry",
                     entry.media.url.lastPathComponent,
                     index + 1,
@@ -481,9 +666,9 @@ final class PlaybackViewController: NSViewController {
         coordinator.$persistenceNotice
             .removeDuplicates()
             .dropFirst()
-            .compactMap { notice -> String? in
+            .compactMap { [localization] notice -> String? in
                 guard case let .failed(message) = notice else { return nil }
-                return self.localization.format("accessibility.storageFailed", message)
+                return localization.format("accessibility.storageFailed", message)
             }
             .sink { [weak self] message in self?.announceForAccessibility(message) }
             .store(in: &accessibilityCancellables)
@@ -569,6 +754,7 @@ private final class TheaterContainerView: NSView {
     var keyboardShortcut: ((PlaybackKeyboardShortcut) -> Void)?
 
     override var acceptsFirstResponder: Bool { true }
+    private var showsKeyboardFocus = false
 
     init(localization: AppLocalization) {
         super.init(frame: .zero)
@@ -584,7 +770,15 @@ private final class TheaterContainerView: NSView {
     }
 
     override var focusRingMaskBounds: NSRect {
-        bounds.insetBy(dx: 2, dy: 2)
+        showsKeyboardFocus ? bounds.insetBy(dx: 2, dy: 2) : .zero
+    }
+
+    override func becomeFirstResponder() -> Bool {
+        // 初始焦点用于接收播放快捷键。键盘遍历到播放区域时再绘制焦点环。
+        showsKeyboardFocus = (NSApp.currentEvent?.type == .keyDown && window?.keyViewSelectionDirection != .directSelection)
+            || NSWorkspace.shared.isVoiceOverEnabled
+        noteFocusRingMaskChanged()
+        return super.becomeFirstResponder()
     }
 
     override func drawFocusRingMask() {
@@ -633,6 +827,12 @@ private final class TheaterContainerView: NSView {
 
 final class PlaybackWindow: NSWindow {
     var playbackShortcutHandler: ((NSEvent, NSResponder?) -> Bool)?
+    var canvasClickHandler: ((NSPoint) -> Void)?
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown { canvasClickHandler?(event.locationInWindow) }
+        super.sendEvent(event)
+    }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if playbackShortcutHandler?(event, firstResponder) == true {

@@ -91,19 +91,28 @@ struct LocalizationTests {
         #expect(germany.mediaDuration(3_723) == "1:02:03")
     }
 
-    @Test("英文设置选择器按最长标题与选项保留完整宽度")
-    func englishSettingsPickersReserveEnoughWidth() {
+    @Test("播放器只补偿整秒附近的浮点误差，不提前显示下一秒")
+    func timeAtTheSeekBoundary() {
+        let english = AppLocalization(languageIdentifier: "en")
+        #expect(english.mediaDuration(69.99999999999997) == "1:10")
+        #expect(english.spokenDuration(69.99999999999997) == "1 min 10 sec")
+        #expect(english.spokenDuration(0) == "0 sec")
+        #expect(english.mediaDuration(69.999) == "1:09")
+        #expect(english.mediaDuration(3_600.0.nextDown) == "1:00:00")
+    }
+
+    @Test("英文播放选项菜单提供完整的速度和跳转步长")
+    func englishPlaybackOptions() {
         let english = AppLocalization(
             languageIdentifier: "en",
             locale: Locale(identifier: "en_US")
         )
 
-        #expect(PlaybackControlsLayout.seekStepPickerWidth(localization: english) > 100)
-        #expect(PlaybackControlsLayout.speedPickerWidth(localization: english) >= 105)
-        #expect(
-            PlaybackControlsLayout.pickerRowMinimumWidth(localization: english)
-                <= PlaybackControlsLayout.compactContentWidth
-        )
+        #expect(PlaybackControlsLayout.seekSteps.map {
+            PlaybackControlsLayout.seekStepLabel($0, localization: english)
+        } == ["5 sec", "10 sec", "30 sec"])
+        #expect(PlaybackControlsLayout.playbackRates.map(english.playbackRate) ==
+                ["0.5×", "1×", "1.25×", "1.5×", "2×"])
     }
 
     @Test("中英文资源键完全对应并覆盖核心路径、错误与辅助功能文案")

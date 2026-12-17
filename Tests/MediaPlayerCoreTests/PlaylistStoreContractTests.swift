@@ -291,6 +291,71 @@ struct NamedPlaylistCoordinatorTests {
         ])
     }
 
+    @Test("撤销移除当前项保留条目身份和随机轮次，不重载引擎")
+    func undoCurrentSidebarRemoval() async throws {
+        let engine = PlaylistFakePlaybackEngine()
+        let store = InMemoryPlaylistStore()
+        let coordinator = PlaybackCoordinator(engine: engine, playlistStore: store)
+        let playlist = try await coordinator.createPlaylist(named: "周末")
+        let first = try await coordinator.add(bookmarkedMedia("first.mp4", 0x21), to: playlist.id)
+        let next = try await coordinator.add(bookmarkedMedia("next.mp4", 0x22), to: playlist.id)
+        try await coordinator.playEntry(first.id, in: playlist.id)
+        try await coordinator.setPlaybackOrder(.random, for: playlist.id)
+        let original = coordinator.playlists[0]
+        await engine.sendState(.playing)
+        try await waitUntil { coordinator.state == .playing }
+        let removal = try await coordinator.removeFromSidebar(first.id, in: playlist.id)
+        #expect(coordinator.nowPlayingList.entries.map(\.id) == [next.id])
+        #expect(coordinator.displayedMedia?.url.lastPathComponent == "first.mp4")
+        await coordinator.togglePlayback()
+        #expect(await engine.commands == [.load, .pause])
+        try await coordinator.undoRemoval(removal)
+        #expect(coordinator.nowPlayingList.currentIndex == 0)
+        #expect(coordinator.detachedNowPlayingEntry == nil)
+        #expect(coordinator.playlists[0] == original)
+        #expect(await store.loadLibrary().playlists[0] == original)
+        #expect(await engine.commands == [.load, .pause])
+    }
+
+    @Test("撤销只改回浏览列表中的条目，不切换来源或撤回其他编辑")
+    func undoFromBrowsedPlaylistLeavesPlayingQueueAlone() async throws {
+        let engine = PlaylistFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine)
+        let playing = try await coordinator.createPlaylist(named: "播放")
+        let first = try await coordinator.add(bookmarkedMedia("first.mp4", 0x21), to: playing.id)
+        try await coordinator.playEntry(first.id, in: playing.id)
+        let list = try await coordinator.createPlaylist(named: "浏览")
+        let entry = try await coordinator.add(bookmarkedMedia("other.mp4", 0x22), to: list.id)
+        let duplicate = try await coordinator.duplicateEntry(entry.id, in: list.id)
+        let removal = try await coordinator.removeFromSidebar(entry.id, in: list.id)
+        try await coordinator.renamePlaylist(id: list.id, to: "另一份列表")
+        try await coordinator.undoRemoval(removal)
+        #expect(coordinator.playlists[1].name == "另一份列表")
+        #expect(coordinator.playlists[1].entries == [entry, duplicate])
+        #expect(coordinator.activePlaylistID == playing.id)
+        #expect(coordinator.nowPlayingList.entries.map(\.id) == [first.id])
+        #expect(await engine.commands == [.load])
+    }
+
+    @Test("临时队列移除和撤销不切换当前项，打开新媒体后旧操作失效")
+    func temporaryQueueRemovalCannotReplaceNewMedia() async throws {
+        let engine = PlaylistFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine)
+        await coordinator.open([bookmarkedMedia("one.mp4", 0x21), bookmarkedMedia("two.mp4", 0x22)])
+        let original = coordinator.nowPlayingList
+        let first = original.entries[0]
+        let removal = try await coordinator.removeFromSidebar(first.id, in: nil)
+        #expect(coordinator.detachedNowPlayingEntry == first)
+        try await coordinator.undoRemoval(removal)
+        #expect(coordinator.nowPlayingList == original)
+        let stale = try await coordinator.removeFromSidebar(first.id, in: nil)
+        let other = bookmarkedMedia("new.mp4", 0x23)
+        await coordinator.open(other)
+        try await coordinator.undoRemoval(stale)
+        #expect(coordinator.nowPlayingList.entries.map(\.media) == [other])
+        #expect(await engine.commands == [.load, .load])
+    }
+
     @Test("移除当前条目后媒体脱离列表继续，结束后从原位置推进")
     func detachesRemovedCurrentEntryAndAdvancesFromItsFormerPosition() async throws {
         let engine = PlaylistFakePlaybackEngine()

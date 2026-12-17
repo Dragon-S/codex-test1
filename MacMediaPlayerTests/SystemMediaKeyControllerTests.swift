@@ -85,6 +85,25 @@ struct SystemMediaKeyControllerTests {
         #expect(await engine.commands.isEmpty)
     }
 
+    @Test("移除仍在播放的条目可通过媒体键暂停，撤销前不会跳错条目")
+    func detachedItemRemainsPausable() async throws {
+        let engine = MediaKeyFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine)
+        let controller = SystemMediaKeyController(
+            coordinator: coordinator, commandCenter: nil, nowPlayingInfoCenter: nil
+        )
+        await coordinator.open(LocalMedia(url: URL(fileURLWithPath: "/tmp/detached.mp4")))
+        await engine.sendState(.playing)
+        try await wait(for: .playing, coordinator: coordinator)
+        let entry = try #require(coordinator.nowPlayingList.entries.first)
+        let removal = try await coordinator.removeFromSidebar(entry.id, in: nil)
+        #expect(await controller.perform(.togglePlayback) == .success)
+        #expect(await engine.commands.last == .pause)
+        #expect(await controller.perform(.next) == .noActionableNowPlayingItem)
+        try await coordinator.undoRemoval(removal)
+        #expect(coordinator.nowPlayingList.currentIndex == 0)
+    }
+
     @Test("媒体键不会把文件缺失条目发布为可操作当前项")
     func ignoresMediaKeysForMissingCurrentEntry() async {
         let engine = MediaKeyFakePlaybackEngine()

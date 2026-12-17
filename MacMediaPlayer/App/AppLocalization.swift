@@ -55,14 +55,34 @@ struct AppLocalization: Sendable {
         return formatter.string(from: date)
     }
 
+    // 时间基换算会让整秒略小于整数。显示与旁白共用同一边界，不进位真实的小数秒。
+    func mediaSeconds(_ value: TimeInterval) -> Int {
+        guard value.isFinite, value > 0, value < Double(Int.max) else { return 0 }
+        let next = value.rounded(.up)
+        return Int(next - value <= 4 * value.ulp ? next : value)
+    }
+
     func mediaDuration(_ value: TimeInterval) -> String {
-        let seconds = max(0, Int(value.rounded(.down)))
+        let seconds = mediaSeconds(value)
         let hours = seconds / 3_600
         let minutes = (seconds % 3_600) / 60
         if hours > 0 {
             return String(format: "%d:%02d:%02d", hours, minutes, seconds % 60)
         }
         return String(format: "%d:%02d", minutes, seconds % 60)
+    }
+
+    func spokenDuration(_ value: TimeInterval) -> String {
+        let seconds = mediaSeconds(value)
+        let components = [
+            ("duration.hours", seconds / 3_600),
+            ("duration.minutes", (seconds / 60) % 60),
+            ("duration.seconds", seconds % 60),
+        ]
+        return components.compactMap { key, component in
+            guard component > 0 || (seconds == 0 && key == "duration.seconds") else { return nil }
+            return format(key, integer(component))
+        }.joined(separator: " ")
     }
 
     func list(_ values: [String]) -> String {

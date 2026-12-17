@@ -188,3 +188,44 @@
 "新建或存储" = "Create or Save";
 "创建" = "Create";
 "存储当前" = "Save Current";
+
+/* 播放器界面与交互 */
+"ui.ready" = "Ready when you are";
+"ui.welcome" = "Open Local Media";
+"ui.welcomeDetail" = "Choose one or more video or audio files";
+"ui.resumeDetail" = "Press Space to continue from your last position";
+"ui.localAudio" = "Local audio";
+"ui.openFiles" = "Open Files…";
+"ui.playbackOptions" = "Playback options";
+"ui.playlists" = "Playlists";
+"ui.newPlaylist" = "New playlist";
+"ui.saveNowPlaying" = "Save as playlist";
+"ui.nowPlaying" = "Now playing";
+"ui.choosePlaylist" = "Switch Playlist";
+"ui.browsing" = "Browsing · Double-click to play";
+"ui.listOptions" = "Playlist options";
+"ui.emptyList" = "This Playlist Is Empty";
+"ui.emptyListDetail" = "Add files or import a folder.";
+"ui.itemCount" = "Items (%@)";
+"ui.deletePlaylistTitle" = "Delete this playlist?";
+
+"ui.entryOptions" = "Actions for %@";
+"menu.exitFullScreen" = "Exit Full Screen";
+"ui.fileOpenAction" = "Open Files";
+"ui.temporary" = "Now Playing · Unsaved";
+"ui.singleItem" = "1 item";
+"ui.activeSource" = "Playback Source";
+"ui.audioControls" = "Volume Options";
+"ui.waitForPlay" = "Ready to play. Press Space to start.";
+"ui.unknownDuration" = "Current position %1$@, duration unknown";
+"ui.savedPosition" = "Resume at %1$@";
+"ui.emptyQueue" = "No Files Open";
+"ui.emptyQueueDetail" = "Files appear here in the order you open them.";
+"ui.autoHide" = "Auto-hide Controls in Full Screen";
+"ui.clearFailure" = "Open Another File";
+"ui.failedTitle" = "Playback Failed";
+"ui.jumpToPlaying" = "Go to Now Playing";
+"ui.undo" = "Undo";
+"ui.removed" = "Removed “%1$@”";
+"ui.dismissRemoval" = "Dismiss Removal Notice";
+"ui.playMedia" = "Play Current Media";

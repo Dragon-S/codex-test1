@@ -1,6 +1,5 @@
 import AppKit
 import Testing
-import Vision
 @testable import MacMediaPlayer
 
 @MainActor
@@ -11,8 +10,13 @@ struct PlaybackViewControllerTests {
         let controller = try #require(window.contentViewController as? PlaybackViewController)
         window.layoutIfNeeded()
 
-        #expect(window.contentLayoutRect.size == NSSize(width: 960, height: 600))
-        #expect(controller.videoView.bounds.size == NSSize(width: 640, height: 600))
+        let content = controller.view.bounds
+        #expect(content.size == NSSize(width: 1_080, height: 680))
+        #expect(window.titleVisibility == .hidden)
+        #expect(window.styleMask.contains(.fullSizeContentView))
+        #expect(!controller.isPlaylistVisible)
+        #expect(controller.videoView.bounds.width == content.width)
+        #expect(controller.videoView.bounds.height >= content.height * 0.75)
     }
 
     @Test("应用菜单提供标准打开与全屏快捷键")
@@ -228,7 +232,7 @@ struct PlaybackViewControllerTests {
         #expect(commands.contains(.play))
         #expect(commands.contains(.seek(10)))
         #expect(commands.contains(.setPlayerVolume(0.95)))
-        #expect(!controller.isPlaylistVisible)
+        #expect(controller.isPlaylistVisible)
         #expect(openCount == 1)
     }
 
@@ -299,6 +303,7 @@ struct PlaybackViewControllerTests {
         let controller = makeController()
         let size = NSSize(width: 1_000, height: 700)
         let window = host(controller, size: size)
+        controller.setPlaylistVisible(true)
         layout(controller, in: window, size: size)
         #expect(!controller.isCanvasUsingFullWidth)
 
@@ -310,39 +315,71 @@ struct PlaybackViewControllerTests {
         #expect(window.contentView === controller.view)
     }
 
-    @Test("默认英文窗口完整显示 Playlist 操作与两行播放选项")
-    func defaultEnglishWindowShowsPlaylistActionsAndPlaybackOptions() async throws {
-        let playlist = Playlist(name: "English Layout", entries: [])
-        let coordinator = PlaybackCoordinator(
-            engine: LayoutFakePlaybackEngine(),
-            playlistStore: InMemoryPlaylistStore(library: PlaylistLibrary(playlists: [playlist]))
-        )
-        try await coordinator.restorePersistentState()
-        coordinator.browsePlaylist(playlist.id)
-        let controller = makeController(
-            coordinator: coordinator,
-            localization: AppLocalization(
-                languageIdentifier: "en",
-                locale: Locale(identifier: "en_US")
+    @Test("中英文小窗口保留播放画面且侧栏不溢出")
+    func compactWindowKeepsMediaAndPlaylistVisible() async throws {
+        for language in ["en", "zh-Hans"] {
+            let playlist = Playlist(name: "Interface Layout", entries: [])
+            let coordinator = PlaybackCoordinator(
+                engine: LayoutFakePlaybackEngine(),
+                playlistStore: InMemoryPlaylistStore(library: PlaylistLibrary(playlists: [playlist]))
             )
-        )
-        let size = NSSize(width: 960, height: 600)
-        let window = host(controller, size: size)
-        window.orderFront(nil)
-        defer { window.orderOut(nil) }
-        layout(controller, in: window, size: size)
-        let sidebar = try #require(controller.view.subviews.first {
-            $0.accessibilityLabel() == "Playlist sidebar"
-        })
-        let rows = try playbackOptionFrames(in: sidebar)
-        let playbackOrderFrame = try #require(rows["Sequential"])
-        let repeatModeFrame = try #require(rows["No Repeat"])
+            try await coordinator.restorePersistentState()
+            coordinator.browsePlaylist(playlist.id)
+            let controller = makeController(coordinator: coordinator, localization: AppLocalization(languageIdentifier: language))
+            let size = NSSize(width: 720, height: 460)
+            let window = host(controller, size: size)
+            controller.setPlaylistVisible(true)
+            layout(controller, in: window, size: size)
+            let sidebar = try #require(controller.view.subviews.first {
+                $0.accessibilityLabel() == (language == "en" ? "Playlist sidebar" : "播放列表侧栏")
+            })
+            #expect(sidebar.frame.width <= size.width * 0.45)
+            #expect(sidebar.fittingSize.width <= sidebar.frame.width)
+            #expect(controller.videoView.frame.width >= 420)
+            #expect(sidebar.frame.height >= 260)
+            let controls = try #require(controller.view.subviews.first { $0.accessibilityIdentifier() == "player.controls" })
+            #expect(!controls.isHidden)
+            #expect(controls.frame.width == size.width)
+            #expect(!controls.frame.intersects(sidebar.frame))
+            #expect(!controls.frame.intersects(controller.videoView.frame))
+        }
+    }
 
-        #expect(sidebar.frame.width >= 320)
-        #expect(sidebar.fittingSize.width <= sidebar.frame.width)
-        #expect(!playbackOrderFrame.isEmpty && !repeatModeFrame.isEmpty)
-        #expect(playbackOrderFrame.minY >= repeatModeFrame.maxY ||
-                repeatModeFrame.minY >= playbackOrderFrame.maxY)
+    @Test("原生窗口反复跨过双栏宽度时底栏不吞掉画面，侧栏不会盖住恢复操作")
+    func resizingWithSidebarPreservesRecoveryArea() async throws {
+        let engine = LayoutFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine)
+        let controller = makeController(coordinator: coordinator)
+        let window = PlaybackWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 1_080, height: 680),
+            styleMask: [.titled, .resizable, .fullSizeContentView],
+            backing: .buffered,
+            defer: false
+        )
+        window.contentViewController = controller
+        window.contentMinSize = NSSize(width: 720, height: 460)
+        window.orderBack(nil)
+        defer { window.orderOut(nil) }
+        let controls = try #require(controller.view.subviews.first { $0.accessibilityIdentifier() == "player.controls" })
+        let sidebar = try #require(controller.view.subviews.first { $0.accessibilityLabel() == "播放列表侧栏" })
+        await coordinator.open(LocalMedia(url: URL(fileURLWithPath: "/tmp/不支持的文件.mp4")))
+        await engine.sendState(.failed(.unsupported))
+        for width in [720, 1_080, 899, 900, 720] {
+            window.setContentSize(NSSize(width: width, height: 460))
+            controller.setPlaylistVisible(true)
+            try await Task.sleep(for: .milliseconds(75))
+            window.layoutIfNeeded()
+            #expect(controls.frame.height < 115)
+            #expect(controller.videoView.frame.height >= 300)
+            #expect(sidebar.frame.height >= 290)
+            #expect(!controls.frame.intersects(sidebar.frame))
+            let stage = try #require(controller.view.subviews.first { $0.accessibilityIdentifier() == "player.stage" })
+            #expect(!stage.frame.intersects(sidebar.frame))
+            #expect(controller.isCanvasUsingFullWidth == (width < 900))
+            controller.setPlaylistVisible(false)
+            window.layoutIfNeeded()
+            #expect(stage.frame.width == controller.view.bounds.width)
+        }
     }
 
     @Test("重启恢复后 Playlist 条目列表保留至少一行可见高度")
@@ -372,8 +409,10 @@ struct PlaybackViewControllerTests {
         defer { window.orderOut(nil) }
         #expect(window.isVisible)
         try await coordinator.restorePersistentState()
+        controller.setPlaylistVisible(true)
+        layout(controller, in: window, size: size)
         let sidebar = try #require(controller.view.subviews.first {
-            $0.accessibilityLabel() == "Playlist 侧栏"
+            $0.accessibilityLabel() == "播放列表侧栏"
         })
         let windowContentView = try #require(window.contentView)
         let minimumVisibleEntryListHeight: CGFloat = 40
@@ -406,18 +445,18 @@ struct PlaybackViewControllerTests {
         controller.setPlaylistVisible(false)
         let toggleButton = try #require(controller.view.subviews
             .compactMap { $0 as? NSButton }
-            .first { $0.title == "显示 Playlist" })
-        #expect(toggleButton.accessibilityLabel() == "显示 Playlist")
+            .first { $0.accessibilityLabel() == "显示播放列表" })
+        #expect(toggleButton.accessibilityLabel() == "显示播放列表")
         #expect(toggleButton.accessibilityValue() as? String == "已折叠")
         #expect(window.makeFirstResponder(toggleButton))
 
         controller.setPlaylistVisible(true)
 
-        #expect(toggleButton.accessibilityLabel() == "隐藏 Playlist")
+        #expect(toggleButton.accessibilityLabel() == "隐藏播放列表")
         #expect(toggleButton.accessibilityValue() as? String == "已展开")
 
         let sidebar = try #require(controller.view.subviews.first {
-            $0.accessibilityLabel() == "Playlist 侧栏"
+            $0.accessibilityLabel() == "播放列表侧栏"
         })
         #expect(sidebar.isAccessibilityElement())
         #expect(sidebar.accessibilityRole() == .group)
@@ -495,6 +534,21 @@ struct PlaybackViewControllerTests {
         #expect(window.firstResponder !== trigger)
     }
 
+    @Test("全屏按钮按实际窗口状态给出可执行操作", arguments: ["zh-Hans", "en"])
+    func fullScreenControlAnnouncesNextAction(_ language: String) throws {
+        let controller = makeController(localization: AppLocalization(languageIdentifier: language))
+        controller.loadViewIfNeeded()
+        let enter = language == "en" ? "Enter Full Screen" : "进入全屏"
+        let exit = language == "en" ? "Exit Full Screen" : "退出全屏"
+        let toggle = try #require(controller.view.subviews.compactMap { $0 as? NSButton }
+            .first { $0.accessibilityLabel() == enter })
+        controller.setFullScreenMode(true)
+        #expect(toggle.accessibilityLabel() == exit)
+        #expect(toggle.toolTip == exit)
+        controller.setFullScreenMode(false)
+        #expect(toggle.accessibilityLabel() == enter)
+    }
+
     @Test("全屏 Playlist 以覆盖层显示且不改变画布尺寸")
     func fullscreenPlaylistOverlaysCanvasWithoutResizingIt() {
         let controller = makeController()
@@ -513,11 +567,26 @@ struct PlaybackViewControllerTests {
         _ = window
     }
 
+    @Test("普通窗口 Esc 收起侧栏并保留底栏，编辑名称期间让文本框先处理")
+    func escapeClosesWindowedSidebarWithoutHidingControls() throws {
+        let controller = makeController()
+        let window = host(controller, size: NSSize(width: 720, height: 460))
+        let escape = try keyEvent(keyCode: 53, characters: "\u{1b}", windowNumber: window.windowNumber)
+        controller.setPlaylistVisible(true)
+        #expect(!controller.handleKeyboardEquivalent(escape, firstResponder: NSTextField()))
+        #expect(controller.isPlaylistVisible)
+        #expect(window.performKeyEquivalent(with: escape))
+        #expect(!controller.isPlaylistVisible)
+        #expect(controller.isControlsVisible)
+        #expect(controller.handleEscapeKey() == .ignored)
+    }
+
     @Test("全屏 Esc 依次关闭 Playlist 与控制器后才退出全屏")
     func escapeDismissesOverlaysBeforeExitingFullscreen() {
         let controller = makeController()
         controller.loadViewIfNeeded()
         controller.setFullScreenMode(true)
+        controller.setPlaylistVisible(true)
 
         #expect(controller.handleEscapeKey() == .dismissedPlaylist)
         #expect(!controller.isPlaylistVisible)
@@ -540,7 +609,7 @@ struct PlaybackViewControllerTests {
         controller.setPlaylistVisible(false)
         let playlistToggle = try #require(controller.view.subviews
             .compactMap { $0 as? NSButton }
-            .first { $0.title == "显示 Playlist" })
+            .first { $0.accessibilityLabel() == "显示播放列表" })
         #expect(window.makeFirstResponder(playlistToggle))
 
         #expect(controller.handleEscapeKey() == .dismissedControls)
@@ -610,6 +679,101 @@ struct PlaybackViewControllerTests {
         #expect(window.firstResponder === controller.view)
         #expect(await engine.commands == commandsBeforeChanges)
         #expect(controller.videoView.appearance == nil)
+    }
+
+    @Test("启动时列表收起，普通窗口底栏不遮挡画面，全屏改为浮动")
+    func approvedLayoutKeepsCanvasClearAndControlsReachable() throws {
+        let controller = makeController()
+        let size = NSSize(width: 1_080, height: 680)
+        let window = host(controller, size: size)
+        layout(controller, in: window, size: size)
+        let controls = try #require(controller.view.subviews.first { $0.accessibilityIdentifier() == "player.controls" })
+        #expect(!controller.isPlaylistVisible)
+        #expect(controller.isCanvasUsingFullWidth)
+        #expect(!controls.frame.intersects(controller.videoView.frame))
+        #expect(controls.frame.width == size.width)
+        #expect(controls.frame.height < 130)
+
+        controller.setFullScreenMode(true)
+        layout(controller, in: window, size: size)
+        #expect(controller.videoView.frame == controller.view.bounds)
+        #expect(controls.frame.width < size.width)
+        #expect(controls.frame.minX > 0)
+        #expect(controls.frame.minY > 0)
+        #expect(controls.frame.intersects(controller.videoView.frame))
+
+        controller.setFullScreenMode(false)
+        layout(controller, in: window, size: size)
+        #expect(!controls.frame.intersects(controller.videoView.frame))
+        #expect(!controller.isPlaylistVisible)
+    }
+
+    @Test("空窗口切到视频时不会被托管内容压缩")
+    func loadingVideoPreservesNativeWindowSize() async throws {
+        let engine = LayoutFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine)
+        let controller = makeController(coordinator: coordinator)
+        let size = NSSize(width: 1_080, height: 680)
+        let window = host(controller, size: size)
+        window.contentMinSize = NSSize(width: 720, height: 460)
+        window.makeKeyAndOrderFront(nil)
+        defer { window.orderOut(nil) }
+        let originalSize = window.frame.size
+        await coordinator.open(LocalMedia(url: URL(fileURLWithPath: "/tmp/window-size.mp4")))
+        await engine.sendPresentation(kind: .video)
+        await engine.sendState(.playing)
+        try await expectPlaybackContext(state: .playing, position: 0, coordinator: coordinator)
+        try await Task.sleep(for: .milliseconds(150))
+        window.contentView?.layoutSubtreeIfNeeded()
+        #expect(window.frame.size == originalSize)
+        #expect(controller.view.bounds.width >= 720)
+    }
+
+    @Test("自动隐藏不会打断暂停、音频、侧栏或控制区焦点")
+    func automaticHidingRespectsPlaybackAndInteraction() async throws {
+        let engine = LayoutFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine)
+        let controller = makeController(coordinator: coordinator)
+        let window = host(controller, size: NSSize(width: 1_080, height: 680))
+        controller.setFullScreenMode(true)
+        await coordinator.open(LocalMedia(url: URL(fileURLWithPath: "/tmp/autohide.mp4")))
+        await engine.sendPresentation(kind: .video)
+        await engine.sendState(.paused)
+        try await expectPlaybackContext(state: .paused, position: 0, coordinator: coordinator)
+        #expect(!controller.canAutomaticallyHideControls(pointerInControls: false))
+        await engine.sendState(.playing)
+        try await expectPlaybackContext(state: .playing, position: 0, coordinator: coordinator)
+        #expect(window.makeFirstResponder(controller.view))
+        #expect(!controller.canAutomaticallyHideControls(pointerInControls: true))
+        if !NSWorkspace.shared.isVoiceOverEnabled {
+            #expect(controller.canAutomaticallyHideControls(pointerInControls: false))
+        }
+        controller.setPlaylistVisible(true)
+        #expect(!controller.canAutomaticallyHideControls(pointerInControls: false))
+        let size = NSSize(width: 1_080, height: 680)
+        layout(controller, in: window, size: size)
+        let sidebar = try #require(controller.view.subviews.first { $0.accessibilityLabel() == "播放列表侧栏" })
+        let rowPoint = NSPoint(x: sidebar.bounds.midX, y: sidebar.bounds.midY)
+        controller.handleCanvasClick(at: sidebar.convert(rowPoint, to: nil))
+        #expect(window.firstResponder === sidebar)
+        controller.setPlaylistVisible(false)
+        // 收起列表后焦点位于触发按钮，控制区保持可见。
+        #expect(!controller.canAutomaticallyHideControls(pointerInControls: false))
+        let controls = try #require(controller.view.subviews.first { $0.accessibilityIdentifier() == "player.controls" })
+        let sliderPoint = NSPoint(x: controls.bounds.midX, y: controls.bounds.midY)
+        controller.handleCanvasClick(at: controls.convert(sliderPoint, to: nil))
+        #expect(!controller.canAutomaticallyHideControls(pointerInControls: false))
+        let center = NSPoint(x: controller.videoView.bounds.midX, y: controller.videoView.bounds.midY)
+        controller.handleCanvasClick(at: controller.videoView.convert(center, to: nil))
+        #expect(window.firstResponder === controller.view)
+        if !NSWorkspace.shared.isVoiceOverEnabled {
+            #expect(controller.canAutomaticallyHideControls(pointerInControls: false))
+        }
+        await engine.sendPresentation(kind: .audio)
+        for _ in 0..<100 where coordinator.mediaPresentation?.kind != .audio {
+            try await Task.sleep(for: .milliseconds(1))
+        }
+        #expect(!controller.canAutomaticallyHideControls(pointerInControls: false))
     }
 
     private func makeController(
@@ -717,40 +881,6 @@ struct PlaybackViewControllerTests {
         root.subviews.flatMap { [$0] + viewDescendants(of: $0) }
     }
 
-    // 新版 SwiftUI 可以直接绘制 Picker，不保证其下存在 NSPopUpButton。
-    // 只读取测试窗口侧栏自身的位图，不采集屏幕或其他窗口。
-    private func playbackOptionFrames(in sidebar: NSView) throws -> [String: CGRect] {
-        sidebar.layoutSubtreeIfNeeded()
-        sidebar.displayIfNeeded()
-        var rows: [String: CGRect] = [:]
-        let buttons = viewDescendants(of: sidebar).compactMap { $0 as? NSPopUpButton }
-        if !buttons.isEmpty {
-            for button in buttons where !button.isHiddenOrHasHiddenAncestor {
-                if let title = button.titleOfSelectedItem {
-                    rows[title] = sidebar.convert(button.bounds, from: button)
-                }
-            }
-            return rows
-        }
-
-        let bitmap = try #require(sidebar.bitmapImageRepForCachingDisplay(in: sidebar.bounds))
-        sidebar.cacheDisplay(in: sidebar.bounds, to: bitmap)
-        let image = try #require(bitmap.cgImage)
-        let request = VNRecognizeTextRequest()
-        request.recognitionLanguages = ["en-US"]
-        request.usesLanguageCorrection = false
-        try VNImageRequestHandler(cgImage: image).perform([request])
-
-        for observation in request.results ?? [] {
-            guard let text = observation.topCandidates(1).first else { continue }
-            for option in ["Sequential", "No Repeat"] {
-                guard let range = text.string.range(of: option),
-                      let box = try text.boundingBox(for: range) else { continue }
-                rows[option] = box.boundingBox
-            }
-        }
-        return rows
-    }
 
 }
 
@@ -807,6 +937,11 @@ private actor LayoutFakePlaybackEngine: PlaybackEngine {
     func sendState(_ state: PlaybackState) {
         guard let loadID else { return }
         continuation.yield(.playbackStateChanged(state, loadID: loadID))
+    }
+
+    func sendPresentation(kind: PlaybackMediaKind) {
+        guard let loadID else { return }
+        continuation.yield(.mediaPresentationChanged(PlaybackMediaPresentation(kind: kind, title: "测试媒体"), loadID: loadID))
     }
 
     func sendTimeline(position: TimeInterval, duration: TimeInterval) {

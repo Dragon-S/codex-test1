@@ -4,6 +4,25 @@ import Testing
 
 @MainActor
 struct PlaybackCoordinatorTests {
+    @Test("直接选择正在播放列表条目保留原顺序和身份，之后仍能前后切换")
+    func selectsNowPlayingEntryWithoutReplacingList() async {
+        let engine = FakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine)
+        let media = [localMedia("first.mp4"), localMedia("second.mp4"), localMedia("third.mp4")]
+        await coordinator.open(media)
+        let originalIDs = coordinator.nowPlayingList.entries.map(\.id)
+
+        await coordinator.playNowPlayingEntry(originalIDs[2])
+        #expect(coordinator.nowPlayingList.currentIndex == 2)
+        #expect(coordinator.nowPlayingList.entries.map(\.id) == originalIDs)
+        await coordinator.previous()
+        #expect(coordinator.nowPlayingList.currentMedia == media[1])
+        #expect(await engine.commands == [.load(media[0]), .load(media[2]), .load(media[1])])
+
+        await coordinator.playNowPlayingEntry(PlaylistEntryID())
+        #expect(coordinator.nowPlayingList.currentIndex == 1)
+    }
+
     @Test("播放切换只在存在当前条目时按当前状态播放或暂停")
     func togglesPlaybackForCurrentEntryOnly() async throws {
         let emptyEngine = FakePlaybackEngine()

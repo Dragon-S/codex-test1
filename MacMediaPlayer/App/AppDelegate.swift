@@ -147,9 +147,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let window = PlaybackWindow(contentViewController: viewController)
         viewController.installKeyboardHandling(on: window)
         window.title = "Mac Media Player"
-        window.setContentSize(NSSize(width: 960, height: 600))
-        window.minSize = NSSize(width: 640, height: 400)
-        window.styleMask.insert(.resizable)
+        window.styleMask.formUnion([.resizable, .fullSizeContentView])
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.titlebarSeparatorStyle = .none
+        window.setContentSize(NSSize(width: 1_080, height: 680))
+        window.contentMinSize = NSSize(width: 720, height: 460)
         window.center()
         window.delegate = self
         window.makeKeyAndOrderFront(nil)

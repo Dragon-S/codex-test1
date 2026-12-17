@@ -5,6 +5,28 @@ import Testing
 @MainActor
 @Suite("续播、已播完和基础播放设置")
 struct ResumeAndPlaybackSettingsTests {
+    @Test("侧栏直接播放时保存上一项的新位置，各条目只恢复自己的进度")
+    func directSelectionUsesPerEntryTimeline() async throws {
+        let fixture = try await makePersistentFixture(entryCount: 3, resumePositions: [25, nil, 67])
+        let coordinator = fixture.coordinator
+        let playlist = try #require(coordinator.playlists.first)
+        await fixture.engine.sendTimeline(position: 28, duration: 180)
+        try await waitUntil { coordinator.position == 28 }
+
+        try await coordinator.playEntry(playlist.entries[1].id, in: playlist.id)
+        #expect(try await storedEntry(in: fixture.store, at: 0).resumePosition == 28)
+        #expect(coordinator.position == 0)
+        #expect(coordinator.duration == 0)
+        #expect(await fixture.engine.commands.last == .seek(to: 0))
+
+        await coordinator.playNowPlayingEntry(playlist.entries[2].id)
+        #expect(coordinator.position == 67)
+        #expect(await fixture.engine.commands.last == .seek(to: 67))
+        try await coordinator.playEntry(playlist.entries[0].id, in: playlist.id)
+        #expect(coordinator.position == 28)
+        #expect(await fixture.engine.commands.last == .seek(to: 28))
+    }
+
     @Test("播放超过十秒后约每五秒保存，并在暂停前保存最后位置")
     func periodicallySavesValidResumePositionAndSavesBeforePause() async throws {
         let fixture = try await makePersistentFixture(entryCount: 1)

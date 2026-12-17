@@ -86,10 +86,11 @@ final class SystemMediaKeyController {
 
     private func observeNowPlayingItem() {
         coordinator.$nowPlayingList
-            .combineLatest(coordinator.$mediaPresentation, coordinator.$state)
-            .sink { [weak self] list, presentation, state in
+            .combineLatest(coordinator.$mediaPresentation, coordinator.$state, coordinator.$detachedNowPlayingEntry)
+            .sink { [weak self] list, presentation, state, detached in
                 self?.updateSystemAvailability(
                     list: list,
+                    detached: detached,
                     presentation: presentation,
                     state: state
                 )
@@ -99,19 +100,21 @@ final class SystemMediaKeyController {
 
     private func updateSystemAvailability(
         list: NowPlayingList,
+        detached: NowPlayingEntry?,
         presentation: PlaybackMediaPresentation?,
         state: PlaybackState
     ) {
-        let media = list.hasPlayableCurrentEntry ? list.currentMedia : nil
-        let hasCurrentItem = media != nil
+        let media = list.hasPlayableCurrentEntry ? list.currentMedia
+            : (detached?.isMediaMissing == false ? detached?.media : nil)
         let canTogglePlayback = availability(
             of: .togglePlayback,
             list: list,
+            detached: detached,
             state: state
         ) == .success
         commandCenter?.togglePlayPauseCommand.isEnabled = canTogglePlayback
-        commandCenter?.previousTrackCommand.isEnabled = hasCurrentItem
-        commandCenter?.nextTrackCommand.isEnabled = hasCurrentItem
+        commandCenter?.previousTrackCommand.isEnabled = list.hasPlayableCurrentEntry
+        commandCenter?.nextTrackCommand.isEnabled = list.hasPlayableCurrentEntry
         guard let media else {
             nowPlayingInfoCenter?.nowPlayingInfo = nil
             nowPlayingInfoCenter?.playbackState = .stopped
@@ -152,6 +155,7 @@ final class SystemMediaKeyController {
         availability(
             of: command,
             list: coordinator.nowPlayingList,
+            detached: coordinator.detachedNowPlayingEntry,
             state: coordinator.state
         )
     }
@@ -159,9 +163,10 @@ final class SystemMediaKeyController {
     private func availability(
         of command: SystemMediaKeyCommand,
         list: NowPlayingList,
+        detached: NowPlayingEntry?,
         state: PlaybackState
     ) -> SystemMediaKeyCommandResult {
-        guard list.hasPlayableCurrentEntry else {
+        guard list.hasPlayableCurrentEntry || (command == .togglePlayback && detached?.isMediaMissing == false) else {
             return .noActionableNowPlayingItem
         }
         if command == .togglePlayback {
