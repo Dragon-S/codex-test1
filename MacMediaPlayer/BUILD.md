@@ -42,7 +42,10 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild \
 依赖闭包及第三方声明，并使用与宿主相同的签名身份逐个签名 dylib。
 
 当前锁定的 libmpv 闭包只提供 OpenGL 渲染后端，因此产品画布使用
-`NSOpenGLView` 接入 render API。该平台 API 已弃用，但在迁移到经资格验证的
+`NSOpenGLView` 接入 render API。画布请求 OpenGL 3.2 Core，满足 libmpv 直接映射
+VideoToolbox 帧所需的矩形纹理条件。播放器使用 `videotoolbox`，省去复制路径的
+帧下载和再上传。视频硬解初始化失败仍由协调层发起一次软件解码重试。
+该平台 API 已弃用，但在迁移到经资格验证的
 Metal/libplacebo 构建前，它是本切片与现有 LGPL 打包证明一致的静态装配路径。
 
 ## 离线内部 MVP 候选
@@ -69,7 +72,9 @@ scripts/build-internal-candidate.sh
 必需元数据；已完成候选的结果报告不会被当作下一候选的模板复用。自动化通过只表示
 `AUTOMATED_PASS_PHYSICAL_PENDING`，不代表公开发布或 App Store 资格。
 候选记录中的 mpv 与 FFmpeg 上游版本、来源和修订来自 `sources.lock`。
-本地 CoreAudio 补丁的 SHA-256 单独记录在 `build.coreAudioPatchSHA256` 中。
+候选记录分别以 `build.coreAudioPatchSHA256`、`build.preciseSeekPatchSHA256`、
+`build.mediaErrorsPatchSHA256` 与 `build.videoToolboxPrerollPatchSHA256`
+绑定声道布局、定位、媒体错误和硬解预卷这四份本地补丁。
 复用旧闭包前必须与当前运行时锁逐项比对。若指定 `LOCKED_ENGINE_SOURCE_CACHE`，
 脚本也会查找其 `downloads/` 下的 Meson 与 Ninja 归档，校验不符时构建立即失败。
 动态库输入锁在计算哈希前会移除代码签名，并清零链接器生成的 `LC_UUID` 与 Swift

@@ -7,6 +7,21 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct LibMPVPlaybackEngineContractTests {
+    private struct QualificationEvent: Decodable {
+        let kind: String
+        let loadID: UInt64?
+        let positionSeconds: Double?
+        let seekTargetSeconds: Double?
+        let videoToolboxActive: Bool?
+        let fileName: String?
+        let succeeded: Bool?
+
+        static func read(_ log: String) throws -> [Self] {
+            let decoder = JSONDecoder()
+            return try log.split(separator: "\n").map { try decoder.decode(Self.self, from: Data($0.utf8)) }
+        }
+    }
+
     @Test("内部资格记录器默认关闭")
     func qualificationRecorderIsDisabledWithoutMarker() throws {
         let supportDirectory = FileManager.default.temporaryDirectory
@@ -122,20 +137,22 @@ struct LibMPVPlaybackEngineContractTests {
         try await eventRecorder.waitForState(.playing, loadID: loadID)
         _ = try await eventRecorder.waitForVideoPresentationWithDimensions(loadID: loadID)
         await engine.seek(to: 1)
-        try await Task.sleep(for: .milliseconds(300))
+        try await eventRecorder.waitForPlaybackProgress(past: 1.3, loadID: loadID)
         await recorder.flush()
 
         let logURL = recorderDirectory.appending(path: InternalQualificationRecorder.logName)
         let log = try String(contentsOf: logURL, encoding: .utf8)
-        #expect(log.contains("\"kind\":\"session_started\""))
-        #expect(log.contains("\"kind\":\"load_requested\""))
-        #expect(log.contains("\"kind\":\"file_loaded\""))
-        #expect(log.contains("\"kind\":\"playback_restart\""))
-        #expect(log.contains("\"kind\":\"first_frame_rendered\""))
-        #expect(log.contains("\"kind\":\"seek_requested\""))
-        #expect(log.contains("\"kind\":\"steady_state_sample\""))
-        #expect(log.contains("\"seekTargetSeconds\":1"))
-        #expect(log.contains("\"videoToolboxActive\":\(hardware)"))
+        let events = try QualificationEvent.read(log)
+        #expect(events.first?.kind == "session_started")
+        let load = events.filter { $0.loadID == loadID.rawValue }
+        #expect(load.first?.kind == "load_requested")
+        #expect(load.contains { $0.kind == "file_loaded" })
+        #expect(load.contains { $0.kind == "first_frame_rendered" })
+        let seek = try #require(load.firstIndex { $0.kind == "seek_requested" && $0.seekTargetSeconds == 1 })
+        let afterSeek = load.dropFirst(seek + 1)
+        let restart = try #require(afterSeek.first { $0.kind == "playback_restart" })
+        #expect(restart.videoToolboxActive == hardware)
+        #expect(afterSeek.contains { $0.kind == "steady_state_sample" && ($0.positionSeconds ?? 0) >= 1 })
         #expect(!log.contains(mediaURL.lastPathComponent))
         #expect(!log.contains(mediaURL.path))
 
@@ -152,10 +169,12 @@ struct LibMPVPlaybackEngineContractTests {
         )
         await recorder.flush()
         let updatedLog = try String(contentsOf: logURL, encoding: .utf8)
-        #expect(updatedLog.contains("\"kind\":\"subtitle_frame_captured\""))
-        #expect(updatedLog.contains("\"fileName\":\"qualification-subtitle-frame-0001.png\""))
-        #expect(updatedLog.contains("\"loadID\":411"))
-        #expect(updatedLog.contains("\"positionSeconds\":1"))
+        let updatedEvents = try QualificationEvent.read(updatedLog)
+        let frame = try #require(updatedEvents.first { $0.kind == "subtitle_frame_captured" })
+        #expect(frame.succeeded == true)
+        #expect(frame.fileName == frameURL.lastPathComponent)
+        #expect(frame.loadID == loadID.rawValue)
+        #expect(frame.positionSeconds == 1)
         #expect(!updatedLog.contains(supportDirectory.path))
     }
 
@@ -192,6 +211,20 @@ struct LibMPVPlaybackEngineContractTests {
         var bytes = try Data(contentsOf: url)
         let codec = try #require(bytes.range(of: Data("V_MPEG4/ISO/AVC".utf8)))
         bytes.replaceSubrange(codec, with: Data("V_TEST0/ZZZ/XXX".utf8))
+        try bytes.write(to: url, options: .atomic)
+        try await verifyOpeningFailure(.unsupported, for: url)
+    }
+
+    @Test("MP4 声明已知编码但构建不含相应解码器时提示不支持")
+    func realAdapterRejectsCodecWithoutDecoder() async throws {
+        let url = try makeRedMP4()
+        defer { try? FileManager.default.removeItem(at: url) }
+        // 只改 stsd 首条样本描述的类型。锁定的 FFmpeg 识别 AVS3，但没有 AVS3 解码器。
+        var bytes = try Data(contentsOf: url)
+        let stsd = try #require(bytes.range(of: Data("stsd".utf8)))
+        let type = (stsd.upperBound + 12)..<(stsd.upperBound + 16)
+        try #require(type.upperBound <= bytes.count && bytes[type] == Data("avc1".utf8))
+        bytes.replaceSubrange(type, with: Data("avs3".utf8))
         try bytes.write(to: url, options: .atomic)
         try await verifyOpeningFailure(.unsupported, for: url)
     }
@@ -311,6 +344,39 @@ struct LibMPVPlaybackEngineContractTests {
         )
     }
 
+    @Test("真实引擎在硬解不可用时只重新加载一次并恢复播放")
+    func realAdapterFulfillsSoftwareFallbackContract() async throws {
+        // Y4M 原始视频可软件解码，锁定的硬解名单不含 rawvideo。
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).y4m")
+        let log = url.appendingPathExtension("jsonl")
+        defer {
+            try? FileManager.default.removeItem(at: url)
+            try? FileManager.default.removeItem(at: log)
+        }
+        var data = Data("YUV4MPEG2 W16 H16 F10:1 Ip A1:1 C420jpeg\n".utf8)
+        for _ in 0..<30 {
+            data.appendASCII("FRAME\n")
+            data.append(Data(repeating: 81, count: 16 * 16))
+            data.append(Data(repeating: 90, count: 8 * 8))
+            data.append(Data(repeating: 240, count: 8 * 8))
+        }
+        try data.write(to: url, options: .atomic)
+        let (view, window) = makeVisiblePlaybackCanvas()
+        defer { window.orderOut(nil) }
+        let recorder = try InternalQualificationRecorder(fileURL: log)
+        let engine = LibMPVPlaybackEngine(videoView: view, qualificationRecorder: recorder)
+        try await verifySoftwareFallbackContract(engine: engine, media: LocalMedia(url: url))
+        await recorder.flush()
+        let events = try QualificationEvent.read(String(contentsOf: log, encoding: .utf8))
+        let loads = events.filter { $0.kind == "load_requested" }
+        try #require(loads.count == 2)
+        let softwareID = try #require(loads.last?.loadID)
+        #expect(loads.first?.loadID != softwareID)
+        let retry = events.filter { $0.loadID == softwareID }
+        #expect(retry.contains { $0.kind == "first_frame_rendered" })
+        #expect(retry.contains { $0.kind == "playback_restart" && $0.videoToolboxActive == false })
+    }
+
     @Test("纯音频在 48 kHz 单声道和双声道下均能持续推进", arguments: [UInt16(1), UInt16(2)])
     func audioOutputAdvancesWithoutSeeking(channels: UInt16) async throws {
         let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
@@ -381,10 +447,7 @@ struct LibMPVPlaybackEngineContractTests {
             let deadline = ContinuousClock.now + .seconds(2)
             var matches = false
             while ContinuousClock.now < deadline {
-                videoView.openGLContext?.makeCurrentContext()
-                glReadBuffer(GLenum(GL_FRONT))
-                var pixel = [UInt8](repeating: 0, count: 4)
-                glReadPixels(160, 90, 1, 1, GLenum(GL_RGBA), GLenum(GL_UNSIGNED_BYTE), &pixel)
+                let pixel = centerPixel(in: videoView, buffer: GLenum(GL_FRONT))
                 if pixel[channel] > 160 && pixel[(channel + 1) % 3] < 80 && pixel[(channel + 2) % 3] < 80 {
                     matches = true
                     break
@@ -510,6 +573,25 @@ struct LibMPVPlaybackEngineContractTests {
         try await expectBrightSubtitlePixel(in: videoView, exceeding: brightPixelBaseline)
     }
 
+    @Test("默认硬解策略下，带 PNG 封面的音频正常推进并在画布显示封面")
+    func realAdapterDisplaysEmbeddedCover() async throws {
+        let (videoView, window) = makeVisiblePlaybackCanvas()
+        defer { window.orderOut(nil) }
+        let engine = LibMPVPlaybackEngine(videoView: videoView)
+        let recorder = ContractEventRecorder(events: engine.events)
+        let url = try makeAudioWithRedCover()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let id = PlaybackLoadID(rawValue: 92)
+
+        await engine.load(LocalMedia(url: url), loadID: id)
+        let presentation = try await recorder.waitForMediaPresentation(loadID: id)
+        #expect(presentation.kind == .audio)
+        #expect(presentation.hasArtwork)
+        try await recorder.waitForPlaybackProgress(past: 0.3, loadID: id)
+        try await expectRedCenterPixel(in: videoView)
+        try await recorder.expectNoFailure(loadID: id, during: .milliseconds(150))
+    }
+
     @Test("真实适配器发布音频标题与基础元数据并标记封面可用性")
     func realAdapterPublishesAudioPresentation() async throws {
         let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
@@ -613,10 +695,8 @@ struct LibMPVPlaybackEngineContractTests {
     private func expectRedCenterPixel(in videoView: PlaybackCanvasView) async throws {
         let deadline = ContinuousClock.now + .seconds(2)
         while ContinuousClock.now < deadline {
-            videoView.openGLContext?.makeCurrentContext()
-            let frontRed = redComponent(atCenterOf: GLenum(GL_FRONT))
-            let backRed = redComponent(atCenterOf: GLenum(GL_BACK))
-            if max(frontRed, backRed) > 127 {
+            let pixel = centerPixel(in: videoView, buffer: GLenum(GL_FRONT))
+            if pixel[0] > 127 && pixel[1] < 80 && pixel[2] < 80 {
                 return
             }
             try await Task.sleep(for: .milliseconds(50))
@@ -665,11 +745,43 @@ struct LibMPVPlaybackEngineContractTests {
         }
     }
 
-    private func redComponent(atCenterOf buffer: GLenum) -> UInt8 {
+    private func centerPixel(in view: PlaybackCanvasView, buffer: GLenum) -> [UInt8] {
+        view.openGLContext?.makeCurrentContext()
+        let size = view.convertToBacking(view.bounds).size
         glReadBuffer(buffer)
         var pixel: [UInt8] = [0, 0, 0, 0]
-        glReadPixels(160, 90, 1, 1, GLenum(GL_RGBA), GLenum(GL_UNSIGNED_BYTE), &pixel)
-        return pixel[0]
+        glReadPixels(
+            GLint(size.width / 2), GLint(size.height / 2), 1, 1,
+            GLenum(GL_RGBA), GLenum(GL_UNSIGNED_BYTE), &pixel
+        )
+        return pixel
+    }
+
+    // 4 秒 8 kHz 单声道静音 FLAC，内嵌一张 128 × 128 的纯红 PNG 前封面。
+    private func makeAudioWithRedCover() throws -> URL {
+        let base64 = """
+        ZkxhQwAAACICQAJAAAALAAANAfQA8AAAfQDPfPmXhR+6DtuwUkhBzje9BgABpAAAAAMAAAAJaW1hZ2UvcG5nAAAAAAAAAIAA
+        AACAAAAAGAAAAAAAAAF7iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAAACXBIWXMAAAABAAAAAQBPJcTWAAAB
+        LUlEQVR4nO3RQQkAMAzAwBXmX/KYjHs0pyCQeSfS1QHbNQBrANYArAFYA7AGYA3AGoA1AGsA1gCsAVgDsAZgDcAagDUAawDW
+        AKwBWAOwBmANwBqANQBrANYArAFYA7AGYA3AGoA1AGsA1gCsAVgDsAZgDcAagDUAawDWAKwBWAOwBmANwBqANQBrANYArAFY
+        A7AGYA3AGoA1AGsA1gCsAVgDsAZgDcAagDUAawDWAKwBWAOwBmANwBqANQBrANYArAFYA7AGYA3AGoA1AGsA1gCsAVgDsAZg
+        DcAagDUAawDWAKwBWAOwBmANwBqANQBrANYArAFYA7AGYA3AGoA1AGsA1gCsAVgDsAZgDcAagDUAawDWAKwBWAOwBmANwBqA
+        NQBrANYArAFYA7AGYB+UcwL8g3WPkAAAAABJRU5ErkJggoQAADwNAAAATGF2ZjYyLjEyLjEwMgIAAAAKAAAAdGl0bGU9ZGVt
+        bxUAAABlbmNvZGVyPUxhdmY2Mi4xMi4xMDL/+CQIAMoAAADOdv/4JAgBzQAAAKIO//gkCALEAAAAFob/+CQIA8MAAAB6/v/4
+        JAgE1gAAAP+T//gkCAXRAAAAk+v/+CQIBtgAAAAnY//4JAgH3wAAAEsb//gkCAjyAAAArbz/+CQICfUAAADBxP/4JAgK/AAA
+        AHVM//gkCAv7AAAAGTT/+CQIDO4AAACcWf/4JAgN6QAAAPAh//gkCA7gAAAARKn/+CQID+cAAAAo0f/4JAgQugAAAAni//gk
+        CBG9AAAAZZr/+CQIErQAAADREv/4JAgTswAAAL1q//gkCBSmAAAAOAf/+CQIFaEAAABUf//4JAgWqAAAAOD3//gkCBevAAAA
+        jI//+CQIGIIAAABqKP/4JAgZhQAAAAZQ//gkCBqMAAAAstj/+CQIG4sAAADeoP/4JAgcngAAAFvN//gkCB2ZAAAAN7X/+CQI
+        HpAAAACDPf/4JAgflwAAAO9F//gkCCAqAAAAwVv/+CQIIS0AAACtI//4JAgiJAAAABmr//gkCCMjAAAAddP/+CQIJDYAAADw
+        vv/4JAglMQAAAJzG//gkCCY4AAAAKE7/+CQIJz8AAABENv/4JAgoEgAAAKKR//gkCCkVAAAAzun/+CQIKhwAAAB6Yf/4JAgr
+        GwAAABYZ//gkCCwOAAAAk3T/+CQILQkAAAD/DP/4JAguAAAAAEuE//gkCC8HAAAAJ/z/+CQIMFoAAAAGz//4JAgxXQAAAGq3
+        //gkCDJUAAAA3j//+CQIM1MAAACyR//4JAg0RgAAADcq//gkCDVBAAAAW1L/+CQINkgAAADv2v/4dAg3AT/KAAAApYI=
+        """
+        let data = try #require(Data(base64Encoded: base64, options: .ignoreUnknownCharacters))
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("cover-\(UUID().uuidString).flac")
+        try data.write(to: url, options: .atomic)
+        return url
     }
 
     private func makeTaggedSilentWAV() throws -> URL {
