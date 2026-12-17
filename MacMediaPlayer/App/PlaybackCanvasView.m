@@ -8,6 +8,8 @@
 
 - (instancetype)initWithFrame:(NSRect)frameRect {
     NSOpenGLPixelFormatAttribute attributes[] = {
+        // libmpv 直接映射 VideoToolbox 的 IOSurface 需要支持矩形纹理的核心上下文。
+        NSOpenGLPFAOpenGLProfile, NSOpenGLProfileVersion3_2Core,
         NSOpenGLPFAAccelerated,
         NSOpenGLPFADoubleBuffer,
         NSOpenGLPFAAllowOfflineRenderers,

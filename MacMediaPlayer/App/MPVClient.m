@@ -12,7 +12,7 @@ static void *MPVGetOpenGLProcAddress(void *context, const char *name) {
 }
 
 static void MPVRenderUpdate(void *context);
-static NSString * const MPVHardwareDecoder = @"videotoolbox-copy";
+static NSString * const MPVHardwareDecoder = @"videotoolbox";
 
 typedef struct {
     double position;
