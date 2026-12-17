@@ -1,0 +1,2467 @@
+{
+  "schema": 1,
+  "identity": {
+    "commit": "54b03b9eb76248d61e63b8e5c2feb501addb02f6",
+    "candidateRecordSHA256": "87094d32aa455620d86955245b00a43555f63cde07b97de4c933a4cec51065c0",
+    "build": {
+      "builtAtUTC": "20261217T165756Z",
+      "configuration": "Release",
+      "architectures": [
+        "arm64",
+        "x86_64"
+      ],
+      "minimumMacOS": "14.0",
+      "executableSHA256": "13f5317977fe6849c2519fdd0d534eb41a4549f047e1feffef845d3d17afacac",
+      "dynamicClosureSHA256": "5a047f40c26be2f94a90ecb73976b993279d5ae9d01da32204b6ba62c8242510",
+      "mpvVersion": "v0.41.0",
+      "ffmpegVersion": "n8.1.2",
+      "sourceLockSHA256": "d4196585029d4eb5cf928480ea05c25558982b5335d889cc5b473baacd16e34c",
+      "coreAudioPatchSHA256": "6d4ba0544c4a68c115c5cfa1ea08b0b96141a423eaac632f125ba6eb7e7f9b25",
+      "preciseSeekPatchSHA256": "90a75bf3765a95fb1255c9aa0b1a7012399bc31ac7783abc1762f814f4f75245",
+      "mediaErrorsPatchSHA256": "588b5066fa94cfd6b51a5ca49223c605ea8efd6efdcc48f455db73ebd92377e0",
+      "videoToolboxPrerollPatchSHA256": "2d59059718248d504b2cfbebe7c729e947d8b48e2d33c21831919356f7ea9dc2",
+      "runtimeInputLockSHA256": "aa47181e6f8e91081b816582f73cc046f91f708f4ed9f7cea81f2211bdba739e",
+      "noticeLockSHA256": "53d1200502ec02c39399263b01c2205ad5753973fc1cde604b7b0a919b92afb8",
+      "headerLockSHA256": "f28b72470efc6eec5f31ac0774b823e476052def9aaa5af83bc7a1c6536b5c27",
+      "engineBuiltFromSource": false,
+      "xcode": "Xcode 27.3 Build version 27C47",
+      "hostMacOS": "27.2.1 (26B131)"
+    },
+    "acceptance": {
+      "swiftContracts": "PASS",
+      "appAndRealEngineContracts": "PASS",
+      "freshUserData": "PASS",
+      "populatedUserData": "PASS",
+      "signedLaunch": "PASS"
+    },
+    "verified": {
+      "SwiftPM": 101,
+      "Xcode": 81,
+      "shellSuites": 4,
+      "signature": "codesign --verify --deep --strict",
+      "engine": "两次从锁定源码生成的 12 个双架构库规范化哈希相同。首次在旧锁下只拒绝 libmpv。复核后更新该项，第二次构建完整通过，归档入口复用第二次产物。"
+    }
+  },
+  "environment": {
+    "machine": "Apple M5",
+    "ramGiB": 24,
+    "processArch": "arm64",
+    "macOS": "27.2.1 (26B131)",
+    "xcode": "Xcode 27.3 Build version 27C47",
+    "systemLanguage": "zh-Hans",
+    "defaultWindow": [
+      1080,
+      680
+    ],
+    "light": false,
+    "voiceOver": false,
+    "reduceMotion": false,
+    "increaseContrast": false,
+    "power": "电池供电的短回归"
+  },
+  "scope": "签名归档的实际交互和定向复测。未覆盖所有物理机资格项目，不继承旧归档人工确认。",
+  "overall": "FAIL",
+  "display": [
+    {
+      "label": "Display7A",
+      "completeFrames": 2468,
+      "firstDisplayMs": 565.642,
+      "engineFirstMs": 520.867,
+      "slider": {
+        "n": 20,
+        "p95Ms": 26.176,
+        "maxMs": 44.123
+      },
+      "toggle": {
+        "n": 6,
+        "p95Ms": 28.152,
+        "maxMs": 28.152
+      },
+      "seekCommand": {
+        "n": 20,
+        "p95Ms": 7.421,
+        "maxMs": 29.095
+      },
+      "restart": {
+        "n": 20,
+        "p95Ms": 126.427,
+        "maxMs": 138.572
+      },
+      "sliderMs": [
+        44.123,
+        19.087,
+        20.611,
+        21.721,
+        17.224,
+        22.704,
+        26.176,
+        23.628,
+        14.269,
+        24.995,
+        23.654,
+        17.39,
+        9.361,
+        14.555,
+        20.965,
+        14.194,
+        16.757,
+        10.459,
+        14.884,
+        18.796
+      ],
+      "toggleMs": [
+        24.45,
+        28.152,
+        21.586,
+        24.166,
+        25.096,
+        18.891
+      ],
+      "restartMs": [
+        78.643,
+        50.938,
+        44.976,
+        57.788,
+        52.225,
+        49.813,
+        58.38,
+        53.614,
+        41.325,
+        52.271,
+        73.865,
+        84.23,
+        89.99,
+        109.869,
+        126.427,
+        138.572,
+        38.234,
+        54.719,
+        68.956,
+        86.037
+      ],
+      "over100ms": 0
+    },
+    {
+      "label": "Display7B",
+      "completeFrames": 2431,
+      "firstDisplayMs": 533.536,
+      "engineFirstMs": 492.103,
+      "slider": {
+        "n": 20,
+        "p95Ms": 33.581,
+        "maxMs": 33.982
+      },
+      "toggle": {
+        "n": 6,
+        "p95Ms": 37.256,
+        "maxMs": 37.256
+      },
+      "seekCommand": {
+        "n": 20,
+        "p95Ms": 6.769,
+        "maxMs": 21.71
+      },
+      "restart": {
+        "n": 20,
+        "p95Ms": 119.784,
+        "maxMs": 131.228
+      },
+      "sliderMs": [
+        29.363,
+        15.295,
+        24.838,
+        20.857,
+        15.489,
+        13.645,
+        19.639,
+        24.601,
+        22.192,
+        23.589,
+        19.182,
+        25.643,
+        21.891,
+        33.581,
+        16.143,
+        17.599,
+        33.982,
+        11.864,
+        24.677,
+        11.447
+      ],
+      "toggleMs": [
+        37.256,
+        23.482,
+        24.926,
+        34.245,
+        29.618,
+        19.158
+      ],
+      "restartMs": [
+        65.364,
+        48.978,
+        43.798,
+        42.576,
+        51.591,
+        41.487,
+        46.779,
+        46.744,
+        56.476,
+        48.061,
+        56.359,
+        78.738,
+        96.541,
+        109.808,
+        119.784,
+        131.228,
+        51.181,
+        48.864,
+        68.761,
+        79.2
+      ],
+      "over100ms": 0
+    },
+    {
+      "label": "Display7C",
+      "completeFrames": 2433,
+      "firstDisplayMs": 555.649,
+      "engineFirstMs": 506.027,
+      "slider": {
+        "n": 20,
+        "p95Ms": 37.49,
+        "maxMs": 41.73
+      },
+      "toggle": {
+        "n": 6,
+        "p95Ms": 28.705,
+        "maxMs": 28.705
+      },
+      "seekCommand": {
+        "n": 20,
+        "p95Ms": 6.525,
+        "maxMs": 20.53
+      },
+      "restart": {
+        "n": 20,
+        "p95Ms": 114.883,
+        "maxMs": 131.448
+      },
+      "sliderMs": [
+        41.73,
+        12.844,
+        16.263,
+        13.056,
+        13.426,
+        13.89,
+        15.868,
+        14.356,
+        24.291,
+        15.769,
+        16.279,
+        16.576,
+        26.321,
+        16.03,
+        20.772,
+        18.091,
+        8.86,
+        23.237,
+        37.49,
+        31.759
+      ],
+      "toggleMs": [
+        24.208,
+        28.705,
+        27.123,
+        23.788,
+        19.617,
+        22.911
+      ],
+      "restartMs": [
+        63.204,
+        43.397,
+        47.331,
+        48.193,
+        47.266,
+        49.226,
+        46.037,
+        50.322,
+        50.794,
+        51.533,
+        89.667,
+        83.491,
+        89.915,
+        100.762,
+        114.883,
+        131.448,
+        40.081,
+        53.845,
+        81.54,
+        81.219
+      ],
+      "over100ms": 0
+    }
+  ],
+  "audio": [
+    {
+      "label": "Real7Tone1",
+      "firstToneMs": 435.837,
+      "continuousBlocks": 63,
+      "lowBlocks": 0,
+      "frequencyPowerFraction": 1.0,
+      "timeSpanMs": 1260.0,
+      "beforePeak": 0
+    },
+    {
+      "label": "Real7Tone2",
+      "firstToneMs": 440.413,
+      "continuousBlocks": 63,
+      "lowBlocks": 0,
+      "frequencyPowerFraction": 0.9976,
+      "timeSpanMs": 1260.0,
+      "beforePeak": 0
+    },
+    {
+      "label": "Real7Tone3",
+      "firstToneMs": 437.646,
+      "continuousBlocks": 62,
+      "lowBlocks": 0,
+      "frequencyPowerFraction": 1.0003,
+      "timeSpanMs": 1240.0,
+      "beforePeak": 0
+    }
+  ],
+  "subtitles": [
+    {
+      "label": "Mov7A",
+      "profile": "FQTextTrack",
+      "seeks": 148,
+      "goalSeconds": 1.541259,
+      "observedSeconds": 1.543208,
+      "deltaMs": 1.949,
+      "subtitleWhitePixels": 4521,
+      "pixelRowRanges": [
+        [
+          952,
+          988
+        ],
+        [
+          1010,
+          1046
+        ]
+      ]
+    },
+    {
+      "label": "Mov7B",
+      "profile": "FQTextTrack",
+      "seeks": 148,
+      "goalSeconds": 1.541259,
+      "observedSeconds": 1.543208,
+      "deltaMs": 1.949,
+      "subtitleWhitePixels": 4521,
+      "pixelRowRanges": [
+        [
+          952,
+          988
+        ],
+        [
+          1010,
+          1046
+        ]
+      ]
+    },
+    {
+      "label": "Mov7C",
+      "profile": "E2Text1",
+      "seeks": 152,
+      "goalSeconds": 1.544819,
+      "observedSeconds": 1.543208,
+      "deltaMs": -1.611,
+      "subtitleWhitePixels": 4521,
+      "pixelRowRanges": [
+        [
+          952,
+          988
+        ],
+        [
+          1010,
+          1046
+        ]
+      ]
+    },
+    {
+      "label": "Mov7D",
+      "profile": "E2Text2",
+      "seeks": 137,
+      "goalSeconds": 1.538885,
+      "observedSeconds": 1.543208,
+      "deltaMs": 4.323,
+      "subtitleWhitePixels": 4521,
+      "pixelRowRanges": [
+        [
+          952,
+          988
+        ],
+        [
+          1010,
+          1046
+        ]
+      ]
+    },
+    {
+      "label": "Mov7E",
+      "profile": "single",
+      "seeks": 1,
+      "goalSeconds": 1.541259,
+      "observedSeconds": 1.543208,
+      "deltaMs": 1.949,
+      "subtitleWhitePixels": 4521,
+      "pixelRowRanges": [
+        [
+          952,
+          988
+        ],
+        [
+          1010,
+          1046
+        ]
+      ]
+    },
+    {
+      "label": "Mov7F",
+      "profile": "FQTextTrack",
+      "seeks": 148,
+      "goalSeconds": 1.541259,
+      "observedSeconds": 1.543208,
+      "deltaMs": 1.949,
+      "subtitleWhitePixels": 4521,
+      "pixelRowRanges": [
+        [
+          952,
+          988
+        ],
+        [
+          1010,
+          1046
+        ]
+      ]
+    }
+  ],
+  "method": {
+    "lang": "en",
+    "clock": "同一主机单调时钟。每轮 P95 取升序第 19 个定位值。",
+    "display": "ScreenCaptureKit 单一签名播放器窗口，2160 × 1360。确认打开至六色条首帧。箭头按键发出至滑块沿预期方向移动超过 8 像素。空格发出至按钮高亮图形在 450 和 500 个白像素间切换，逐行绝对差合计超过 80。使用完整帧的显示时间。",
+    "restart": "同一次方向键事件至其后的 playback_restart。另记录到 seek_requested 的时差。",
+    "audio": "确认打开到 440 Hz 输出的第一个有效采样，连续音频块复核。只采集候选进程的输出，不采集麦克风，不代表人工听感。",
+    "subtitle": "定位并暂停，选择 MP4 文字字幕，在实际显示的画布中计数双行像素，随后关闭字幕。",
+    "errors": "从文件面板确认到读到错误和可用恢复按钮。分别统计系统辅助功能接口和 XCUITest，后者包含测试驱动等待。"
+  },
+  "errors": {
+    "accessibility": {
+      "samples": [
+        {
+          "file": "damaged-index.mp4",
+          "expected": "Media content is corrupted",
+          "visible": "Media content is corrupted",
+          "announcement": "Playback failed: Media content is corrupted",
+          "retry": true,
+          "removed": true,
+          "elapsedMs": 583.34
+        },
+        {
+          "file": "damaged-truncated.webm",
+          "expected": "Media content is corrupted",
+          "visible": "Media content is corrupted",
+          "announcement": "Playback failed: Media content is corrupted",
+          "retry": true,
+          "removed": true,
+          "elapsedMs": 575.21
+        },
+        {
+          "file": "avs3.mp4",
+          "expected": "This media is unsupported",
+          "visible": "This media is unsupported",
+          "announcement": "Playback failed: This media is unsupported",
+          "retry": false,
+          "removed": true,
+          "elapsedMs": 571.688
+        },
+        {
+          "file": "unknown.mkv",
+          "expected": "This media is unsupported",
+          "visible": "This media is unsupported",
+          "announcement": "Playback failed: This media is unsupported",
+          "retry": false,
+          "removed": true,
+          "elapsedMs": 566.517
+        },
+        {
+          "file": "unknown.avi",
+          "expected": "This media is unsupported",
+          "visible": "This media is unsupported",
+          "announcement": "Playback failed: This media is unsupported",
+          "retry": false,
+          "removed": true,
+          "elapsedMs": 554.085
+        },
+        {
+          "file": "05-corrupt.mp4",
+          "expected": "This media is unsupported",
+          "visible": "This media is unsupported",
+          "announcement": "Playback failed: This media is unsupported",
+          "retry": false,
+          "removed": true,
+          "elapsedMs": 572.338
+        },
+        {
+          "file": "not-media.mp4",
+          "expected": "This media is unsupported",
+          "visible": "This media is unsupported",
+          "announcement": "Playback failed: This media is unsupported",
+          "retry": false,
+          "removed": true,
+          "elapsedMs": 576.698
+        }
+      ],
+      "reopened": "denied.wav",
+      "playing": true,
+      "paused": true
+    },
+    "xcui": [
+      {
+        "label": "UI7DamagedC",
+        "samples": [
+          {
+            "file": "damaged-index.mp4",
+            "sha256": "754928d1a791bf1fd9b190aa5437247a181d4f0066829570c7d654cab7ce2fa1",
+            "result": "Media content is corrupted",
+            "responseMs": 2618.64
+          },
+          {
+            "file": "damaged-truncated.webm",
+            "sha256": "ed93ed320a1cdba88ebfa4d3d874c266d34a58452bd6486fb5603d28d1e53f66",
+            "result": "Media content is corrupted",
+            "responseMs": 2700.502
+          }
+        ],
+        "reopened": "denied.wav",
+        "runner": {
+          "logSHA256": "4628739cd568eb082689f7ed31eea845815c1b4be4bef4a09b401e6c9a1c0a3d",
+          "xcresultSHA256": "8dc628ab0b366391c3e9aae29f16fdb4f876645e2732b6cb77f2b98f38732c36",
+          "runnerPassed": true,
+          "eventsSHA256": "31099bc2bbd30f1efa88671a06c300add34e61046a7d0cd027526705693f6734",
+          "sessions": 1
+        }
+      },
+      {
+        "label": "UI7UnsupportedC",
+        "samples": [
+          {
+            "file": "avs3.mp4",
+            "sha256": "def01ea79535ba1f793692c32f2e4b46165174da32857cc7f93870bac26918d1",
+            "result": "This media is unsupported",
+            "responseMs": 2713.95
+          },
+          {
+            "file": "unknown.mkv",
+            "sha256": "70453e3758791aa081add543b266bfc8e0fd150de6936085bb1f684300f2c8b6",
+            "result": "This media is unsupported",
+            "responseMs": 2649.324
+          },
+          {
+            "file": "unknown.avi",
+            "sha256": "63cbe227a67cdcb9f3c3047157231a810818bda5055baeef6c2e7a95dc98c3aa",
+            "result": "This media is unsupported",
+            "responseMs": 2653.145
+          },
+          {
+            "file": "05-corrupt.mp4",
+            "sha256": "321e1812c764ab36748c716c8efb5cd628e6af46c7324c408453cd60781712cf",
+            "result": "This media is unsupported",
+            "responseMs": 2659.257
+          },
+          {
+            "file": "not-media.mp4",
+            "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+            "result": "This media is unsupported",
+            "responseMs": 2648.979
+          }
+        ],
+        "reopened": "denied.wav",
+        "runner": {
+          "logSHA256": "d00840e00eba69841018de7b32f6c2c5c3eb5fa431542009ae9bf0b8af697bce",
+          "xcresultSHA256": "36153cc81755d4f76486bc0ef4088e1ad31cccf48909cd6e1508afbf7ec5fa6f",
+          "runnerPassed": true,
+          "eventsSHA256": "ad84f33b77b35089062bdcea520d8ad19a5db47ccc0e6b7ae8d34130401b97e4",
+          "sessions": 1
+        }
+      }
+    ]
+  },
+  "earlierAttempts": [
+    {
+      "label": "UI7Damaged",
+      "stoppedBeforeOpening": true,
+      "reason": "打开文件面板后播放器失去前台，运行器在媒体加载前停止。",
+      "evidence": {
+        "logSHA256": "16fbdf704a0992f0dc199fe3ea0afdd938737d1867d5644c758971ff80b0a324",
+        "xcresultSHA256": "29918ea0a29ba7c2b6bb19268f0205be9cbe928dfca78d961ef3aee7cf0117f6",
+        "runnerPassed": false,
+        "eventsSHA256": "c724130d7f4f7fb68907d969123a69d0aec8bf1f4cece97c4b4ea44e87f4597d",
+        "sessions": 1
+      }
+    },
+    {
+      "label": "UI7DamagedB",
+      "stoppedBeforeOpening": true,
+      "reason": "打开文件面板后播放器失去前台，运行器在媒体加载前停止。",
+      "evidence": {
+        "logSHA256": "2e217cf0fbce8e4c91081525def353a824e4e5686508ff358275e72725c22323",
+        "xcresultSHA256": "443ba58c01884538da61d0a00d3cfa510bb765dc30dfc7dfcc89b1f84f0917c5",
+        "runnerPassed": false,
+        "eventsSHA256": "ec05a1d1167629b6df859a07ff70ca8dbe53560edf54e0a3b8da1b4a40c5718e",
+        "sessions": 1
+      }
+    }
+  ],
+  "inputs": {
+    "01-test-tone.wav": {
+      "sha256": "5ccefa36a4d682b3654e8cdac3c9f05c0f178a9c6c1747ec6c9e91d798df30c3",
+      "bytes": 5760044
+    },
+    "05-corrupt.mp4": {
+      "sha256": "321e1812c764ab36748c716c8efb5cd628e6af46c7324c408453cd60781712cf",
+      "bytes": 42
+    },
+    "avs3.mp4": {
+      "sha256": "def01ea79535ba1f793692c32f2e4b46165174da32857cc7f93870bac26918d1",
+      "bytes": 2987
+    },
+    "broken.srt": {
+      "sha256": "e883622a832f0eff98acf4092460a3bf0bbc951adb460630fd83b4597d208443",
+      "bytes": 26
+    },
+    "damaged-index.mp4": {
+      "sha256": "754928d1a791bf1fd9b190aa5437247a181d4f0066829570c7d654cab7ce2fa1",
+      "bytes": 10141086
+    },
+    "damaged-truncated.webm": {
+      "sha256": "ed93ed320a1cdba88ebfa4d3d874c266d34a58452bd6486fb5603d28d1e53f66",
+      "bytes": 131072
+    },
+    "denied.wav": {
+      "sha256": "5ccefa36a4d682b3654e8cdac3c9f05c0f178a9c6c1747ec6c9e91d798df30c3",
+      "bytes": 5760044
+    },
+    "not-media.mp4": {
+      "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+      "bytes": 4096
+    },
+    "steady.mp4": {
+      "sha256": "3a41e8ba08bf5a512a611928df60e53fcf3d260b8a8562cd489bf764ae2b7e05",
+      "bytes": 1280514848
+    },
+    "text.mp4": {
+      "sha256": "f269cf3f46b79b12245f0604962e49ae38fcf82c1bb07ddfc663d5d1bbb640ed",
+      "bytes": 10141694
+    },
+    "unknown.avi": {
+      "sha256": "63cbe227a67cdcb9f3c3047157231a810818bda5055baeef6c2e7a95dc98c3aa",
+      "bytes": 187846
+    },
+    "unknown.mkv": {
+      "sha256": "70453e3758791aa081add543b266bfc8e0fd150de6936085bb1f684300f2c8b6",
+      "bytes": 9652997
+    }
+  },
+  "interface": {
+    "label": "Final7",
+    "lang": "zh-Hans",
+    "description": "测试副本采用代号 1 至 8。无状态值表示控件隐藏或尚无媒体。核对进度和音量后退出，最后检查重启恢复的播放窗口。",
+    "demoHashes": [
+      "dc354350438e706cce5237d0c856b80e5c39c151664a791f34c9e630b5727dd8",
+      "5ccefa36a4d682b3654e8cdac3c9f05c0f178a9c6c1747ec6c9e91d798df30c3",
+      "72c42660e6ed7affaa19212685c55f18d30af1d3c41ee4a581e8a36ece9488f7",
+      "76c1c4d9fbd0449a6c271911bc9308118f5acf9a02f76ce43d2e17518b39a4a1",
+      "dc354350438e706cce5237d0c856b80e5c39c151664a791f34c9e630b5727dd8",
+      "d45aaeca1221d15800e0fadddaa148a55f2d2b8169b69d1f252c72b7fd08cf95",
+      "760fd2783807478c8540b5049e114a9c60a3ced90bb6150b0051be52be64d761",
+      "dc354350438e706cce5237d0c856b80e5c39c151664a791f34c9e630b5727dd8"
+    ],
+    "steps": [
+      {
+        "step": "cold",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          1080,
+          554
+        ],
+        "sidebar": null,
+        "media": null,
+        "status": null,
+        "seconds": 0.0,
+        "order": [],
+        "visibleList": null,
+        "returnTo": null
+      },
+      {
+        "step": "single",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          1080,
+          554
+        ],
+        "sidebar": null,
+        "media": 1,
+        "status": "已暂停",
+        "seconds": 83.0,
+        "order": [],
+        "visibleList": null,
+        "returnTo": null
+      },
+      {
+        "step": "wide",
+        "fullScreen": false,
+        "window": [
+          1180,
+          720
+        ],
+        "canvas": [
+          880,
+          594
+        ],
+        "sidebar": [
+          300,
+          680
+        ],
+        "media": 1,
+        "status": "已暂停",
+        "seconds": 83.0,
+        "order": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "visibleList": "周末放映和已选中",
+        "returnTo": null
+      },
+      {
+        "step": "small",
+        "fullScreen": false,
+        "window": [
+          720,
+          460
+        ],
+        "canvas": [
+          720,
+          334
+        ],
+        "sidebar": [
+          300,
+          334
+        ],
+        "media": 1,
+        "status": "已暂停",
+        "seconds": 83.0,
+        "order": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "visibleList": "周末放映和已选中",
+        "returnTo": null
+      },
+      {
+        "step": "full",
+        "fullScreen": true,
+        "window": [
+          1512,
+          949
+        ],
+        "canvas": [
+          1512,
+          949
+        ],
+        "sidebar": null,
+        "media": 1,
+        "status": "已暂停",
+        "seconds": 83.0,
+        "order": [],
+        "visibleList": null,
+        "returnTo": null
+      },
+      {
+        "step": "fullList",
+        "fullScreen": true,
+        "window": [
+          1512,
+          949
+        ],
+        "canvas": [
+          1512,
+          949
+        ],
+        "sidebar": [
+          300,
+          764
+        ],
+        "media": 1,
+        "status": "已暂停",
+        "seconds": 83.0,
+        "order": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "visibleList": "周末放映和已选中",
+        "returnTo": null
+      },
+      {
+        "step": "esc1",
+        "fullScreen": true,
+        "window": [
+          1512,
+          949
+        ],
+        "canvas": [
+          1512,
+          949
+        ],
+        "sidebar": null,
+        "media": 1,
+        "status": "已暂停",
+        "seconds": 83.0,
+        "order": [],
+        "visibleList": null,
+        "returnTo": null
+      },
+      {
+        "step": "esc2",
+        "fullScreen": true,
+        "window": [
+          1512,
+          949
+        ],
+        "canvas": [
+          1512,
+          949
+        ],
+        "sidebar": null,
+        "media": 1,
+        "status": null,
+        "seconds": null,
+        "order": [],
+        "visibleList": null,
+        "returnTo": null
+      },
+      {
+        "step": "esc3",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          1080,
+          554
+        ],
+        "sidebar": null,
+        "media": 1,
+        "status": "已暂停",
+        "seconds": 83.0,
+        "order": [],
+        "visibleList": null,
+        "returnTo": null
+      },
+      {
+        "step": "browsing",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          780,
+          554
+        ],
+        "sidebar": [
+          300,
+          640
+        ],
+        "media": 1,
+        "status": "已暂停",
+        "seconds": 83.0,
+        "order": [
+          2
+        ],
+        "visibleList": "夜航和正在浏览",
+        "returnTo": "周末放映"
+      },
+      {
+        "step": "moved",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          780,
+          554
+        ],
+        "sidebar": [
+          300,
+          640
+        ],
+        "media": 1,
+        "status": "已暂停",
+        "seconds": 83.0,
+        "order": [
+          1,
+          3,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "visibleList": "周末放映和已选中",
+        "returnTo": null
+      },
+      {
+        "step": "removed",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          780,
+          554
+        ],
+        "sidebar": [
+          300,
+          640
+        ],
+        "media": 1,
+        "status": "已暂停",
+        "seconds": 83.0,
+        "order": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "visibleList": "周末放映和已选中",
+        "returnTo": null
+      },
+      {
+        "step": "restoredOrder",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          780,
+          554
+        ],
+        "sidebar": [
+          300,
+          640
+        ],
+        "media": 1,
+        "status": "已暂停",
+        "seconds": 83.0,
+        "order": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "visibleList": "周末放映和已选中",
+        "returnTo": null
+      },
+      {
+        "step": "selectedOnly",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          780,
+          554
+        ],
+        "sidebar": [
+          300,
+          640
+        ],
+        "media": 1,
+        "status": "已暂停",
+        "seconds": 83.0,
+        "order": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "visibleList": "周末放映和已选中",
+        "returnTo": null
+      },
+      {
+        "step": "audio",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          780,
+          554
+        ],
+        "sidebar": [
+          300,
+          640
+        ],
+        "media": 2,
+        "status": "已暂停",
+        "seconds": 1.237375,
+        "order": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "visibleList": "周末放映和已选中",
+        "returnTo": null
+      },
+      {
+        "step": "resumed",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          780,
+          554
+        ],
+        "sidebar": [
+          300,
+          640
+        ],
+        "media": 1,
+        "status": "已暂停",
+        "seconds": 84.333333,
+        "order": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "visibleList": "周末放映和已选中",
+        "returnTo": null
+      },
+      {
+        "step": "detached",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          780,
+          554
+        ],
+        "sidebar": [
+          300,
+          640
+        ],
+        "media": 1,
+        "status": "已暂停",
+        "seconds": 84.333333,
+        "order": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "visibleList": "周末放映和已选中",
+        "returnTo": null
+      },
+      {
+        "step": "reattached",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          780,
+          554
+        ],
+        "sidebar": [
+          300,
+          640
+        ],
+        "media": 1,
+        "status": "已暂停",
+        "seconds": 85.833333,
+        "order": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "visibleList": "周末放映和已选中",
+        "returnTo": null
+      },
+      {
+        "step": "hidden",
+        "fullScreen": true,
+        "window": [
+          1512,
+          949
+        ],
+        "canvas": [
+          1512,
+          949
+        ],
+        "sidebar": null,
+        "media": 1,
+        "status": null,
+        "seconds": null,
+        "order": [],
+        "visibleList": null,
+        "returnTo": null
+      },
+      {
+        "step": "awake",
+        "fullScreen": true,
+        "window": [
+          1512,
+          949
+        ],
+        "canvas": [
+          1512,
+          949
+        ],
+        "sidebar": null,
+        "media": 1,
+        "status": "已暂停",
+        "seconds": 91.666667,
+        "order": [],
+        "visibleList": null,
+        "returnTo": null
+      },
+      {
+        "step": "tracks",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          1080,
+          554
+        ],
+        "sidebar": null,
+        "media": 7,
+        "status": "已暂停",
+        "seconds": 1.167,
+        "order": [],
+        "visibleList": null,
+        "returnTo": null
+      },
+      {
+        "step": "broken",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          1080,
+          531
+        ],
+        "sidebar": null,
+        "media": 7,
+        "status": "已暂停",
+        "seconds": 1.167,
+        "order": [],
+        "visibleList": null,
+        "returnTo": null
+      },
+      {
+        "step": "recoveredSubtitle",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          1080,
+          531
+        ],
+        "sidebar": null,
+        "media": 7,
+        "status": "已暂停",
+        "seconds": 2.708,
+        "order": [],
+        "visibleList": null,
+        "returnTo": null
+      },
+      {
+        "step": "position",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          1080,
+          554
+        ],
+        "sidebar": null,
+        "media": "tone",
+        "status": "已暂停",
+        "seconds": 70.0,
+        "order": [],
+        "visibleList": null,
+        "returnTo": null
+      },
+      {
+        "step": "volume",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          1080,
+          554
+        ],
+        "sidebar": null,
+        "media": "tone",
+        "status": "已暂停",
+        "seconds": 70.0,
+        "order": [],
+        "visibleList": null,
+        "returnTo": null
+      },
+      {
+        "step": "reopened",
+        "fullScreen": false,
+        "window": [
+          1080,
+          680
+        ],
+        "canvas": [
+          1080,
+          554
+        ],
+        "sidebar": null,
+        "media": 7,
+        "status": "已暂停",
+        "seconds": 0.0,
+        "order": [],
+        "visibleList": null,
+        "returnTo": null
+      }
+    ],
+    "audioTrack": "zho",
+    "subtitle": "字幕 1",
+    "subtitleNotice": "外部字幕“broken.srt”已损坏；媒体将继续播放",
+    "position": {
+      "value": 69.99999999999997,
+      "description": "当前位置 1 分钟 10 秒，总时长 3 分钟"
+    },
+    "volume": {
+      "value": 0.95,
+      "description": "95%"
+    },
+    "humanListeningChecked": false
+  },
+  "installedCopy": {
+    "sha256": "13f5317977fe6849c2519fdd0d534eb41a4549f047e1feffef845d3d17afacac",
+    "strictSigning": true,
+    "identicalTree": true,
+    "exited": true,
+    "checkedSidebar": true,
+    "architecture": [
+      "x86_64",
+      "arm64"
+    ]
+  },
+  "artifacts": {
+    "archive/candidate-record.json": {
+      "bytes": 1962,
+      "sha256": "87094d32aa455620d86955245b00a43555f63cde07b97de4c933a4cec51065c0"
+    },
+    "archive/dynamic-closure.sha256": {
+      "bytes": 3448,
+      "sha256": "5a047f40c26be2f94a90ecb73976b993279d5ae9d01da32204b6ba62c8242510"
+    },
+    "archive/entitlements.plist": {
+      "bytes": 360,
+      "sha256": "7b1ca5a8d1fde69bcb25bb91eb9aac948495a959cb1bfa1d4f5d7228d4e919d1"
+    },
+    "archive/application.xcresult": {
+      "files": 203,
+      "bytes": 209452,
+      "sha256": "04f3add5109f8121f7db30c383e7a8e7371322df8b1af6def91d64edfc103921"
+    },
+    "build/build7.log": {
+      "bytes": 1326549,
+      "sha256": "3912bcbc24640f126cc5f840ee1a87b1e64d32adc011ce3f0617172e3588a12e"
+    },
+    "build/redResize7c.log": {
+      "bytes": 118543,
+      "sha256": "b7ee4cb0229efef09c328d6bc964f07845ffb52ff6d5948c0762b3bac2f40055"
+    },
+    "build/resize7e.log": {
+      "bytes": 135802,
+      "sha256": "dfe6a2b7b5f0dc0f4f8185d9814326def6bd8035ece6fe23771b9ef80e55a3e8"
+    },
+    "build/redEsc7.log": {
+      "bytes": 1425756,
+      "sha256": "2fa61f2c7dbeb33c73596cc54c4f9f111e6c8bae17db62e857e812332f24263c"
+    },
+    "build/esc7b.log": {
+      "bytes": 148264,
+      "sha256": "efa1a982d42e945edbc6b0e2eec0c84aeaa2411d5ef30acb6355b73573ff75d2"
+    },
+    "build/redTimeline7.log": {
+      "bytes": 2703,
+      "sha256": "bc8a979f50563f4cbf265f4e22db1a5e3b11583a2a7b05b9e394dff84ba29bc6"
+    },
+    "build/greenTimeline7.log": {
+      "bytes": 20901,
+      "sha256": "1e1ec383e901d5eaa20feb4f173a80a82ecae29bb95d83cec38fec888dd702ee"
+    },
+    "build/redDetach7.log": {
+      "bytes": 103540,
+      "sha256": "708402b5a1a8c4a49215c17a263503adce7df0385e2f5a42734e006398a70367"
+    },
+    "build/detached7b.log": {
+      "bytes": 145643,
+      "sha256": "636f287ad8b51f8493be58be44e1a52faa887faaa6a2fbee39435e89b1cfdd89"
+    },
+    "build/engine-firstengine.log": {
+      "bytes": 1903880,
+      "sha256": "75d6f80f757308c0c82a9e6383bf960058b61d2dd9782b0b5c2b7f6594c134e0"
+    },
+    "build/engine-finalengine.log": {
+      "bytes": 1903868,
+      "sha256": "442c39a806ac0d4c8de9e1cf1776f9f9f59217a602e0e87d672611eb3c3bdaf5"
+    },
+    "build/firstengine-closure.sha256": {
+      "bytes": 1024,
+      "sha256": "aa47181e6f8e91081b816582f73cc046f91f708f4ed9f7cea81f2211bdba739e"
+    },
+    "build/finalengine-closure.sha256": {
+      "bytes": 1024,
+      "sha256": "aa47181e6f8e91081b816582f73cc046f91f708f4ed9f7cea81f2211bdba739e"
+    },
+    "build/closure-prior.sha256": {
+      "bytes": 1024,
+      "sha256": "c7507571077c14f863623c1a6dcc958809c4b21d7e34d4adbf52223f2a5c6044"
+    },
+    "build/originalRed2.log": {
+      "bytes": 512655,
+      "sha256": "c3298a899e235fe4bc2754732e0a1aa08e82c72998c83312d85a8d8f7bf2a110"
+    },
+    "build/targetGreen.log": {
+      "bytes": 509186,
+      "sha256": "17065468414dcd093b63e850bca9a891e81daf742e681e2b5a41fa8a58981349"
+    },
+    "build/frameRed.log": {
+      "bytes": 512244,
+      "sha256": "0f4e3b3097065d74b76a582d184316e61b3dd399a5618bbedbc63853c934f957"
+    },
+    "build/frameRestartRed.log": {
+      "bytes": 437831,
+      "sha256": "8cda1248641161d3f5de0bc1a359ef0cc6b3ba03582081af59c6af86d71c71b1"
+    },
+    "build/staleRed.log": {
+      "bytes": 102261,
+      "sha256": "8ec0a062a3c906753271cae152f32cc5ca466152b930d0b078341004fcf02a9f"
+    },
+    "build/framesFinal.log": {
+      "bytes": 119095,
+      "sha256": "0e7714e814e4d99abe5645a28d1518c962ac59d9d540891cc2d5d3a31d0fec5b"
+    },
+    "build/layoutred1.log": {
+      "bytes": 48554,
+      "sha256": "403b7990a8604c7fe7fa6ba23fd293cc0dac33dec9358b95cffc61d433fd846a"
+    },
+    "build/layoutgreen1.log": {
+      "bytes": 55419,
+      "sha256": "48d6bb6fdcd3ec0e27f25f33295ddc00328107c85c0c3e9ced6e247af24926cc"
+    },
+    "build/noticeRed.log": {
+      "bytes": 450040,
+      "sha256": "662980ab2320fb811838333fe8f5903f79f749eff9436ded7531b0bbff2054ab"
+    },
+    "build/noticeGreen.log": {
+      "bytes": 461848,
+      "sha256": "e59e698a8156daecc887c979cf9bb6ec7672ea3c773f9cda824cac2cd9f60de0"
+    },
+    "build/noticeBroader.log": {
+      "bytes": 781206,
+      "sha256": "09bbcfc60c51908387b3a457ccafbeb36628baeba81b5bfaf982c6c8dfb4c8e4"
+    },
+    "Display7A/ready.json": {
+      "bytes": 4087,
+      "sha256": "e84edc71f6684cb02e0dc9758665ca4720f762709340d538a04817104af86c7b"
+    },
+    "Display7A/identity.json": {
+      "bytes": 1108,
+      "sha256": "06b9fce3a93664356a4354d0e4cda1574b24370866f745a17d43a446c9419707"
+    },
+    "Display7A/frames.jsonl": {
+      "bytes": 808223,
+      "sha256": "d800d2b51df9c1818bf7f0073b0b8d69519df1361dd19378ef63e869a1ca3118"
+    },
+    "Display7A/trigger.json": {
+      "bytes": 75,
+      "sha256": "169c1035faeeb4d02f846127cc419fd1e63b39a6e682f1ec01894d5e26d0ed29"
+    },
+    "Display7A/result.json": {
+      "bytes": 126,
+      "sha256": "010e73206201ed48dd136e5a908956a6d37fbe5636700ef806d992532f0711c1"
+    },
+    "Display7A/engine.jsonl": {
+      "bytes": 33152,
+      "sha256": "02214634afe57faca88e687ade7b8e0b5d3015cee9ae39174ce0f20a92e8815d"
+    },
+    "Display7A/paused.json": {
+      "bytes": 3729,
+      "sha256": "bc628f67a8ee1a3387b96383838156ba07d6b76adab785465d1f7183ba3a1e7e"
+    },
+    "Display7A/paused.png": {
+      "bytes": 2051335,
+      "sha256": "22f5a11f52a654d3bcbcf339c91c4ca91d6fb7413cce4e351d6ef111e7082356"
+    },
+    "Display7B/ready.json": {
+      "bytes": 4087,
+      "sha256": "f1c4d102ac202fb464a943dc3b17bd4f4e446fa712a3fdd51d04327d6fbd1739"
+    },
+    "Display7B/identity.json": {
+      "bytes": 1106,
+      "sha256": "3afdd2c81cc57355d01c495d281e0abb5f83335d8709ab69b3ca3814b7d10556"
+    },
+    "Display7B/frames.jsonl": {
+      "bytes": 796058,
+      "sha256": "9c412cd91c5276088c4cb5b7ed3ce2c976e53240f8161dc226ef53c6db183905"
+    },
+    "Display7B/trigger.json": {
+      "bytes": 75,
+      "sha256": "14d929869df760bf80171cedf44e06950a7743f640ffe7aeeacbf153509e1fa0"
+    },
+    "Display7B/result.json": {
+      "bytes": 127,
+      "sha256": "600e6ac747a85ce68921460f62de2402645a50c5932bed03fdf8550f8e5923a1"
+    },
+    "Display7B/engine.jsonl": {
+      "bytes": 32995,
+      "sha256": "9464e058b281657d3068713407d99013abf903f04a8e8135c1605629604c0fdc"
+    },
+    "Display7B/paused.json": {
+      "bytes": 3739,
+      "sha256": "89448829925e5dac77bc81ab853523e6cfe8cae65a93590d90b285bbf9bbdaa0"
+    },
+    "Display7B/paused.png": {
+      "bytes": 2038550,
+      "sha256": "fa273ea6511d3bd7a7ca54c4d108f60342772d58047d29801caa7f5f1ed06fdc"
+    },
+    "Display7C/ready.json": {
+      "bytes": 4085,
+      "sha256": "f01810c33cdc7eca264da8c60aa97cbffb80bae7d9514df021d2c644c3593e5e"
+    },
+    "Display7C/identity.json": {
+      "bytes": 1108,
+      "sha256": "3d3f579c1221606f1539d5f86a7d20e58f16508941f9b629a770324f0b393bf2"
+    },
+    "Display7C/frames.jsonl": {
+      "bytes": 797077,
+      "sha256": "a0f782647e21a41c41999b4380888765baacbbaebfe613b69bd0d282cfe7e571"
+    },
+    "Display7C/trigger.json": {
+      "bytes": 75,
+      "sha256": "bb30ab0a34d08a10f9e630796ea1ada0d8176f25616dd2e7aa2760071ebe751f"
+    },
+    "Display7C/result.json": {
+      "bytes": 127,
+      "sha256": "bdaf186665486d7ca48ef184d7ab46791f302775c817660c20a2295da84c8c1b"
+    },
+    "Display7C/engine.jsonl": {
+      "bytes": 33100,
+      "sha256": "44ee0ff4adb672d331b2ea7f02fd90e8be17db2d0b3f87321ed5068bfe4a53d9"
+    },
+    "Display7C/paused.json": {
+      "bytes": 3729,
+      "sha256": "fe056fac86f1075d88b2e9ad2a0720f2edf842e4e327c2735a1bd31771fe6d72"
+    },
+    "Display7C/paused.png": {
+      "bytes": 2051335,
+      "sha256": "22f5a11f52a654d3bcbcf339c91c4ca91d6fb7413cce4e351d6ef111e7082356"
+    },
+    "Real7Tone1/identity.json": {
+      "bytes": 1024,
+      "sha256": "991d2372e6e7af42eb49e01e79e6760c016d0f6dfee6c4b89c9aefe890dd72a4"
+    },
+    "Real7Tone1/engine.jsonl": {
+      "bytes": 3718,
+      "sha256": "5855c75b1e6e5b3e2491d54d2aba164b88d98e1c4dfd84aa05917a60c44e5fb1"
+    },
+    "Real7Tone1/output.jsonl": {
+      "bytes": 27461,
+      "sha256": "239a2c0b3f6d92985852c7f0bf2c6757249f17d90d3a83284bf360c592715db8"
+    },
+    "Real7Tone1/trigger.json": {
+      "bytes": 81,
+      "sha256": "1690021dc690d48e25bcc985f5d40f58d0cc2a38732f40e4f4e7c99cb5430fb0"
+    },
+    "Real7Tone1/result.json": {
+      "bytes": 501,
+      "sha256": "63c7dc3f37706e746f57e1a9de53fac5d2b10defba95888fb5b405c355a90a3b"
+    },
+    "Real7Tone1/paused.json": {
+      "bytes": 4012,
+      "sha256": "4a10a41d8926f2a084b587428c7f0c52fa4149b2d6e8dededc0f759b736b1024"
+    },
+    "Real7Tone2/identity.json": {
+      "bytes": 1024,
+      "sha256": "82b348d433639a5fb8ab0a645e019f6bf38fccfd9234d2e4177613e63d4fc177"
+    },
+    "Real7Tone2/engine.jsonl": {
+      "bytes": 3965,
+      "sha256": "56442a9fdf5c17b2fdbda59d8dcb518b01bfe4230cc24f0622d94719b55daa28"
+    },
+    "Real7Tone2/output.jsonl": {
+      "bytes": 26606,
+      "sha256": "0d9d09d866e37130dc769b0c2931de9f0f4a6769d7752658dc1efb2bdf80a7ac"
+    },
+    "Real7Tone2/trigger.json": {
+      "bytes": 80,
+      "sha256": "90767d6ed7d558fadc3e90ce506faba73c0cf27660cf69302f1ca3c518d459c8"
+    },
+    "Real7Tone2/result.json": {
+      "bytes": 507,
+      "sha256": "86f409a1afb5b0c0d45edacd87a74df1a8ad83c0ba1d6e1023a34766ecd90ef2"
+    },
+    "Real7Tone2/paused.json": {
+      "bytes": 4013,
+      "sha256": "8ae04d6306821aab0980b6316d95bc343714447b7b07a7e4a81cc25050deec85"
+    },
+    "Real7Tone3/identity.json": {
+      "bytes": 1024,
+      "sha256": "ba488d2c45b40f118f3614d0cbfd5459f71359fafe2e2037262b77f08249c56e"
+    },
+    "Real7Tone3/engine.jsonl": {
+      "bytes": 3968,
+      "sha256": "e28ba4041902d374e6ac35a90901cbdffcf075cdbc545e8c25404baee380d251"
+    },
+    "Real7Tone3/output.jsonl": {
+      "bytes": 26495,
+      "sha256": "207d68ac64bf078280b6c50099e0ea6ff717c470c852e4c29ab4a255feb9f5ec"
+    },
+    "Real7Tone3/trigger.json": {
+      "bytes": 81,
+      "sha256": "62821a9cf35b57c778a2f2415d99010eb0e657766ff5e266dcdf792b75af0586"
+    },
+    "Real7Tone3/result.json": {
+      "bytes": 506,
+      "sha256": "aaa07f4304a897da231f9e72c648c9dc1faa3d75aacc12f228820a5cb647a122"
+    },
+    "Real7Tone3/paused.json": {
+      "bytes": 4013,
+      "sha256": "aab6d2a7fe97e1faff1569553cf0da5543eb12e6c7ffa55fde47fc44476d579e"
+    },
+    "Mov7A/identity.json": {
+      "bytes": 935,
+      "sha256": "f78e65e723424d81cfdd59987ddc81707dcfdc88e2711da7de17fa69f3138239"
+    },
+    "Mov7A/events.jsonl": {
+      "bytes": 48028,
+      "sha256": "ce2b4384b791e6c44555e34797e59481b93173ba16dbea337642bd8066b75997"
+    },
+    "Mov7A/timing.json": {
+      "bytes": 290,
+      "sha256": "cd1d0155a85c01d74dffa940b698f18bb71427abf5babac3a5d5d92423cb9c84"
+    },
+    "Mov7A/scrub.json": {
+      "bytes": 11630,
+      "sha256": "4c04d300e22d29339065603f00dc354372106cece064f1de4446b6bf682aad72"
+    },
+    "Mov7A/inspect.txt": {
+      "bytes": 95,
+      "sha256": "9e7d5a9122974cb06dbb826910c45126cefe0e7cee151f5cc158fecc07ffe53a"
+    },
+    "Mov7A/stable.json": {
+      "bytes": 3799,
+      "sha256": "6eb5c7e938423b03f333db7d9f4c5adedee2ce0fc62f21f338668c35fcffce69"
+    },
+    "Mov7A/stable.png": {
+      "bytes": 2035858,
+      "sha256": "3e1f1e0338f7e3e6875e6a42ee140ae2e24851a6b40e360ffa1dd3e62a9ad3d3"
+    },
+    "Mov7A/settled.json": {
+      "bytes": 3792,
+      "sha256": "6f6ad3f865887bc5c2f7dead13c5b6c1bc66ea879e41d2aaa3db321c8178da34"
+    },
+    "Mov7A/off.json": {
+      "bytes": 3788,
+      "sha256": "69e57330095c457c0e3963b8ae7d2a9196925452c07b55779ea385115ad2a647"
+    },
+    "Mov7A/qualification-subtitle-frame-0001.png": {
+      "bytes": 2038549,
+      "sha256": "b50123182672d1a99bf555887b60005088b8d8776297c91f9bf4c382e6484b88"
+    },
+    "Mov7B/identity.json": {
+      "bytes": 935,
+      "sha256": "2651398424b60be8c68e0f6005da853bc325d7ebaa8b7cf61b213d530ca19bc8"
+    },
+    "Mov7B/events.jsonl": {
+      "bytes": 48306,
+      "sha256": "f1c2dfb8b1a2e391b6e6d7e1943ffe8c602754387e7ba6fbc33f2f36c81b211e"
+    },
+    "Mov7B/timing.json": {
+      "bytes": 286,
+      "sha256": "09f0aac53d94fc8766a9c5852528b5c5da77ffa980e75f96cb3a534375980128"
+    },
+    "Mov7B/scrub.json": {
+      "bytes": 11638,
+      "sha256": "283e6ffda45965c72fd150474d4cdd99e55dc26538a23dd1bdfb26fcc71261be"
+    },
+    "Mov7B/inspect.txt": {
+      "bytes": 95,
+      "sha256": "a8bb6afcdb783bb3fc155095ade4ff58c0a61eb100452e55bc1ff9e56b609d7b"
+    },
+    "Mov7B/stable.json": {
+      "bytes": 3798,
+      "sha256": "8e3cd38eda7efdfcbb6b6e8c229498e3e4cc7ce277273092dbe9a6d3cbe2c709"
+    },
+    "Mov7B/stable.png": {
+      "bytes": 2035858,
+      "sha256": "3e1f1e0338f7e3e6875e6a42ee140ae2e24851a6b40e360ffa1dd3e62a9ad3d3"
+    },
+    "Mov7B/settled.json": {
+      "bytes": 3790,
+      "sha256": "2ad9d7c11cf0f1e62b0f35fac45a661b258e4a15650ac7669b4c3990d8529789"
+    },
+    "Mov7B/off.json": {
+      "bytes": 3792,
+      "sha256": "dcb37009d586d9cc97d8bd129277443ec678e72dfdcbf0081d77603d2e1f00d3"
+    },
+    "Mov7B/qualification-subtitle-frame-0002.png": {
+      "bytes": 2038549,
+      "sha256": "b50123182672d1a99bf555887b60005088b8d8776297c91f9bf4c382e6484b88"
+    },
+    "Mov7C/identity.json": {
+      "bytes": 930,
+      "sha256": "6711dfcb3be04fe33975ed7f234921a879433fb3fb93dd6be14e0f9eba97fc95"
+    },
+    "Mov7C/events.jsonl": {
+      "bytes": 49113,
+      "sha256": "d3b64efce388ec0ddc4557790fe9e3afae380dadb7b1576b254b56a3d1c5d1b1"
+    },
+    "Mov7C/timing.json": {
+      "bytes": 288,
+      "sha256": "88cddc3dae2adfd9c6ba731c508cde1a16c75b59e3374680689c4adc4d0f224e"
+    },
+    "Mov7C/scrub.json": {
+      "bytes": 11969,
+      "sha256": "f02ae7e6ede0dc23f2d27bb8e98063844af42aa6cafb4442ba4e6681263ef91f"
+    },
+    "Mov7C/inspect.txt": {
+      "bytes": 95,
+      "sha256": "eb901e9c648f7ed99655ea0b7f0393037e784704d3d57d8594233099f47c5f54"
+    },
+    "Mov7C/stable.json": {
+      "bytes": 3798,
+      "sha256": "988ba4045a69d9d7f6e538556569bbf7aea02b520ab9cd2470bc7ebee9939769"
+    },
+    "Mov7C/stable.png": {
+      "bytes": 2035858,
+      "sha256": "3e1f1e0338f7e3e6875e6a42ee140ae2e24851a6b40e360ffa1dd3e62a9ad3d3"
+    },
+    "Mov7C/settled.json": {
+      "bytes": 3792,
+      "sha256": "cf13eb575748eae15dfd2020bcad8d18e8a6940b45d18c0862b3732d377a8f70"
+    },
+    "Mov7C/off.json": {
+      "bytes": 3789,
+      "sha256": "ccac99971290c86a7279e8278f4a406947264783996afc05bc86e62bc6381950"
+    },
+    "Mov7C/qualification-subtitle-frame-0003.png": {
+      "bytes": 2038549,
+      "sha256": "b50123182672d1a99bf555887b60005088b8d8776297c91f9bf4c382e6484b88"
+    },
+    "Mov7D/identity.json": {
+      "bytes": 927,
+      "sha256": "2572b54e3812e3a8ad1510b5441bb68dafad2654dd0a3fe9e247e29509fc0cdb"
+    },
+    "Mov7D/events.jsonl": {
+      "bytes": 45317,
+      "sha256": "c1d6ad48d7ecd863111021ff2516dd794a678b6cac625f188cfd65ae8ee72900"
+    },
+    "Mov7D/timing.json": {
+      "bytes": 289,
+      "sha256": "3865436d946ff79ca2e816a1b04df3e6b25adb01be3ea7be70bbd594d658f301"
+    },
+    "Mov7D/scrub.json": {
+      "bytes": 10764,
+      "sha256": "01c0bf56bf384629da7f84c99f765f9b090dd774fa0e9ac46538657e3a896226"
+    },
+    "Mov7D/inspect.txt": {
+      "bytes": 95,
+      "sha256": "08be7eaa19530a2af44118db8503499ed5e5ab51fb89b7a5307da24f0c1c6555"
+    },
+    "Mov7D/stable.json": {
+      "bytes": 3799,
+      "sha256": "e3c7ff0062d858c71532946b0b1cd347eb6a5fb6da8cdf1c8364b63a3664edd4"
+    },
+    "Mov7D/stable.png": {
+      "bytes": 2035858,
+      "sha256": "3e1f1e0338f7e3e6875e6a42ee140ae2e24851a6b40e360ffa1dd3e62a9ad3d3"
+    },
+    "Mov7D/settled.json": {
+      "bytes": 3792,
+      "sha256": "e80d04951cc28c7b95ba2ba2be049606f688a7359eae20436ee19928dc6b663d"
+    },
+    "Mov7D/off.json": {
+      "bytes": 3792,
+      "sha256": "bc9e14d896f1e27401878bdff503676e210ebebfbbb19c167b986b1d2f8dd5a0"
+    },
+    "Mov7D/qualification-subtitle-frame-0004.png": {
+      "bytes": 2038549,
+      "sha256": "b50123182672d1a99bf555887b60005088b8d8776297c91f9bf4c382e6484b88"
+    },
+    "Mov7E/identity.json": {
+      "bytes": 930,
+      "sha256": "3fd693fbb3c8f72005aa3609289f9ae3a0cb06314ae4c83cad1b7ec2bf69705b"
+    },
+    "Mov7E/events.jsonl": {
+      "bytes": 6384,
+      "sha256": "171ec69dc725e7463c46aab19e69f2d935c9997987be258794de901f55793245"
+    },
+    "Mov7E/timing.json": {
+      "bytes": 287,
+      "sha256": "0b7e7415979343cd4988a0f33367d7cfc2f8c3fbcfba2dbc4b4124338729cf46"
+    },
+    "Mov7E/scrub.json": {
+      "bytes": 83,
+      "sha256": "c3da99e83e826676cf5429c12527f7520f50d9279e4eb29db7d419fd6cdad992"
+    },
+    "Mov7E/inspect.txt": {
+      "bytes": 95,
+      "sha256": "5bc8f28949905580f1583dfa355846361c1d06ce7ab66776104cfb551bcfbd8b"
+    },
+    "Mov7E/stable.json": {
+      "bytes": 3799,
+      "sha256": "64e6073e59f12717463afd4506f0e38a6b7f1398efb861fabd8748b24515a6eb"
+    },
+    "Mov7E/stable.png": {
+      "bytes": 2035858,
+      "sha256": "3e1f1e0338f7e3e6875e6a42ee140ae2e24851a6b40e360ffa1dd3e62a9ad3d3"
+    },
+    "Mov7E/settled.json": {
+      "bytes": 3792,
+      "sha256": "b5e02043f926577a30693be0032a5c59e18f325a04054609898e12be4f470577"
+    },
+    "Mov7E/off.json": {
+      "bytes": 3792,
+      "sha256": "18b6ebcd771a780cac9387fa95537aadee0d0950d7c66b3cf8a87050cfd6adaf"
+    },
+    "Mov7E/qualification-subtitle-frame-0005.png": {
+      "bytes": 2038549,
+      "sha256": "b50123182672d1a99bf555887b60005088b8d8776297c91f9bf4c382e6484b88"
+    },
+    "Mov7F/identity.json": {
+      "bytes": 935,
+      "sha256": "d8bc6868031295d8b22e2934385110c2a66fec19f82369715c45b15b723dfd32"
+    },
+    "Mov7F/events.jsonl": {
+      "bytes": 48046,
+      "sha256": "f2d880d8b3f90287cc9a4dbf3df441d4c2016d9d29440f8202b43f75ac98c0d1"
+    },
+    "Mov7F/timing.json": {
+      "bytes": 290,
+      "sha256": "d68e1e7d51a8e98e9a636ebec610a24e26f55032d94aa9350d0143ffe521bcbe"
+    },
+    "Mov7F/scrub.json": {
+      "bytes": 11634,
+      "sha256": "1fa8a674778ffe634c36b6ca4ba18998977abe57e76bdc6612c705d6f0abc5e1"
+    },
+    "Mov7F/inspect.txt": {
+      "bytes": 95,
+      "sha256": "05a332b06763811965de92e12bdfb2291afa5aee11265ef24236e3845a401e24"
+    },
+    "Mov7F/stable.json": {
+      "bytes": 3799,
+      "sha256": "fa5342e028aab5d1c8cf036101b96276f6c7d7619006aa49c91ba2a22ffe520c"
+    },
+    "Mov7F/stable.png": {
+      "bytes": 2035858,
+      "sha256": "3e1f1e0338f7e3e6875e6a42ee140ae2e24851a6b40e360ffa1dd3e62a9ad3d3"
+    },
+    "Mov7F/settled.json": {
+      "bytes": 3792,
+      "sha256": "8a8eb1f4f3482ee5ca807227a1034354fd6271d056dc0017ee067bba9c23bea7"
+    },
+    "Mov7F/off.json": {
+      "bytes": 3792,
+      "sha256": "49979db732090152e020134cb06762007611412cc8f569c8acd5147ef339bbd5"
+    },
+    "Mov7F/qualification-subtitle-frame-0006.png": {
+      "bytes": 2038549,
+      "sha256": "b50123182672d1a99bf555887b60005088b8d8776297c91f9bf4c382e6484b88"
+    },
+    "AX7ErrorsB/engine.jsonl": {
+      "bytes": 4020,
+      "sha256": "fd287438f7f699ba92d56bd9a664171fe44151f7a7e466ce4b7827e33c20b302"
+    },
+    "AX7ErrorsB/f1-error.json": {
+      "bytes": 4590,
+      "sha256": "2d6e00e497ad81ff827e7a818d65906244a915357e70c525d79b48b8dea24b4e"
+    },
+    "AX7ErrorsB/f1-error.png": {
+      "bytes": 192666,
+      "sha256": "c4e7f936fdcdfa4b3004a0e4adbabbe94e6cc1ae9395f3f78ac20e3df7801ac2"
+    },
+    "AX7ErrorsB/f1-removed.json": {
+      "bytes": 4112,
+      "sha256": "3cd26995ce76fec9a9ef4be12a68f2f93cb4531c85ca30c06d638dbdbf61bfa3"
+    },
+    "AX7ErrorsB/f1-retry.json": {
+      "bytes": 4589,
+      "sha256": "75d40340e92e63998b975c151155f0ffdb14cfbb25f4f04aaa5baeecf9104a04"
+    },
+    "AX7ErrorsB/f1.json": {
+      "bytes": 303,
+      "sha256": "8abe71743c8ee472abbae9d4fba1050c26c4a5fb627d641a74bfa42a799cfa39"
+    },
+    "AX7ErrorsB/f2-error.json": {
+      "bytes": 4600,
+      "sha256": "1292c3a5f31adcecb76559be3301cf73b9d6ab62a4c17a2addf175cce54d5849"
+    },
+    "AX7ErrorsB/f2-error.png": {
+      "bytes": 194473,
+      "sha256": "def6439d7b2a1be7624d772e970bc8bb19a860b3df3662370ecd42363356fa2d"
+    },
+    "AX7ErrorsB/f2-removed.json": {
+      "bytes": 4112,
+      "sha256": "8479f51fd565c2da61a428d5e24f865f70eeace4cf9b1131b390b76240523f46"
+    },
+    "AX7ErrorsB/f2-retry.json": {
+      "bytes": 4596,
+      "sha256": "60a605444ed558a7d181138f69ac141cafde26ed775563f67b3035d2441cb4a3"
+    },
+    "AX7ErrorsB/f2.json": {
+      "bytes": 308,
+      "sha256": "59170aa7e31695ca38c87369a2fc29b48605af085de73584f160167b4a966b4d"
+    },
+    "AX7ErrorsB/f3-error.json": {
+      "bytes": 4471,
+      "sha256": "655ab16ca8b418786ad41efd7ccb7dda837cacf1ccbe5e6bf16606c7d7dd2b41"
+    },
+    "AX7ErrorsB/f3-error.png": {
+      "bytes": 184816,
+      "sha256": "b77c9ed2532eeec2e0b874c2756d65030203912aad0a95c685f11ee5efa6ee56"
+    },
+    "AX7ErrorsB/f3-removed.json": {
+      "bytes": 4112,
+      "sha256": "164073c29a3590eb05072cd500306248d18fa5a9bdc685e1ccd88638898ac83c"
+    },
+    "AX7ErrorsB/f3.json": {
+      "bytes": 294,
+      "sha256": "ee64c11a2a944dd9006db95100a7370cfa710fef67e312c5ed33417868d763a5"
+    },
+    "AX7ErrorsB/f4-error.json": {
+      "bytes": 4477,
+      "sha256": "babeb4d82a381d312afef12e853e785dcdda57358cb614ec3ed73e3d3cc61491"
+    },
+    "AX7ErrorsB/f4-error.png": {
+      "bytes": 185280,
+      "sha256": "2ce4864d38fd9bc4daf34ebcd2f96cc5eb494f03e961f42528c60d356b2fe4a0"
+    },
+    "AX7ErrorsB/f4-removed.json": {
+      "bytes": 4111,
+      "sha256": "0a0f90db2b35822ce231235962e38b031aa2288b10802e6b8bc4daf49c216f9b"
+    },
+    "AX7ErrorsB/f4.json": {
+      "bytes": 296,
+      "sha256": "856bed7bc82e4539b8230fd93e6a4e027e468672431abc40675d663c007caebf"
+    },
+    "AX7ErrorsB/f5-error.json": {
+      "bytes": 4480,
+      "sha256": "b12efb49bdc4931de487192cd3a528e14c35c087b55210565faf08bce9bcb4ab"
+    },
+    "AX7ErrorsB/f5-error.png": {
+      "bytes": 185115,
+      "sha256": "05cbd769158d37511c8e1398b77dce695b7ce9403602b00f24959583bda4fcf6"
+    },
+    "AX7ErrorsB/f5-removed.json": {
+      "bytes": 4111,
+      "sha256": "bc2c017365367309ef05efb08900f6c069319c8a75c65a4374acbb2befe22ca8"
+    },
+    "AX7ErrorsB/f5.json": {
+      "bytes": 297,
+      "sha256": "c24aa0b4c3068ace45699454523ef80ecadf13f6c7e1a515496d0b3abe1bd3de"
+    },
+    "AX7ErrorsB/f6-error.json": {
+      "bytes": 4482,
+      "sha256": "e60e405c2baf3e7ff4a14b768ed78a693eca7eb0114de794c8bae7f6778c80f8"
+    },
+    "AX7ErrorsB/f6-error.png": {
+      "bytes": 186769,
+      "sha256": "08e0b2b1a21fe55084dcedc801186cea031bac07838a97c3da7778d4bd6b8d96"
+    },
+    "AX7ErrorsB/f6-removed.json": {
+      "bytes": 4106,
+      "sha256": "4e15619748bfd94833e3388a522e41b267b77fd03431d80b662783f35634728f"
+    },
+    "AX7ErrorsB/f6.json": {
+      "bytes": 300,
+      "sha256": "b8f7687c6f386ec82942328d13bd17d1ee27e1e661b58dd22df1ee753aeb2221"
+    },
+    "AX7ErrorsB/f7-error.json": {
+      "bytes": 4485,
+      "sha256": "e0765460f60e1da90ffdca64ab2c063fa037e7a5d69b5434a9332af87c1ee781"
+    },
+    "AX7ErrorsB/f7-error.png": {
+      "bytes": 186025,
+      "sha256": "d7fd61e6e2145cb9cde991649642e7b50a220e2b2bbfb0e82769206a909caa28"
+    },
+    "AX7ErrorsB/f7-removed.json": {
+      "bytes": 4112,
+      "sha256": "118a2d764f3c40a421d2c3bb0fa6fdc126451bf5039873f0f34a95d7490db3f9"
+    },
+    "AX7ErrorsB/f7.json": {
+      "bytes": 299,
+      "sha256": "c9c1d153681b7e694dadfc66993a12e12976517f970ba9fe4a5088b780686150"
+    },
+    "AX7ErrorsB/identity.json": {
+      "bytes": 1431,
+      "sha256": "5348115f740191e7f0d8aafc4aafa51ebfda6adf25089baa417b8abe1476cd75"
+    },
+    "AX7ErrorsB/initial.json": {
+      "bytes": 4084,
+      "sha256": "44f589ba8487176506ef77b757cad46237445651cf755df4fbd0ae04f040afbe"
+    },
+    "AX7ErrorsB/paused.json": {
+      "bytes": 3984,
+      "sha256": "d9a7ef7f05a271a002c73a00ab3ffcb82540342eea10a215e89d2b59b050e78c"
+    },
+    "AX7ErrorsB/result.json": {
+      "bytes": 2499,
+      "sha256": "49d78236e6c14f6205f853aadb3f7ffa73b3b16af1ad8b526b63ed96aae61f29"
+    },
+    "AX7ErrorsB/valid.json": {
+      "bytes": 3990,
+      "sha256": "f1628b72e65d1ca575e8f52e8f10e686612822d192557da08e456a6d39db0d99"
+    },
+    "AX7ErrorsB/valid.png": {
+      "bytes": 166158,
+      "sha256": "a6218511b3378e5c66144018a960a3732b5cf9e14810f85bb93cdc2e7b72cafb"
+    },
+    "UI7DamagedC.log": {
+      "bytes": 53384,
+      "sha256": "4628739cd568eb082689f7ed31eea845815c1b4be4bef4a09b401e6c9a1c0a3d"
+    },
+    "UI7DamagedC.xcresult": {
+      "files": 29,
+      "bytes": 258087,
+      "sha256": "8dc628ab0b366391c3e9aae29f16fdb4f876645e2732b6cb77f2b98f38732c36"
+    },
+    "ui/UI7DamagedC/UI7DamagedC-1-error.png": {
+      "bytes": 205850,
+      "sha256": "ff26133d0cd6f78ca87d85ba3dacec44980536697edd468fcf14df804d92b913"
+    },
+    "ui/UI7DamagedC/UI7DamagedC-1-error.txt": {
+      "bytes": 4450,
+      "sha256": "eb3e832d4bcac624691311861f965f34926a052b4eac6670068d7540ca884822"
+    },
+    "ui/UI7DamagedC/UI7DamagedC-1-removed.txt": {
+      "bytes": 4083,
+      "sha256": "7722bf6931f899d8397c270df3a12111383de7a0f7431d07685f87b68504a2c2"
+    },
+    "ui/UI7DamagedC/UI7DamagedC-1-retry.txt": {
+      "bytes": 4450,
+      "sha256": "12b0e8dbef7a9710ed9e3a3d1c17d7e60b852373afceffe59ca312061d288a51"
+    },
+    "ui/UI7DamagedC/UI7DamagedC-2-error.png": {
+      "bytes": 218376,
+      "sha256": "227be739992b1c430336f7874b38b330444bc84dec8fb51315a12f8dbc849ebc"
+    },
+    "ui/UI7DamagedC/UI7DamagedC-2-error.txt": {
+      "bytes": 4462,
+      "sha256": "240527438453a57a45a06362e50747fab4462bcb06719cf62a8f461d730f438c"
+    },
+    "ui/UI7DamagedC/UI7DamagedC-2-removed.txt": {
+      "bytes": 4083,
+      "sha256": "55c583cca4a26a1068630d070bb5e3338ec777b1a161a198446b60034a46b871"
+    },
+    "ui/UI7DamagedC/UI7DamagedC-2-retry.txt": {
+      "bytes": 4462,
+      "sha256": "0aa8295db28c138ee6921dc1f981ca21c43fe28e2e9d73b0e8e58d245f03f690"
+    },
+    "ui/UI7DamagedC/UI7DamagedC-valid.png": {
+      "bytes": 177156,
+      "sha256": "0968a2eb934ca36bf5161e77af02ab7015351c7e4f06e2b7af3c933c58912b3c"
+    },
+    "ui/UI7DamagedC/UI7DamagedC-valid.txt": {
+      "bytes": 3895,
+      "sha256": "f3ae3c4043e028bd33152b3bbc50c14b2cf60f3fc2526e1167fb7e75c6f0455a"
+    },
+    "ui/UI7DamagedC/config.json": {
+      "bytes": 425,
+      "sha256": "7cc9e3eadae8c1976bdc529787cd3e946f5e3b864f06ee4e928444a78dce7d08"
+    },
+    "ui/UI7DamagedC/events.jsonl": {
+      "bytes": 4991,
+      "sha256": "31099bc2bbd30f1efa88671a06c300add34e61046a7d0cd027526705693f6734"
+    },
+    "UI7UnsupportedC.log": {
+      "bytes": 68734,
+      "sha256": "d00840e00eba69841018de7b32f6c2c5c3eb5fa431542009ae9bf0b8af697bce"
+    },
+    "UI7UnsupportedC.xcresult": {
+      "files": 29,
+      "bytes": 396150,
+      "sha256": "36153cc81755d4f76486bc0ef4088e1ad31cccf48909cd6e1508afbf7ec5fa6f"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-1-error.png": {
+      "bytes": 206003,
+      "sha256": "4a471cf51ac7d594d762cc65413c775216277f00a2a89372f2f14133b2cafbe8"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-1-error.txt": {
+      "bytes": 4341,
+      "sha256": "31ee553cefa084c0964a9107cfebf1f9b3f90c88a876cf8debfa54c742d9447a"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-1-removed.txt": {
+      "bytes": 4083,
+      "sha256": "59dfc7852e21656426a3f3f21935cfce6ced8ffddacbc5e03085eb3c7f9f676f"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-2-error.png": {
+      "bytes": 206035,
+      "sha256": "1764895b09e853934d107956c921c0055fba1de04b271cfe4b7771342e9a4b1c"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-2-error.txt": {
+      "bytes": 4350,
+      "sha256": "5787ccbee0a6932ce598ab3edd0039a25f764bc6b16905aa9b6c30a94397f17a"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-2-removed.txt": {
+      "bytes": 4083,
+      "sha256": "efea334de2ba97bcb402194291c562e6b8d0334928d3c4668f7b8bb915c4d1bc"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-3-error.png": {
+      "bytes": 205827,
+      "sha256": "a31b709c530e40be39a590a1f74570f502181d1544aba25169acfd388314661f"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-3-error.txt": {
+      "bytes": 4350,
+      "sha256": "182d722d7cb815445f708e66d1c7d2b7ee2e89129fd1a4e8e6df277942bc8f98"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-3-removed.txt": {
+      "bytes": 4083,
+      "sha256": "10d08eae9853be9f53eeb73d33d60a94a4611d3da3b1c42c21085128c6b6986c"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-4-error.png": {
+      "bytes": 207757,
+      "sha256": "ca53cb8624f5f8f305abe8e593f9cc060da0d8659e8f5c946f0e84d539e0a42a"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-4-error.txt": {
+      "bytes": 4360,
+      "sha256": "46709a3c76be45186b6bc78862fdd4ca8407774e61a097aed8655054e59ace79"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-4-removed.txt": {
+      "bytes": 4083,
+      "sha256": "b976d281aa936def7e6b6a509dff7840ede1d2c5b1fd35bd8c2fb0883f8807b8"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-5-error.png": {
+      "bytes": 206416,
+      "sha256": "0da90221018a906f2596ddb2bb43d749bae709d6d96e4afd86813767b1e4f834"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-5-error.txt": {
+      "bytes": 4357,
+      "sha256": "7ba8bdf4e4e173c1aba7a888bcf345b022134ee2bdefc40f391fa9dcb9c25615"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-5-removed.txt": {
+      "bytes": 4083,
+      "sha256": "8fbdad3e0ca193f4fbb0c7fa4e9283fadc09b3afdf007461bbf2868a6bded0d4"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-valid.png": {
+      "bytes": 177156,
+      "sha256": "0968a2eb934ca36bf5161e77af02ab7015351c7e4f06e2b7af3c933c58912b3c"
+    },
+    "ui/UI7UnsupportedC/UI7UnsupportedC-valid.txt": {
+      "bytes": 3895,
+      "sha256": "8e81fe421abc1a38c2dd636a226908ca54ea2c5bd37c577ebc1e6b92740f0d58"
+    },
+    "ui/UI7UnsupportedC/config.json": {
+      "bytes": 717,
+      "sha256": "eb3feb47fffa388afa5d036c936883bee2fa2a426734eab5377d402c206b2bbc"
+    },
+    "ui/UI7UnsupportedC/events.jsonl": {
+      "bytes": 5424,
+      "sha256": "ad84f33b77b35089062bdcea520d8ad19a5db47ccc0e6b7ae8d34130401b97e4"
+    },
+    "UI7Damaged.log": {
+      "bytes": 91660,
+      "sha256": "16fbdf704a0992f0dc199fe3ea0afdd938737d1867d5644c758971ff80b0a324"
+    },
+    "UI7Damaged.xcresult": {
+      "files": 2163,
+      "bytes": 75578463,
+      "sha256": "29918ea0a29ba7c2b6bb19268f0205be9cbe928dfca78d961ef3aee7cf0117f6"
+    },
+    "ui/UI7Damaged/config.json": {
+      "bytes": 424,
+      "sha256": "691286d28e30bb8c03f3b7099382bf975b597702d05d0b732b2820903323d9a9"
+    },
+    "ui/UI7Damaged/events.jsonl": {
+      "bytes": 86,
+      "sha256": "c724130d7f4f7fb68907d969123a69d0aec8bf1f4cece97c4b4ea44e87f4597d"
+    },
+    "UI7DamagedB.log": {
+      "bytes": 21258,
+      "sha256": "2e217cf0fbce8e4c91081525def353a824e4e5686508ff358275e72725c22323"
+    },
+    "UI7DamagedB.xcresult": {
+      "files": 2137,
+      "bytes": 74751306,
+      "sha256": "443ba58c01884538da61d0a00d3cfa510bb765dc30dfc7dfcc89b1f84f0917c5"
+    },
+    "ui/UI7DamagedB/config.json": {
+      "bytes": 425,
+      "sha256": "08beb7682c5fd5aab690f06112aeaa8988990f12c7192a9cdd8c196f0f831389"
+    },
+    "ui/UI7DamagedB/events.jsonl": {
+      "bytes": 88,
+      "sha256": "ec05a1d1167629b6df859a07ff70ca8dbe53560edf54e0a3b8da1b4a40c5718e"
+    },
+    "tools/visual7.swift": {
+      "bytes": 7158,
+      "sha256": "3aed9db6a5ebb316faf87a2e501844d6fa12c5e4c399c420b28a9493061a4cd4"
+    },
+    "tools/frameRun7.py": {
+      "bytes": 2911,
+      "sha256": "c206bcd7420a9dcff3a60625f8102a62157307a91f3f73725f775989dbd4570e"
+    },
+    "tools/physical7.py": {
+      "bytes": 5855,
+      "sha256": "504d62fff4b2a2bf808fb03e8b314d1fc31cbcd62df691ccec441eb2d466e893"
+    },
+    "tools/text7.py": {
+      "bytes": 3315,
+      "sha256": "691cc5027fbdcd6f933cc7163ecc12cea6e02ebb2aad892cfc50cdd4d513e662"
+    },
+    "tools/mac5.py": {
+      "bytes": 4940,
+      "sha256": "fb9734723b16e22a1948f0e912c0393d66c3bb3bd4478429549f9972ec682f06"
+    },
+    "tools/mpax7.swift": {
+      "bytes": 17064,
+      "sha256": "ced1902e56afacda0da638daff75c5e36ab8914a0e0fb7e57933bfddb1b5da01"
+    },
+    "tools/proof5.swift": {
+      "bytes": 19345,
+      "sha256": "a9f43e1347a76e43133c56f3268ab1a9a9e37287e37110b6102d6a4a8f737e93"
+    },
+    "tools/output5.swift": {
+      "bytes": 5984,
+      "sha256": "16fd4acdb3007f0e4428ab288e89dfdd6693ae66e892fff2c1d87973b90b689a"
+    },
+    "tools/fail7ax.py": {
+      "bytes": 3217,
+      "sha256": "3155fbf978aa28bd11ee4f7e2f18e3ee02866ed5690457d391de73b4b56d41fb"
+    },
+    "tools/localized7.swift": {
+      "bytes": 17061,
+      "sha256": "6d8410ea2975b9cc06ebec446d1e4ec50b7899598d7de2694dcc422063229706"
+    },
+    "tools/record7.swift": {
+      "bytes": 4468,
+      "sha256": "b4823fc8157df96071ac5a01c9331ff8fbffa64bf7f569af18c8abc252cf9b25"
+    },
+    "tools/mpax": {
+      "bytes": 172760,
+      "sha256": "aef9b6a5511356d784ade6584a474ce10bf26e54ca02c9c06f11d4ba279290e1"
+    },
+    "xcui/ArchiveUI.swift": {
+      "bytes": 56269,
+      "sha256": "bbd38aee3ed92dfb96f106a0f798dcb83d035e305c14454d6457e946f904a95b"
+    },
+    "xcui/ui7.zsh": {
+      "bytes": 1516,
+      "sha256": "b89d060bc9df65d914fac0895dc70721b79492fca88d40329abdded9ad60b333"
+    },
+    "xcui/batches7.py": {
+      "bytes": 6070,
+      "sha256": "4620ab92e95648b378a7492f1822ee4ecd8c9db0d9c45c6f2948b62bd8fd37b0"
+    },
+    "Final7/audio.json": {
+      "bytes": 9455,
+      "sha256": "4d2b5d33933a187af24b398844f9afad86207f13b33b67fee836fe07fa718e01"
+    },
+    "Final7/audio.png": {
+      "bytes": 285157,
+      "sha256": "0aadc9a679af1958c13b98dd187d0a4e8aec7646f5a8e706645a154fd99d6176"
+    },
+    "Final7/awake.json": {
+      "bytes": 3339,
+      "sha256": "4ffff9ce97048e22b7aa476e37ea4a7f238c775775a76d0272bbc59fe3d4307c"
+    },
+    "Final7/broken.json": {
+      "bytes": 4018,
+      "sha256": "5fd1e55e3a6c1cae866fd09fc9581e2db71ffac4b25b91c247e17b2e97ad2930"
+    },
+    "Final7/broken.png": {
+      "bytes": 2232031,
+      "sha256": "366b7ef12103b4867342170f8a8d0e6d51685163b42a20a7eab5c5205dd94654"
+    },
+    "Final7/browsing.json": {
+      "bytes": 5850,
+      "sha256": "f8ec4be731b11b048458ac6e06c1a308cc85d9c2d7ffc465937be6782be9142d"
+    },
+    "Final7/browsing.png": {
+      "bytes": 1598459,
+      "sha256": "c315d195ca2c426a27421a7407f8d70d34bb077307244bbf9c50edf2b7f588d8"
+    },
+    "Final7/cold.json": {
+      "bytes": 4012,
+      "sha256": "d1718b079d1c88a516cba28622a35a36389630a994266775213abf2912c29264"
+    },
+    "Final7/cold.png": {
+      "bytes": 189350,
+      "sha256": "38f2dc43585610ad7b577696b2c6a58b613f8a813cdc96d1b8f12180488d5563"
+    },
+    "Final7/detached.json": {
+      "bytes": 9633,
+      "sha256": "50612717e8e8b2466220eb08d7f82f89e4039af4c4f504361ee7bb155908df70"
+    },
+    "Final7/detached.png": {
+      "bytes": 1678887,
+      "sha256": "31fbf996ce803d26181d9cb5d273a4901a05bd356f12e04bdf9826e456264577"
+    },
+    "Final7/esc1.json": {
+      "bytes": 3383,
+      "sha256": "82634d9e05c7704e33681dea213096de76ee719fa3a1336e3734c6bffe408b7f"
+    },
+    "Final7/esc2.json": {
+      "bytes": 841,
+      "sha256": "e3dc157bd60e8713335168fa16af83ab4a55cb27187959cc03d400f5d8e6825b"
+    },
+    "Final7/esc3.json": {
+      "bytes": 3822,
+      "sha256": "b64ec6916d8843b775175d69fe12d8795eee68565aaeee03ab45997914f53f45"
+    },
+    "Final7/full.json": {
+      "bytes": 3383,
+      "sha256": "e2d264b3c4a52017eab64cea3b2d2f1f6e147f3c869e2475cab8566bf1754403"
+    },
+    "Final7/full.png": {
+      "bytes": 4756704,
+      "sha256": "fbe6bec898c879c7a71b1eb2062944080a8cfa4cae68a58c54e54aa82cb31435"
+    },
+    "Final7/fullList.json": {
+      "bytes": 8757,
+      "sha256": "7b66c7631a996e374fe6b3d3ed0802512d363842f485d6ce4be438eddfbb391f"
+    },
+    "Final7/fullList.png": {
+      "bytes": 4102887,
+      "sha256": "59f3b8b600b148e8917a85963a26899003746d3fc42059b98ec9bee2f27a1a60"
+    },
+    "Final7/hidden.json": {
+      "bytes": 779,
+      "sha256": "3bd4a5536dfe18e8b82e8a0cfd0941056034b5a5baf5ee60418343f2540647f2"
+    },
+    "Final7/hidden.png": {
+      "bytes": 4819292,
+      "sha256": "5b7bbd766e16c4470c66dc44e809601db7faeb4ddd6296d212bfb4351828e5f0"
+    },
+    "Final7/identity.json": {
+      "bytes": 1463,
+      "sha256": "f0f5115e4bbec2362b48d89616aae213b279844915b0553200663aaeaccb5a7d"
+    },
+    "Final7/moved.json": {
+      "bytes": 9252,
+      "sha256": "c0bfa7c6fa57ea7de7ed02a39d172821fc6f4227229633009159bf28dc1943de"
+    },
+    "Final7/position.json": {
+      "bytes": 3996,
+      "sha256": "6172019c91454d57c743b7747918edc7f2c8ab1e5d591d39005f4afe3893cd65"
+    },
+    "Final7/position.png": {
+      "bytes": 171473,
+      "sha256": "582d5e2cc76af60c91c8ad25251032b268a6a462e3c1943c7b49b5051b31f40f"
+    },
+    "Final7/reattached.json": {
+      "bytes": 9261,
+      "sha256": "182f0dfa88a9fa0aff57fc5caddfc182a32fcd53506732030dabf4f0fa1b0b09"
+    },
+    "Final7/recoveredSubtitle.json": {
+      "bytes": 3965,
+      "sha256": "85df1121a0bb717dbbb5f66d8b8fbe424b7f8978f400eed807893c23fbf3151f"
+    },
+    "Final7/removed.json": {
+      "bytes": 8990,
+      "sha256": "e9c3017a9ef459c335211f08c699784446e824dd7a6f21d378845403ca0b4c82"
+    },
+    "Final7/removed.png": {
+      "bytes": 1673565,
+      "sha256": "632889d5bb2c26fc1109be91db900dc9ef60db0bc3f262416204f4c5937e9446"
+    },
+    "Final7/reopened.json": {
+      "bytes": 4066,
+      "sha256": "445f2f009a529e5c9cfa8e1709dd61284b2a63b688031eb45bb24e50f6e8bfe7"
+    },
+    "Final7/reopened.png": {
+      "bytes": 175941,
+      "sha256": "513dffdb95d9d665e8e433b92a3fc1c6ab2154891b7b841cd9c976024a1e97fe"
+    },
+    "Final7/restoredOrder.json": {
+      "bytes": 9252,
+      "sha256": "12ea6e95ac5a6f28c5de79951e9134161b0cc65f676976f52803c807e233fe40"
+    },
+    "Final7/resumed.json": {
+      "bytes": 9202,
+      "sha256": "3fe76c9d6324baaaec987a5bb0b7afa8a92f662749cf3cfd551f9ffbc81d7d39"
+    },
+    "Final7/resumed.png": {
+      "bytes": 1674060,
+      "sha256": "43c987bce647ab1f3b21b13b291d20e8e2e0c231cad39a9e29a857246e6d8dcc"
+    },
+    "Final7/selectedOnly.json": {
+      "bytes": 9214,
+      "sha256": "5200d244188633b7e379440e0ce8865aec3b2852f9c537324dfcb823f852fa99"
+    },
+    "Final7/single.json": {
+      "bytes": 3830,
+      "sha256": "f6c01d7e5313d642de8fa07a513202270039afa4124e98ee34c6241870bdca45"
+    },
+    "Final7/single.png": {
+      "bytes": 2309271,
+      "sha256": "013bde2ba2a3ef3566c46da468a78586069912f66b01ccabf3d7f1f8b32ec290"
+    },
+    "Final7/small.json": {
+      "bytes": 9639,
+      "sha256": "d8142c338535e57c49eebc2956c034fea11f73d087b2de54b641c48a5ff60cd7"
+    },
+    "Final7/small.png": {
+      "bytes": 672504,
+      "sha256": "830de25a261e577d98baf4378c8aa55052a23d8ac2246b88a9614ffac6fcc75f"
+    },
+    "Final7/tracks.json": {
+      "bytes": 3781,
+      "sha256": "1040613fbdba353e1299b56d501bf76722af1c9e37d703034e51b00eb971f722"
+    },
+    "Final7/tracks.png": {
+      "bytes": 2424153,
+      "sha256": "b41ce59a5f3c1e2e26c3f6bccdb01966f6730c03cf4936bc543fa03aa7017b84"
+    },
+    "Final7/volume.json": {
+      "bytes": 3990,
+      "sha256": "50056151e381b7904f923b5e60b7dc20f660da5e06be565bc9db8e9bc17d0d2a"
+    },
+    "Final7/wide.json": {
+      "bytes": 9201,
+      "sha256": "6ec250989d42b0dc2800592dc9345a784ac3e01cc4ac174d198851487d3fc8f6"
+    },
+    "Final7/wide.png": {
+      "bytes": 2038900,
+      "sha256": "aa9a941613556deed4f0d61e41de132c91b036ba449e1e0b9fa9da883fe5ecd5"
+    },
+    "Final7/demo1/screen.mp4": {
+      "bytes": 11860292,
+      "sha256": "089c3260273dbc272bc69b4958a5d5b22064d81a5baec5835527203ae8491fa2"
+    },
+    "Final7/demo1/record.log": {
+      "bytes": 40,
+      "sha256": "7f5ad9d7b965635038cc6a680fbb72602d4b1ea540e4c06f766cfc7c7da46280"
+    },
+    "Installed7/initial.json": {
+      "bytes": 4129,
+      "sha256": "5a98e2f67249b4fe9a1e665979adecbe2cfd7124648eae2e731f2817ebd068d0"
+    },
+    "Installed7/side.json": {
+      "bytes": 9556,
+      "sha256": "83fcb37c736adffa7325e139131aa3b882baf8bfc900212ca1fdecdfbcce7c09"
+    },
+    "Installed7/restored.json": {
+      "bytes": 4196,
+      "sha256": "6f85b897079c7bf14ea6f38c397abbbeee2230ebc4609d5381b66f7c71b2638b"
+    },
+    "Installed7/result.json": {
+      "bytes": 227,
+      "sha256": "1325475c30b4f91e5f7a71430891928516a86813c3a43d25bf1dbb5c8dcce556"
+    },
+    "Installed7/installed.swift": {
+      "bytes": 16948,
+      "sha256": "8e8926182cbf49fd8b83528cec6204f742a21cbe80cc6026911fa26dcc9fd307"
+    },
+    "report/interaction7.py": {
+      "bytes": 10626,
+      "sha256": "049705b795ee4dc26b21494c3b0ae2ff8bdc2b197e01806564db0f645b9d407c"
+    },
+    "report/report7common.py": {
+      "bytes": 5356,
+      "sha256": "3cfdc34173fecb0f5b795f5aec98e692fff8c7498d883d792276132d5673d628"
+    },
+    "report/digest7Native.py": {
+      "bytes": 8296,
+      "sha256": "27463bc034239def4d29bae50b8bae36e845cce2a5fdbb8444ee0deb6299adac"
+    }
+  }
+}
