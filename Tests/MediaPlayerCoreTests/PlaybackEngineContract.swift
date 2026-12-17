@@ -315,14 +315,19 @@ final class ContractEventRecorder: @unchecked Sendable {
         throw ContractTimelineTimeout(expected: position, observed: eventSnapshot())
     }
 
-    func waitForPosition(_ position: TimeInterval, loadID: PlaybackLoadID) async throws {
+    func waitForPosition(
+        _ position: TimeInterval,
+        loadID: PlaybackLoadID,
+        after mark: ContractEventMark = .beginning,
+        tolerance: TimeInterval = 0.2
+    ) async throws {
         if try await waitUntilTestCondition(
             for: .seconds(5),
             pollingEvery: .milliseconds(20),
             condition: {
-                self.eventSnapshot().contains { event in
-                guard case let .timelineChanged(observed, _, eventLoadID) = event else { return false }
-                return eventLoadID == loadID && abs(observed - position) < 0.2
+                self.eventSnapshot().dropFirst(mark.index).contains { event in
+                    guard case let .timelineChanged(observed, _, eventLoadID) = event else { return false }
+                    return eventLoadID == loadID && abs(observed - position) < tolerance
                 }
             }
         ) {

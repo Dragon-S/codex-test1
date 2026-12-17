@@ -160,6 +160,7 @@ static BOOL MPVFileIsReadable(NSURL *url) {
     MPVPendingSeek _pendingSeek;
     CFAbsoluteTime _lastTimelineReportTime;
     BOOL _forceNextPositionReport;
+    BOOL _paused;
     double _playbackRate;
     double _playerVolume;
     BOOL _muted;
@@ -205,6 +206,8 @@ static BOOL MPVFileIsReadable(NSURL *url) {
     mpv_set_option_string(_handle, "hwdec-software-fallback", "no");
     mpv_set_option_string(_handle, "keep-open", "yes");
     mpv_set_option_string(_handle, "vo", "libmpv");
+    // 画布在主线程绘制。由引擎等到目标帧时刻再通知画布，避免提前绘制时阻塞键盘和控件。
+    mpv_set_option_string(_handle, "video-timing-offset", "0");
     mpv_set_option_string(_handle, "audio-display", "embedded-first");
 
     int result = mpv_initialize(_handle);
@@ -680,6 +683,7 @@ static BOOL MPVFileIsReadable(NSURL *url) {
     _loadIDsByPlaylistEntryID[@(startFile->playlist_entry_id)] = loadID;
     _eventLoadID = loadID.unsignedLongLongValue;
     _hasLoadedFile = NO;
+    _paused = NO;
     _position = 0;
     _duration = 0;
     _lastTimelineReportTime = 0;
@@ -836,7 +840,8 @@ static BOOL MPVFileIsReadable(NSURL *url) {
                   loadID:_eventLoadID];
     } else if (strcmp(property->name, "time-pos") == 0 && property->format == MPV_FORMAT_DOUBLE) {
         _position = *(double *)property->data;
-        BOOL force = _forceNextPositionReport;
+        // 连续拖动可让前一个位置消耗强制回报。暂停时没有后续时钟推进来补发最终位置。
+        BOOL force = _paused || _forceNextPositionReport;
         _forceNextPositionReport = NO;
         [self reportTimelineIfNeeded:force];
     } else if (strcmp(property->name, "duration") == 0 && property->format == MPV_FORMAT_DOUBLE) {
@@ -991,6 +996,9 @@ static BOOL MPVFileIsReadable(NSURL *url) {
 }
 
 - (void)reportState:(MPVClientPlaybackState)state loadID:(uint64_t)loadID {
+    if (loadID == _eventLoadID) {
+        _paused = state == MPVClientPlaybackStatePaused;
+    }
     if (self.stateHandler != nil) {
         self.stateHandler(state, loadID);
     }

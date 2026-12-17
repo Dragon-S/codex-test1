@@ -427,6 +427,31 @@ struct LibMPVPlaybackEngineContractTests {
         }
     }
 
+    @Test("暂停期间快速连续拖动后，时间轴最终报告最后一次定位的位置")
+    func pausedScrubReportsFinalPosition() async throws {
+        let (videoView, window) = makeVisiblePlaybackCanvas()
+        defer { window.orderOut(nil) }
+        let engine = LibMPVPlaybackEngine(videoView: videoView)
+        let recorder = ContractEventRecorder(events: engine.events)
+        let url = try makeSeekVideo()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let id = PlaybackLoadID(rawValue: 53)
+        await engine.load(LocalMedia(url: url), loadID: id)
+        try await recorder.waitForState(.playing, loadID: id)
+        try await expectRedCenterPixel(in: videoView)
+        await engine.pause()
+        try await recorder.waitForState(.paused, loadID: id)
+
+        // 片源为每秒 12 帧。以半帧为容差，确保前一次定位的回报无法满足末次目标。
+        let paused = recorder.eventMark()
+        for frame in (12...60).reversed() {
+            await engine.seek(to: Double(frame) / 12)
+            try await Task.sleep(for: .milliseconds(6))
+        }
+        try await recorder.waitForPosition(1, loadID: id, after: paused, tolerance: 1.0 / 24)
+        #expect(!recorder.hasState(.playing, loadID: id, after: paused))
+    }
+
     @Test("单个 GOP 内前后精确定位显示目标颜色，保持暂停且无硬解回退")
     func realAdapterSeeksToCorrectFramesInsideGOP() async throws {
         let (videoView, window) = makeVisiblePlaybackCanvas()
