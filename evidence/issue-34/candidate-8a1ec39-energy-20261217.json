@@ -1,0 +1,651 @@
+{
+  "scope": "#34 的 Q34-P07，仅限本次物理 M5 离线内部归档。未对应用整体验收或公开发布作通过结论。",
+  "result": "PASS",
+  "commit": "8a1ec39215fdd386f0722a71d11c517cbd4e4bfe",
+  "candidateRecordSHA256": "2d994d563d831937b7c41a9f2a595f7eb203edc6082d40b94f964cf9da1df8d9",
+  "build": {
+    "builtAtUTC": "20261217T075616Z",
+    "configuration": "Release",
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "minimumMacOS": "14.0",
+    "executableSHA256": "dd0d7ecabb5cf619ab35b415a124231898769fd7ef1cb6976f6aa8c0f9d8270d",
+    "dynamicClosureSHA256": "181dd876bfcedd57e8dc6cb9a333e55fe7fe752d43d0d64eb37c982e43e2fe53",
+    "mpvVersion": "v0.41.0",
+    "ffmpegVersion": "n8.1.2",
+    "sourceLockSHA256": "d4196585029d4eb5cf928480ea05c25558982b5335d889cc5b473baacd16e34c",
+    "coreAudioPatchSHA256": "6d4ba0544c4a68c115c5cfa1ea08b0b96141a423eaac632f125ba6eb7e7f9b25",
+    "preciseSeekPatchSHA256": "90a75bf3765a95fb1255c9aa0b1a7012399bc31ac7783abc1762f814f4f75245",
+    "mediaErrorsPatchSHA256": "588b5066fa94cfd6b51a5ca49223c605ea8efd6efdcc48f455db73ebd92377e0",
+    "videoToolboxPrerollPatchSHA256": "2d59059718248d504b2cfbebe7c729e947d8b48e2d33c21831919356f7ea9dc2",
+    "runtimeInputLockSHA256": "aa47181e6f8e91081b816582f73cc046f91f708f4ed9f7cea81f2211bdba739e",
+    "noticeLockSHA256": "53d1200502ec02c39399263b01c2205ad5753973fc1cde604b7b0a919b92afb8",
+    "headerLockSHA256": "f28b72470efc6eec5f31ac0774b823e476052def9aaa5af83bc7a1c6536b5c27",
+    "engineBuiltFromSource": false,
+    "xcode": "Xcode 27.3 Build version 27C47",
+    "hostMacOS": "27.2.1 (26B131)"
+  },
+  "acceptance": {
+    "swiftContracts": "PASS",
+    "appAndRealEngineContracts": "PASS",
+    "freshUserData": "PASS",
+    "populatedUserData": "PASS",
+    "signedLaunch": "PASS"
+  },
+  "verified": {
+    "SwiftPM": 96,
+    "Xcode": 71,
+    "shellSuites": 4,
+    "signature": "codesign --verify --deep --strict",
+    "engine": "两次从锁定源码生成的 12 个双架构库规范化哈希相同。首次在旧锁下只拒绝 libmpv。复核后更新该项，第二次构建完整通过，归档入口复用第二次产物。"
+  },
+  "environment": {
+    "device": "Apple M5，24 GB",
+    "macOS": "27.2.1 (26B131)",
+    "playerLanguage": "en",
+    "quickTime": "10.5，简体中文",
+    "appearance": "深色",
+    "accessibility": "旁白、减弱动态效果、增强对比度均关闭",
+    "power": "交流供电，测量期间使用 caffeinate -di",
+    "display": "全屏，边界均为 1512 × 949 点",
+    "offline": "本地文件，未连接媒体服务"
+  },
+  "initial": "关闭两个播放进程，隔离用户容器并保留原件和备份。新建隔离容器并启用内部记录。每个窗口重新启动对应应用。首个窗口的系统负载、供电和热状态随采样保存。",
+  "operation": "签名播放器先进入全屏再用打开面板选择样本。QuickTime 打开同一文件后全屏播放。依次执行三组，每组先测候选再测 QuickTime，各取 1800 秒稳态。起止均核实前台窗口、播放态和全屏尺寸，记录 QuickTime 每轮时间轴首末值，核对 1800 秒的播放推进。未并发编译或转码。",
+  "input": {
+    "alias": "power.mp4",
+    "sha256": "9e35b5d3250433849b09463077666035373c5e15d5d5d3d414f0e899bbda70e4",
+    "bytes": 2906627334,
+    "streams": [
+      {
+        "codec_name": "hevc",
+        "codec_type": "video",
+        "codec_tag_string": "hvc1",
+        "width": 3840,
+        "height": 2160,
+        "pix_fmt": "yuv420p",
+        "avg_frame_rate": "36840320/1228817",
+        "tags": {
+          "language": "und"
+        }
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "codec_tag_string": "mp4a",
+        "sample_rate": "48000",
+        "avg_frame_rate": "0/0",
+        "tags": {
+          "language": "und"
+        }
+      }
+    ],
+    "sourceDurationSeconds": 1920.026563
+  },
+  "expected": "每轮签名进程 RSS ≤512 MiB，稳态解码与输出掉帧率 ≤0.01%，不得连续丢超过两帧。音画偏差绝对值 ≤50 毫秒。无严重温度压力或持续降频信号。平均系统能耗不超过 QuickTime 的 2 倍。",
+  "method": {
+    "driver": "本机已授权的辅助功能接口读取指定进程窗口。每次启动前核对签名和可执行文件。两侧使用相同监测脚本，记录的窗口树和采样日志为原生接口输出。这些轮次没有生成 XCUITest 结果包。",
+    "energy": "每 60 秒读取 AppleSmartBattery 的 AccumulatedSystemEnergyConsumed。以末减初的原始计数除以单调时钟秒数，再用候选速率除以 QuickTime 速率。保留原始计数单位，未将其换算为瓦特或归因于单一进程。",
+    "thermal": "每 15 秒读取 NSProcessInfo.thermalState，每 60 秒记录 pmset 热状态、性能警告、CPU 电源状态及供电。各窗口热状态均为 nominal。systemLoadInitial 是窗口开始时的 1、5、15 分钟系统平均负载。pmset 未报告热警告、性能警告或 CPU 电源限制，设备没有暴露温度数值。未直接测量芯片温度和核心频率。",
+    "memory": "每 2 秒采集一次已核实进程的 RSS，以 KiB 除以 1024 取 MiB，包含起止两个端点。",
+    "playback": "逐个配对请求、重启、首帧及稳态事件。核实播放期间只有一个加载代次，重启时 VideoToolbox 活跃。逐次计算 decoder-frame-drop-count 和 frame-drop-count 差值，avsync 取全部稳态样本的绝对最大值。",
+    "sourceClock": "片源时间基为 1/15360 秒。每 960 帧多 328 个时间单位，共 59 处接缝，每个窗口覆盖 56 处，合计 1195.833 毫秒。clockDeltaMs 为媒体位置增量减同组首末事件的单调时钟间隔，residualMs 再减去片源接缝累计时长。保留原先 1 秒附加断言的实际超限，不改动测量值。",
+    "limits": "系统计数包含桌面与后台活动。技术指标不能替代人工察看或听音。该锁定音轨为静音，不能证明可听音频首响或连续性。"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "player": {
+        "startUTC": "2026-12-17T09:59:14.953804+00:00",
+        "endUTC": "2026-12-17T10:29:14.967923+00:00",
+        "monitorSeconds": 1800.0094,
+        "rssSamples": 901,
+        "maxRSSMiB": 364.719,
+        "meanCPU": 22.81,
+        "systemSamples": 31,
+        "energyDelta": 3787161,
+        "energyPerSecond": 2103.967375,
+        "samples": 6658,
+        "position": [
+          7.5,
+          1808.2625
+        ],
+        "elapsedSeconds": 1799.559,
+        "maxSampleGapMs": 310.443,
+        "maxJumpVsClockMs": 31.19,
+        "firstFrameMs": 352.063,
+        "hardwareAtRestart": true,
+        "restartMs": 352.009,
+        "decoderDelta": 0,
+        "decoderMaxIncrement": 0,
+        "outputDelta": 0,
+        "outputMaxIncrement": 0,
+        "avSyncSamples": 6658,
+        "maxAbsAVms": 21.372,
+        "clockDeltaMs": 1203.415,
+        "timestampGaps": 56,
+        "extraSourceMs": 1195.833,
+        "residualMs": 7.582,
+        "estimatedDropPercent": 0.0,
+        "systemLoadInitial": [
+          4.38,
+          4.39,
+          4.53
+        ],
+        "preWindowRestartCount": 2,
+        "lastRestartBeforeStartSeconds": 7.302,
+        "rawPrefix": "repeat4kFinal1",
+        "nominalSamples": 120
+      },
+      "quickTime": {
+        "startUTC": "2026-12-17T10:29:32.836447+00:00",
+        "endUTC": "2026-12-17T10:59:32.852137+00:00",
+        "monitorSeconds": 1800.01,
+        "rssSamples": 901,
+        "maxRSSMiB": 183.125,
+        "meanCPU": 4.03,
+        "systemSamples": 31,
+        "energyDelta": 2635390,
+        "energyPerSecond": 1464.097398,
+        "timelineSeconds": [
+          5.0,
+          1805.0
+        ],
+        "systemLoadInitial": [
+          2.01,
+          2.29,
+          2.69
+        ],
+        "rawPrefix": "match4kFinal1",
+        "nominalSamples": 120
+      },
+      "comparison": {
+        "systemEnergyRatio": 1.43704,
+        "betweenSeconds": 17.87
+      }
+    },
+    {
+      "round": 2,
+      "player": {
+        "startUTC": "2026-12-17T10:59:56.749453+00:00",
+        "endUTC": "2026-12-17T11:29:56.761516+00:00",
+        "monitorSeconds": 1800.0068,
+        "rssSamples": 901,
+        "maxRSSMiB": 365.312,
+        "meanCPU": 22.95,
+        "systemSamples": 31,
+        "energyDelta": 3623337,
+        "energyPerSecond": 2012.957425,
+        "samples": 6665,
+        "position": [
+          7.46667,
+          1808.49583
+        ],
+        "elapsedSeconds": 1799.821,
+        "maxSampleGapMs": 301.303,
+        "maxJumpVsClockMs": 27.842,
+        "firstFrameMs": 304.933,
+        "hardwareAtRestart": true,
+        "restartMs": 304.874,
+        "decoderDelta": 0,
+        "decoderMaxIncrement": 0,
+        "outputDelta": 0,
+        "outputMaxIncrement": 0,
+        "avSyncSamples": 6665,
+        "maxAbsAVms": 21.369,
+        "clockDeltaMs": 1207.848,
+        "timestampGaps": 56,
+        "extraSourceMs": 1195.833,
+        "residualMs": 12.014,
+        "estimatedDropPercent": 0.0,
+        "systemLoadInitial": [
+          2.87,
+          2.39,
+          2.35
+        ],
+        "preWindowRestartCount": 2,
+        "lastRestartBeforeStartSeconds": 7.279,
+        "rawPrefix": "repeat4kFinal2",
+        "nominalSamples": 120
+      },
+      "quickTime": {
+        "startUTC": "2026-12-17T11:30:14.386834+00:00",
+        "endUTC": "2026-12-17T12:00:14.401547+00:00",
+        "monitorSeconds": 1800.0086,
+        "rssSamples": 901,
+        "maxRSSMiB": 181.359,
+        "meanCPU": 4.29,
+        "systemSamples": 31,
+        "energyDelta": 2695441,
+        "energyPerSecond": 1497.46004,
+        "timelineSeconds": [
+          5.0,
+          1805.0
+        ],
+        "systemLoadInitial": [
+          2.44,
+          2.5,
+          2.39
+        ],
+        "rawPrefix": "match4kFinal2",
+        "nominalSamples": 120
+      },
+      "comparison": {
+        "systemEnergyRatio": 1.34425,
+        "betweenSeconds": 17.63
+      }
+    },
+    {
+      "round": 3,
+      "player": {
+        "startUTC": "2026-12-17T12:00:38.171526+00:00",
+        "endUTC": "2026-12-17T12:30:38.177200+00:00",
+        "monitorSeconds": 1800.0061,
+        "rssSamples": 901,
+        "maxRSSMiB": 348.75,
+        "meanCPU": 23.01,
+        "systemSamples": 31,
+        "energyDelta": 3599607,
+        "energyPerSecond": 1999.774873,
+        "samples": 6645,
+        "position": [
+          7.36667,
+          1808.32917
+        ],
+        "elapsedSeconds": 1799.759,
+        "maxSampleGapMs": 301.676,
+        "maxJumpVsClockMs": 30.552,
+        "firstFrameMs": 346.347,
+        "hardwareAtRestart": true,
+        "restartMs": 346.313,
+        "decoderDelta": 0,
+        "decoderMaxIncrement": 0,
+        "outputDelta": 0,
+        "outputMaxIncrement": 0,
+        "avSyncSamples": 6645,
+        "maxAbsAVms": 21.367,
+        "clockDeltaMs": 1203.705,
+        "timestampGaps": 56,
+        "extraSourceMs": 1195.833,
+        "residualMs": 7.872,
+        "estimatedDropPercent": 0.0,
+        "systemLoadInitial": [
+          2.26,
+          2.56,
+          2.5
+        ],
+        "preWindowRestartCount": 1,
+        "lastRestartBeforeStartSeconds": 7.211,
+        "rawPrefix": "repeat4kFinal3",
+        "nominalSamples": 120
+      },
+      "quickTime": {
+        "startUTC": "2026-12-17T12:30:55.936687+00:00",
+        "endUTC": "2026-12-17T13:00:55.953646+00:00",
+        "monitorSeconds": 1800.0096,
+        "rssSamples": 901,
+        "maxRSSMiB": 187.172,
+        "meanCPU": 4.12,
+        "systemSamples": 31,
+        "energyDelta": 2591323,
+        "energyPerSecond": 1439.616193,
+        "timelineSeconds": [
+          5.0,
+          1805.0
+        ],
+        "systemLoadInitial": [
+          1.93,
+          2.08,
+          2.22
+        ],
+        "rawPrefix": "match4kFinal3",
+        "nominalSamples": 120
+      },
+      "comparison": {
+        "systemEnergyRatio": 1.3891,
+        "betweenSeconds": 17.77
+      }
+    }
+  ],
+  "evaluation": {
+    "roundsPassed": 3,
+    "firstFrame": {
+      "n": 3,
+      "p95Ms": 352.063,
+      "maxMs": 352.063
+    },
+    "highestRSSMiB": 365.312,
+    "highestEnergyRatio": 1.43704,
+    "highestAVms": 21.372,
+    "totalRSSPerApplication": 2703,
+    "totalThermalBothApplications": 720,
+    "drops": 0
+  },
+  "recovery": "每个窗口结束后暂停、退出全屏并退出应用。三组播放及对应的保持唤醒进程都已结束。",
+  "rawEvidence": "原始日志、资产、截图、结果包仅在本机保留。常规文件使用 SHA-256。结果目录以相对路径排序，将每个文件的 SHA-256、两个空格、相对路径及换行按 UTF-8 拼接后再次计算 SHA-256。所有别名均为测试编号。",
+  "artifacts": {
+    "archive/application.xcresult": {
+      "files": 179,
+      "bytes": 201587,
+      "sha256": "c83c76a02110ad295c195aaee49e08c82f74260fe4297e6d9c81b67bc3cf708b"
+    },
+    "archive/candidate-record.json": {
+      "bytes": 1962,
+      "sha256": "2d994d563d831937b7c41a9f2a595f7eb203edc6082d40b94f964cf9da1df8d9"
+    },
+    "archive/dynamic-closure.sha256": {
+      "bytes": 3448,
+      "sha256": "181dd876bfcedd57e8dc6cb9a333e55fe7fe752d43d0d64eb37c982e43e2fe53"
+    },
+    "archive/entitlements.plist": {
+      "bytes": 360,
+      "sha256": "7b1ca5a8d1fde69bcb25bb91eb9aac948495a959cb1bfa1d4f5d7228d4e919d1"
+    },
+    "build/build5.log": {
+      "bytes": 1422079,
+      "sha256": "381c339d6d693575adde52cd02e511fdbdb0d5e35fc6e8a48f309782ca32ba0b"
+    },
+    "build/closure-prior.sha256": {
+      "bytes": 1024,
+      "sha256": "c7507571077c14f863623c1a6dcc958809c4b21d7e34d4adbf52223f2a5c6044"
+    },
+    "build/engine-finalengine.log": {
+      "bytes": 1903868,
+      "sha256": "442c39a806ac0d4c8de9e1cf1776f9f9f59217a602e0e87d672611eb3c3bdaf5"
+    },
+    "build/engine-firstengine.log": {
+      "bytes": 1903880,
+      "sha256": "75d6f80f757308c0c82a9e6383bf960058b61d2dd9782b0b5c2b7f6594c134e0"
+    },
+    "build/finalengine-closure.sha256": {
+      "bytes": 1024,
+      "sha256": "aa47181e6f8e91081b816582f73cc046f91f708f4ed9f7cea81f2211bdba739e"
+    },
+    "build/firstengine-closure.sha256": {
+      "bytes": 1024,
+      "sha256": "aa47181e6f8e91081b816582f73cc046f91f708f4ed9f7cea81f2211bdba739e"
+    },
+    "build/frameRed.log": {
+      "bytes": 512244,
+      "sha256": "0f4e3b3097065d74b76a582d184316e61b3dd399a5618bbedbc63853c934f957"
+    },
+    "build/frameRestartRed.log": {
+      "bytes": 437831,
+      "sha256": "8cda1248641161d3f5de0bc1a359ef0cc6b3ba03582081af59c6af86d71c71b1"
+    },
+    "build/framesFinal.log": {
+      "bytes": 119095,
+      "sha256": "0e7714e814e4d99abe5645a28d1518c962ac59d9d540891cc2d5d3a31d0fec5b"
+    },
+    "build/layoutgreen1.log": {
+      "bytes": 55419,
+      "sha256": "48d6bb6fdcd3ec0e27f25f33295ddc00328107c85c0c3e9ced6e247af24926cc"
+    },
+    "build/layoutred1.log": {
+      "bytes": 48554,
+      "sha256": "403b7990a8604c7fe7fa6ba23fd293cc0dac33dec9358b95cffc61d433fd846a"
+    },
+    "build/noticeBroader.log": {
+      "bytes": 781206,
+      "sha256": "09bbcfc60c51908387b3a457ccafbeb36628baeba81b5bfaf982c6c8dfb4c8e4"
+    },
+    "build/noticeGreen.log": {
+      "bytes": 461848,
+      "sha256": "e59e698a8156daecc887c979cf9bb6ec7672ea3c773f9cda824cac2cd9f60de0"
+    },
+    "build/noticeRed.log": {
+      "bytes": 450040,
+      "sha256": "662980ab2320fb811838333fe8f5903f79f749eff9436ded7531b0bbff2054ab"
+    },
+    "build/originalRed2.log": {
+      "bytes": 512655,
+      "sha256": "c3298a899e235fe4bc2754732e0a1aa08e82c72998c83312d85a8d8f7bf2a110"
+    },
+    "build/staleRed.log": {
+      "bytes": 102261,
+      "sha256": "8ec0a062a3c906753271cae152f32cc5ca466152b930d0b078341004fcf02a9f"
+    },
+    "build/targetGreen.log": {
+      "bytes": 509186,
+      "sha256": "17065468414dcd093b63e850bca9a891e81daf742e681e2b5a41fa8a58981349"
+    },
+    "harness/audit5.py": {
+      "bytes": 3346,
+      "sha256": "2b49941092cd3663b90f64a575bb36f58b747485c238c29bc15baa321f566373"
+    },
+    "harness/axMeasure.py": {
+      "bytes": 4468,
+      "sha256": "1bdc6ad4c8b4c2a3d2e6f205e5cdc44d2305333488ba9e9ea62514c8ae05a172"
+    },
+    "harness/capture.py": {
+      "bytes": 3628,
+      "sha256": "b1bcbd9a695eccecc5885028899b92c5e39e81a9d5c2f24aa94c129faf98d6be"
+    },
+    "harness/containers.py": {
+      "bytes": 1546,
+      "sha256": "278c32962abb47e7f18b991cedb0fb62a554cc942f7b5a05654a5416fa03a21b"
+    },
+    "harness/mac5.py": {
+      "bytes": 4850,
+      "sha256": "e8258959cc1c905f27c24fa103754117b2877e8344a0ed2c55aa36b0b21837aa"
+    },
+    "harness/mpax": {
+      "bytes": 141544,
+      "sha256": "a1e9ae448e62f93794c255645bbf7d6d00460842ab1f4806cfea7530375b6480"
+    },
+    "harness/mpax.swift": {
+      "bytes": 13607,
+      "sha256": "1935570a8fe9da7b0f6d6958f8c33716d131ed828a59e5e352fdc17e3ba84d40"
+    },
+    "harness/pairs5.py": {
+      "bytes": 6185,
+      "sha256": "c1e20913a782c3df57b4902b999b20e3546fbee21e8e9f6bdc959c7865176753"
+    },
+    "harness/thermal": {
+      "bytes": 55448,
+      "sha256": "f8f67bcdcf8b9bb387c1a956919f8c42775bd29022fc8886eafb358a649d967b"
+    },
+    "harness/thermal.swift": {
+      "bytes": 724,
+      "sha256": "5661cb129bc9f59f86dbf18cd76177a31b25be4e833850ffd45dd20036e3b773"
+    },
+    "harness/watch.py": {
+      "bytes": 2012,
+      "sha256": "6e8ecf4c4e359dbdcddcf268861f87522c06d19d9d45a42833eccfae283ad206"
+    },
+    "inputs/digest5Native.py": {
+      "bytes": 8165,
+      "sha256": "b94ba031c000a7ebd7842633cc17b956f645c76fc06a9d5a20f2a745bc0aa634"
+    },
+    "inputs/extra.json": {
+      "bytes": 687,
+      "sha256": "a545ffc05f644029769e35366a3a6df0148f964033dde3b9f4ad85febd681a1a"
+    },
+    "inputs/inputs.json": {
+      "bytes": 32662,
+      "sha256": "a131949fb950176d80795aad00de7a304bdff9e892d563a8b1754994a00c002d"
+    },
+    "inputs/power5Native.py": {
+      "bytes": 6860,
+      "sha256": "386c32cf62af6803f518cf8d23dfc1ad35c5462d9d075381c2af3bcbf9ac93e7"
+    },
+    "inputs/repeat4kFinal1-thermal.jsonl": {
+      "bytes": 60242,
+      "sha256": "be79225c4feb884013329ad9789806b3172f676b680679b077ec77f232a91e9b"
+    },
+    "inputs/source-gaps-video.json": {
+      "bytes": 1541,
+      "sha256": "e2092a328eba641cfff4fd2972d9af3b54752e7c6b2538d42261601e3e0af0ee"
+    },
+    "match4kFinal1.log": {
+      "bytes": 1125,
+      "sha256": "5bb69fd94f33ba788baf85cc97b141151fff38a980a510e005db376505f30b20"
+    },
+    "match4kFinal2.log": {
+      "bytes": 1127,
+      "sha256": "c83ab20788484fd9c1c7199a7c44ce031dcdc74967932a38c52c91669508de5e"
+    },
+    "match4kFinal3.log": {
+      "bytes": 1125,
+      "sha256": "cbfba0a781510ed07846fd734cc0f8f3acec7d0e2b2ded7bd70319eb7060aed2"
+    },
+    "repeat4kFinal1.log": {
+      "bytes": 1146,
+      "sha256": "eb9662372634019233a26ad9d2c16ceae90b9ffc3dd1d360653891bd42bb4fda"
+    },
+    "repeat4kFinal2.log": {
+      "bytes": 1146,
+      "sha256": "0f7a1aaf5d110eac4271e1581f406f80a7b1bc2069c04ea807793bc5aa0fb88f"
+    },
+    "repeat4kFinal3.log": {
+      "bytes": 1148,
+      "sha256": "7ff8017e0f8c33e22e01684019d14db7578b15fd72be4978d08161d73690b1a6"
+    },
+    "windows/match4kFinal1-audit.json": {
+      "bytes": 1726,
+      "sha256": "1683e3ca798da4af66e4319ab32f9c0ef1a8021329871b2cea6e39a2f2fd788b"
+    },
+    "windows/match4kFinal1-end.txt": {
+      "bytes": 6675,
+      "sha256": "bcb19f1eb1cb39ad05dbe26b47345a5796f8a45e528a58b9d3b7ce60c70eb559"
+    },
+    "windows/match4kFinal1-opened.txt": {
+      "bytes": 6657,
+      "sha256": "6eb9f3dcb4f799b5a6731cd3b3d31c2fc45c8de97c4305e1959d811335ce7491"
+    },
+    "windows/match4kFinal1-start.txt": {
+      "bytes": 6660,
+      "sha256": "5562856d23805cc4c7ea7dd21fa614bffbd5894626b9e26e3a7cd36df65a5ce0"
+    },
+    "windows/match4kFinal1.jsonl": {
+      "bytes": 170285,
+      "sha256": "a1afb614bcadc644a2035a2baeb5b7d3f09f1b5ac45e92f1f3021197c9f83333"
+    },
+    "windows/match4kFinal2-audit.json": {
+      "bytes": 1727,
+      "sha256": "690d73a2b409ab77c7a665c0a65a7d78a91305fb71f521c2e3a28d02195be301"
+    },
+    "windows/match4kFinal2-end.txt": {
+      "bytes": 6672,
+      "sha256": "40c44efe368c28f21e6cf590a7ee7ddade875212bc7a6b5dc5e5395ea43aa01c"
+    },
+    "windows/match4kFinal2-opened.txt": {
+      "bytes": 6658,
+      "sha256": "a1218232fd70bb7a69a94a9227b6610c020e8c01861534928d2340d5c3062095"
+    },
+    "windows/match4kFinal2-start.txt": {
+      "bytes": 6660,
+      "sha256": "f485c918cfea2c22d38430911d8f027bc77c41609f774c28eba8b42f77797cd1"
+    },
+    "windows/match4kFinal2.jsonl": {
+      "bytes": 170317,
+      "sha256": "8f34d96bfb37fe985a129fec8c859fcbc12eda1d7e0398debdf886b2af882f66"
+    },
+    "windows/match4kFinal3-audit.json": {
+      "bytes": 1723,
+      "sha256": "112e0729d4bc94445b0191c6e85a89c3c219829a3ad393060737694c730ef596"
+    },
+    "windows/match4kFinal3-end.txt": {
+      "bytes": 6674,
+      "sha256": "137624be8d867eb0a091872487dde8b8f6ce0e7b8c28f5b6f0aa47107dc04dce"
+    },
+    "windows/match4kFinal3-opened.txt": {
+      "bytes": 6657,
+      "sha256": "7210e32ae94fb7ea2007b3a490816eb37c8b46559961c8a202f2e067a6776f14"
+    },
+    "windows/match4kFinal3-start.txt": {
+      "bytes": 6660,
+      "sha256": "54a470d93e2d86e9e84dacbac9d75ad5e208b2034377a61983f5ccf7f1a6b84b"
+    },
+    "windows/match4kFinal3.jsonl": {
+      "bytes": 170288,
+      "sha256": "b13d3fe33aee2265ff75d3561144b12220d7670fc1f98c5e793f6d40cb705141"
+    },
+    "windows/repeat4kFinal1-audit.json": {
+      "bytes": 2803,
+      "sha256": "330f8cf1390462d88bf9231260510f3899b27083d2c09adece0a039c4bdcf806"
+    },
+    "windows/repeat4kFinal1-end.txt": {
+      "bytes": 1288,
+      "sha256": "f4b42ab81a9577689f9a6fb2ab8780fe40808993ad2e64b535d11a833ba3e24c"
+    },
+    "windows/repeat4kFinal1-engine.jsonl": {
+      "bytes": 1712419,
+      "sha256": "c5d93278f850bf5fb6dbfe7c0955cddcaae259e179c2d09e67a1f601add2b924"
+    },
+    "windows/repeat4kFinal1-opened.txt": {
+      "bytes": 1287,
+      "sha256": "d3e321d5242ad03e158287a7e22e907864c546202863974faf39d9cb863fa825"
+    },
+    "windows/repeat4kFinal1-pair.json": {
+      "bytes": 4237,
+      "sha256": "8c5412da10695550fd62b8d9a85789c6f1f1db1bf125547c5b4ba6ed415ac0ae"
+    },
+    "windows/repeat4kFinal1-start.txt": {
+      "bytes": 1286,
+      "sha256": "a7b056327e2d5be32bcfbcaba06750aca72a64179ca2bdc67d46b9538246593b"
+    },
+    "windows/repeat4kFinal1.jsonl": {
+      "bytes": 171205,
+      "sha256": "dc059917ec6a5bb13cb74748c080a98a8520d2b687abce76dd8c651d1b5914cc"
+    },
+    "windows/repeat4kFinal2-audit.json": {
+      "bytes": 2808,
+      "sha256": "82178cbebf784c5f1c5889c0f640195556a53ad0833b8f37c4ae394f4024e17e"
+    },
+    "windows/repeat4kFinal2-end.txt": {
+      "bytes": 1288,
+      "sha256": "372e39fe49b8e993d1d29bf4519bc19dccd85e80b76ddcbce5408550b88fa0c6"
+    },
+    "windows/repeat4kFinal2-engine.jsonl": {
+      "bytes": 3350808,
+      "sha256": "06872f004eee6780b8422c7abd0ecb2f20344d1016baaa311bf53ea123713df0"
+    },
+    "windows/repeat4kFinal2-opened.txt": {
+      "bytes": 1288,
+      "sha256": "4a5a36e1d09744313a0050a1ac71df012c1e4a63d2f3cbcd588a7e5755b477cd"
+    },
+    "windows/repeat4kFinal2-pair.json": {
+      "bytes": 4243,
+      "sha256": "5bf7d6c24c805973ad78b323360a185b5ea2660b17b7d6a82f16adcfff02b7e6"
+    },
+    "windows/repeat4kFinal2-start.txt": {
+      "bytes": 1288,
+      "sha256": "b1c6bde7ad0eb00ba1c4f72062c5fcf6422f9ca529b17a0de4c2e5e12298c226"
+    },
+    "windows/repeat4kFinal2.jsonl": {
+      "bytes": 171193,
+      "sha256": "7c35536591cb38b8c4ec4836538e2df668df3f99b276cd2ea86a226eea39955d"
+    },
+    "windows/repeat4kFinal3-audit.json": {
+      "bytes": 2803,
+      "sha256": "855d68c6acc0cfbe202b982f1a661cc2b0dffab9bdaba4cf88cbea6c862715d5"
+    },
+    "windows/repeat4kFinal3-end.txt": {
+      "bytes": 1288,
+      "sha256": "e4fca7b5193082750fb3263796221fa402abf47c2b2fc30dd725dd7f223e3aec"
+    },
+    "windows/repeat4kFinal3-engine.jsonl": {
+      "bytes": 4983327,
+      "sha256": "24a527648c689263f4d6e5a56f6eded06f025eb4e77e7383f5b9d4e854796870"
+    },
+    "windows/repeat4kFinal3-opened.txt": {
+      "bytes": 1286,
+      "sha256": "a2a8de4e52890ebf25984883b4f486834c72503789151de2a5861a56d72e544c"
+    },
+    "windows/repeat4kFinal3-pair.json": {
+      "bytes": 4234,
+      "sha256": "466826ea2c3e08d580fbe989803ddeac3ebe3f49e9d1996b654dddec6af340b2"
+    },
+    "windows/repeat4kFinal3-start.txt": {
+      "bytes": 1288,
+      "sha256": "300831fa19e32d90e3f51252bb54492ef8773a0e24e70bff0db04169e1e40dfd"
+    },
+    "windows/repeat4kFinal3.jsonl": {
+      "bytes": 171161,
+      "sha256": "7b4fe7de862224aba817c1c39be47ad6d359f06919a37d1fa780b1b1b7fa6325"
+    }
+  }
+}

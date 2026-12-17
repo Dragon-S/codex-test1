@@ -1,0 +1,3735 @@
+{
+  "scope": "#34 候选的物理机操作和独立诊断。只引用测试用别名，未记录用户文件名、路径或账户。",
+  "result": "FAIL",
+  "commit": "8a1ec39215fdd386f0722a71d11c517cbd4e4bfe",
+  "candidateRecordSHA256": "2d994d563d831937b7c41a9f2a595f7eb203edc6082d40b94f964cf9da1df8d9",
+  "build": {
+    "builtAtUTC": "20261217T075616Z",
+    "configuration": "Release",
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "minimumMacOS": "14.0",
+    "executableSHA256": "dd0d7ecabb5cf619ab35b415a124231898769fd7ef1cb6976f6aa8c0f9d8270d",
+    "dynamicClosureSHA256": "181dd876bfcedd57e8dc6cb9a333e55fe7fe752d43d0d64eb37c982e43e2fe53",
+    "mpvVersion": "v0.41.0",
+    "ffmpegVersion": "n8.1.2",
+    "sourceLockSHA256": "d4196585029d4eb5cf928480ea05c25558982b5335d889cc5b473baacd16e34c",
+    "coreAudioPatchSHA256": "6d4ba0544c4a68c115c5cfa1ea08b0b96141a423eaac632f125ba6eb7e7f9b25",
+    "preciseSeekPatchSHA256": "90a75bf3765a95fb1255c9aa0b1a7012399bc31ac7783abc1762f814f4f75245",
+    "mediaErrorsPatchSHA256": "588b5066fa94cfd6b51a5ca49223c605ea8efd6efdcc48f455db73ebd92377e0",
+    "videoToolboxPrerollPatchSHA256": "2d59059718248d504b2cfbebe7c729e947d8b48e2d33c21831919356f7ea9dc2",
+    "runtimeInputLockSHA256": "aa47181e6f8e91081b816582f73cc046f91f708f4ed9f7cea81f2211bdba739e",
+    "noticeLockSHA256": "53d1200502ec02c39399263b01c2205ad5753973fc1cde604b7b0a919b92afb8",
+    "headerLockSHA256": "f28b72470efc6eec5f31ac0774b823e476052def9aaa5af83bc7a1c6536b5c27",
+    "engineBuiltFromSource": false,
+    "xcode": "Xcode 27.3 Build version 27C47",
+    "hostMacOS": "27.2.1 (26B131)"
+  },
+  "acceptance": {
+    "swiftContracts": "PASS",
+    "appAndRealEngineContracts": "PASS",
+    "freshUserData": "PASS",
+    "populatedUserData": "PASS",
+    "signedLaunch": "PASS"
+  },
+  "verified": {
+    "SwiftPM": 96,
+    "Xcode": 71,
+    "shellSuites": 4,
+    "signature": "codesign --verify --deep --strict",
+    "engine": "两次从锁定源码生成的 12 个双架构库规范化哈希相同。首次在旧锁下只拒绝 libmpv。复核后更新该项，第二次构建完整通过，归档入口复用第二次产物。"
+  },
+  "environment": {
+    "device": "Apple M5，24 GB",
+    "macOS": "27.2.1 (26B131)",
+    "xcode": "27.3 (27C47)",
+    "appearance": "深色",
+    "accessibility": "除 VOmain 的实测阶段外，旁白、增强对比度及减弱动态效果关闭。",
+    "language": "系统简体中文，FLangCN 和中文版启动检查为简体中文，其他签名应用流程为英文。NaturalEN 通过临时按应用设置并由 Finder 启动。"
+  },
+  "inputHashes": {
+    "01-test-tone.wav": {
+      "sha256": "5ccefa36a4d682b3654e8cdac3c9f05c0f178a9c6c1747ec6c9e91d798df30c3",
+      "bytes": 5760044
+    },
+    "04-tracks-subtitles.mkv": {
+      "sha256": "760fd2783807478c8540b5049e114a9c60a3ced90bb6150b0051be52be64d761",
+      "bytes": 26855919
+    },
+    "04-tracks.mkv": {
+      "sha256": "8376e60a1e4810d5a92165c126fb5f12c2972b6504eff2ba76ad36910a03ecc8",
+      "bytes": 26855720
+    },
+    "05-corrupt.mp4": {
+      "sha256": "321e1812c764ab36748c716c8efb5cd628e6af46c7324c408453cd60781712cf",
+      "bytes": 42
+    },
+    "audio-aac.m4a": {
+      "sha256": "bd0bc7ac571179abfa45f82a1977642770247ca6c17f70f8ea37df48d10c5c8f",
+      "bytes": 89289
+    },
+    "audio-alac.m4a": {
+      "sha256": "fdb6001cf473e261e70fec8ad2d05a66f30f5d95696b0f0ce193bb9fa47d7e39",
+      "bytes": 97465
+    },
+    "audio-flac.flac": {
+      "sha256": "7232158d4cd588f22ba87460d5b4c1b1ec7d0253c448651af16f0d1b8f7338b4",
+      "bytes": 74647
+    },
+    "audio-mp3.mp3": {
+      "sha256": "7a3d858e5f976d91def4f7d3fbdd1d1af78cb3c33df3bee7c13ab39396f74a81",
+      "bytes": 121581
+    },
+    "audio-opus.ogg": {
+      "sha256": "7cc3e9dd4587b8487d7ec78e54ad619519428519b9f67922b25d79295a2e1c00",
+      "bytes": 93193
+    },
+    "audio-wav-24bit.wav": {
+      "sha256": "7cb966a2f455e83b658379ef39decf259a90479fa5d904da54c4a81528af64b2",
+      "bytes": 720102
+    },
+    "avs3.mp4": {
+      "sha256": "def01ea79535ba1f793692c32f2e4b46165174da32857cc7f93870bac26918d1",
+      "bytes": 2987
+    },
+    "broken.srt": {
+      "sha256": "e883622a832f0eff98acf4092460a3bf0bbc951adb460630fd83b4597d208443",
+      "bytes": 26
+    },
+    "damaged-index.mp4": {
+      "sha256": "754928d1a791bf1fd9b190aa5437247a181d4f0066829570c7d654cab7ce2fa1",
+      "bytes": 10141086
+    },
+    "damaged-truncated.webm": {
+      "sha256": "ed93ed320a1cdba88ebfa4d3d874c266d34a58452bd6486fb5603d28d1e53f66",
+      "bytes": 131072
+    },
+    "day.m4a": {
+      "sha256": "db86ca29291cea1b899eda7f24124e380d1249d3b53b9fb86308488a37e54e45",
+      "bytes": 32400871
+    },
+    "denied.wav": {
+      "sha256": "5ccefa36a4d682b3654e8cdac3c9f05c0f178a9c6c1747ec6c9e91d798df30c3",
+      "bytes": 5760044
+    },
+    "external-sample.ass": {
+      "sha256": "25e46ae5d7e6f19f62e7a3956dcbd804046ce995136934d8a549b1da89a2ac11",
+      "bytes": 760
+    },
+    "external-sample.srt": {
+      "sha256": "0cd7f6eb74fc74285fa42caf350217eaa7c50510e18a2447112e5a592be9c7cb",
+      "bytes": 131
+    },
+    "external-sample.ssa": {
+      "sha256": "aeae967c27120433bddc73e8dccb568afad47f2d106f8adc54a319ba47cddf03",
+      "bytes": 541
+    },
+    "forged-extension.mp4": {
+      "sha256": "7a3d858e5f976d91def4f7d3fbdd1d1af78cb3c33df3bee7c13ab39396f74a81",
+      "bytes": 121581
+    },
+    "fourcc.avi": {
+      "sha256": "2c6e9702cfb71bea30ec471e6d19381502f5c4296fb1adbadd89ab4b69a9becb",
+      "bytes": 187846
+    },
+    "fraction.mp4": {
+      "sha256": "38be1e05c587e2fb0f17973aa9afb8aad18d89bd9189b05cedbb0b8f2fcf3a6a",
+      "bytes": 10141086
+    },
+    "gap.mkv": {
+      "sha256": "e38c2aa27e209336e38385595f2472695cd21939bd5e2fcaf4317d48d628407c",
+      "bytes": 771803
+    },
+    "hevc.mov": {
+      "sha256": "b62321f1becda44842e4c678bdd3cf0c6b02acdb9f9989348d382eaf300b35e1",
+      "bytes": 6126514
+    },
+    "layers.mkv": {
+      "sha256": "95a0895a880d4e361808fd0eeacff771a48ef01c4477fb4d3d384aed7a4ada1a",
+      "bytes": 61015036
+    },
+    "multi.mkv": {
+      "sha256": "a90f128a6950011b2a9b8d458c5b368829c14a633c2cdd45f475530fbbd3ae1e",
+      "bytes": 6132742
+    },
+    "ntsc.mov": {
+      "sha256": "72c42660e6ed7affaa19212685c55f18d30af1d3c41ee4a581e8a36ece9488f7",
+      "bytes": 11996491
+    },
+    "outage.wav": {
+      "sha256": "5ccefa36a4d682b3654e8cdac3c9f05c0f178a9c6c1747ec6c9e91d798df30c3",
+      "bytes": 5760044
+    },
+    "power.mp4": {
+      "sha256": "9e35b5d3250433849b09463077666035373c5e15d5d5d3d414f0e899bbda70e4",
+      "bytes": 2906627334
+    },
+    "short.mov": {
+      "sha256": "be601a2859889c4e306197d3d6945d5d121d131bfd51916f806dd951950fe8fa",
+      "bytes": 850987
+    },
+    "sixty.mp4": {
+      "sha256": "99c8ac9fb3770f12aed65ce2b4d9c8ea56322a2806ee53c434591e14a3d281ce",
+      "bytes": 20424722
+    },
+    "steady.mp4": {
+      "sha256": "3a41e8ba08bf5a512a611928df60e53fcf3d260b8a8562cd489bf764ae2b7e05",
+      "bytes": 1280514848
+    },
+    "supsample.mkv": {
+      "sha256": "e6c8f93f57d0371603704d7e7b16933e6c4c5df669da42b42a2a84de881e0f27",
+      "bytes": 23644
+    },
+    "ten.mp4": {
+      "sha256": "63e5d05c2dca891220b5948892bc9e778673047686abc088760b677a216e2450",
+      "bytes": 6125767
+    },
+    "test5.mkv": {
+      "sha256": "92acdc33bb0b5d7a4d9b0d6ca792230a78c786a30179dc9999cee41c28642842",
+      "bytes": 31762747
+    },
+    "test6.mkv": {
+      "sha256": "7cad84b434116e023d340dd584ac833b93f03fb1bd7ea2727fa45de50af0abb9",
+      "bytes": 23343928
+    },
+    "test7.mkv": {
+      "sha256": "95b21c92ad5a4fe00914ff5009e2a64f12fd4c5fb9cb1c3c888ab50bf0ffe483",
+      "bytes": 21848518
+    },
+    "test8.mkv": {
+      "sha256": "9dddcd1550b814dae44d62e2b9f27c0eca31d5e190df2220cbf7492e3d6c63da",
+      "bytes": 21224737
+    },
+    "text.mp4": {
+      "sha256": "f269cf3f46b79b12245f0604962e49ae38fcf82c1bb07ddfc663d5d1bbb640ed",
+      "bytes": 10141694
+    },
+    "unknown.avi": {
+      "sha256": "63cbe227a67cdcb9f3c3047157231a810818bda5055baeef6c2e7a95dc98c3aa",
+      "bytes": 187846
+    },
+    "unknown.mkv": {
+      "sha256": "70453e3758791aa081add543b266bfc8e0fd150de6936085bb1f684300f2c8b6",
+      "bytes": 9652997
+    },
+    "vfr.mp4": {
+      "sha256": "6c8b35ba6a06c8e9e7193901f37b51dfa19f867934ff645c92be3654f1e9194e",
+      "bytes": 12962080
+    },
+    "video-long-gop-h264.mkv": {
+      "sha256": "1e98874fd41bd155f4364259b2063488a266254b35b89fbd6a36236b7cb9475c",
+      "bytes": 9652997
+    },
+    "video-vfr-h264.mkv": {
+      "sha256": "fca05658d635507da845b95a315deee5363d68c00106da02c728135c4200d986",
+      "bytes": 12949232
+    },
+    "webm-vp9-opus-1080p5994.webm": {
+      "sha256": "74163eac4629529e46f98db6bad0f2b1d8e35b7face9412bc253183e1cc8f4f2",
+      "bytes": 3585254
+    }
+  },
+  "observations": {
+    "corpus": [
+      {
+        "clip": "day.m4a",
+        "batch": "FAudioA",
+        "index": 1,
+        "codecs": [
+          "alac"
+        ],
+        "sourceSeconds": 86400.0,
+        "displayDuration": "24:00:00",
+        "state": "Playing",
+        "position": 1.9382,
+        "loadIDs": [
+          1
+        ],
+        "loadedMs": 49.96,
+        "restartMs": 128.409,
+        "firstFrameMs": null,
+        "steadySamples": 37,
+        "multipleLoads": false
+      },
+      {
+        "clip": "audio-alac.m4a",
+        "batch": "FAudioA",
+        "index": 2,
+        "codecs": [
+          "alac"
+        ],
+        "sourceSeconds": 5.0,
+        "displayDuration": "0:05",
+        "state": "Playing",
+        "position": 1.9382,
+        "loadIDs": [
+          2
+        ],
+        "loadedMs": 7.177,
+        "restartMs": 48.646,
+        "firstFrameMs": null,
+        "steadySamples": 19,
+        "multipleLoads": false
+      },
+      {
+        "clip": "01-test-tone.wav",
+        "batch": "FAudioA",
+        "index": 3,
+        "codecs": [
+          "pcm_s16le"
+        ],
+        "sourceSeconds": 180.0,
+        "displayDuration": "3:00",
+        "state": "Playing",
+        "position": 1.6917,
+        "loadIDs": [
+          3
+        ],
+        "loadedMs": 9.846,
+        "restartMs": 55.065,
+        "firstFrameMs": null,
+        "steadySamples": 38,
+        "multipleLoads": false
+      },
+      {
+        "clip": "audio-mp3.mp3",
+        "batch": "FAudioA",
+        "index": 4,
+        "codecs": [
+          "mp3"
+        ],
+        "sourceSeconds": 5.0,
+        "displayDuration": "0:05",
+        "state": "Playing",
+        "position": 1.7249,
+        "loadIDs": [
+          4
+        ],
+        "loadedMs": 52.212,
+        "restartMs": 56.911,
+        "firstFrameMs": null,
+        "steadySamples": 19,
+        "multipleLoads": false
+      },
+      {
+        "clip": "audio-aac.m4a",
+        "batch": "FAudioA",
+        "index": 5,
+        "codecs": [
+          "aac"
+        ],
+        "sourceSeconds": 5.0,
+        "displayDuration": "0:05",
+        "state": "Playing",
+        "position": 1.9687,
+        "loadIDs": [
+          5
+        ],
+        "loadedMs": 2.374,
+        "restartMs": 2.472,
+        "firstFrameMs": null,
+        "steadySamples": 19,
+        "multipleLoads": false
+      },
+      {
+        "clip": "audio-wav-24bit.wav",
+        "batch": "FAudioA",
+        "index": 6,
+        "codecs": [
+          "pcm_s24le"
+        ],
+        "sourceSeconds": 5.0,
+        "displayDuration": "0:05",
+        "state": "Playing",
+        "position": 1.9275,
+        "loadIDs": [
+          6
+        ],
+        "loadedMs": 9.56,
+        "restartMs": 9.668,
+        "firstFrameMs": null,
+        "steadySamples": 19,
+        "multipleLoads": false
+      },
+      {
+        "clip": "audio-flac.flac",
+        "batch": "FAudioA",
+        "index": 7,
+        "codecs": [
+          "flac"
+        ],
+        "sourceSeconds": 5.0,
+        "displayDuration": "0:05",
+        "state": "Playing",
+        "position": 1.9702,
+        "loadIDs": [
+          7
+        ],
+        "loadedMs": 3.09,
+        "restartMs": 3.308,
+        "firstFrameMs": null,
+        "steadySamples": 18,
+        "multipleLoads": false
+      },
+      {
+        "clip": "audio-opus.ogg",
+        "batch": "FAudioA",
+        "index": 8,
+        "codecs": [
+          "opus"
+        ],
+        "sourceSeconds": 5.0065,
+        "displayDuration": "0:05",
+        "state": "Playing",
+        "position": 1.7675,
+        "loadIDs": [
+          8
+        ],
+        "loadedMs": 6.05,
+        "restartMs": 6.14,
+        "firstFrameMs": null,
+        "steadySamples": 12,
+        "multipleLoads": false
+      },
+      {
+        "clip": "webm-vp9-opus-1080p5994.webm",
+        "batch": "FVideoA",
+        "index": 1,
+        "codecs": [
+          "vp9",
+          "opus"
+        ],
+        "sourceSeconds": 6.008,
+        "displayDuration": "0:06",
+        "state": "Playing",
+        "position": 2.319,
+        "loadIDs": [
+          1
+        ],
+        "loadedMs": 96.488,
+        "restartMs": 205.795,
+        "firstFrameMs": 207.716,
+        "steadySamples": 22,
+        "multipleLoads": false
+      },
+      {
+        "clip": "video-vfr-h264.mkv",
+        "batch": "FVideoA",
+        "index": 2,
+        "codecs": [
+          "h264"
+        ],
+        "sourceSeconds": 12.0,
+        "displayDuration": "0:12",
+        "state": "Playing",
+        "position": 2.933,
+        "loadIDs": [
+          2
+        ],
+        "loadedMs": 66.855,
+        "restartMs": 93.342,
+        "firstFrameMs": 93.365,
+        "steadySamples": 45,
+        "multipleLoads": false
+      },
+      {
+        "clip": "video-long-gop-h264.mkv",
+        "batch": "FVideoA",
+        "index": 3,
+        "codecs": [
+          "h264"
+        ],
+        "sourceSeconds": 12.0,
+        "displayDuration": "0:12",
+        "state": "Playing",
+        "position": 3.042,
+        "loadIDs": [
+          3
+        ],
+        "loadedMs": 21.503,
+        "restartMs": 32.546,
+        "firstFrameMs": 32.566,
+        "steadySamples": 44,
+        "multipleLoads": false
+      },
+      {
+        "clip": "test5.mkv",
+        "batch": "FVideoA",
+        "index": 4,
+        "codecs": [
+          "h264",
+          "aac",
+          "subrip",
+          "subrip",
+          "subrip",
+          "subrip",
+          "subrip",
+          "subrip",
+          "aac",
+          "subrip",
+          "subrip"
+        ],
+        "sourceSeconds": 46.665,
+        "displayDuration": "0:46",
+        "state": "Playing",
+        "position": 3.083,
+        "loadIDs": [
+          4
+        ],
+        "loadedMs": 70.068,
+        "restartMs": 70.549,
+        "firstFrameMs": 70.574,
+        "steadySamples": 59,
+        "multipleLoads": false
+      },
+      {
+        "clip": "test6.mkv",
+        "batch": "FVideoA",
+        "index": 5,
+        "codecs": [
+          "msmpeg4v2",
+          "mp3"
+        ],
+        "sourceSeconds": 87.336,
+        "displayDuration": "1:27",
+        "state": "Playing",
+        "position": 2.792,
+        "loadIDs": [
+          5,
+          6
+        ],
+        "loadedMs": 219.816,
+        "restartMs": 220.319,
+        "firstFrameMs": 220.335,
+        "steadySamples": 60,
+        "multipleLoads": true
+      },
+      {
+        "clip": "test7.mkv",
+        "batch": "FVideoA",
+        "index": 6,
+        "codecs": [
+          "h264",
+          "aac"
+        ],
+        "sourceSeconds": 37.043,
+        "displayDuration": "0:37",
+        "state": "Playing",
+        "position": 3.375,
+        "loadIDs": [
+          7
+        ],
+        "loadedMs": 77.424,
+        "restartMs": 77.615,
+        "firstFrameMs": 77.651,
+        "steadySamples": 59,
+        "multipleLoads": false
+      },
+      {
+        "clip": "test8.mkv",
+        "batch": "FVideoA",
+        "index": 7,
+        "codecs": [
+          "h264",
+          "aac"
+        ],
+        "sourceSeconds": 47.341,
+        "displayDuration": "0:47",
+        "state": "Playing",
+        "position": 2.958,
+        "loadIDs": [
+          8
+        ],
+        "loadedMs": 51.411,
+        "restartMs": 66.135,
+        "firstFrameMs": 66.163,
+        "steadySamples": 22,
+        "multipleLoads": false
+      },
+      {
+        "clip": "power.mp4",
+        "batch": "FVideoB",
+        "index": 1,
+        "codecs": [
+          "hevc",
+          "aac"
+        ],
+        "sourceSeconds": 1920.026563,
+        "displayDuration": "32:00",
+        "state": "Playing",
+        "position": 2.7,
+        "loadIDs": [
+          1
+        ],
+        "loadedMs": 184.114,
+        "restartMs": 335.507,
+        "firstFrameMs": 335.561,
+        "steadySamples": 52,
+        "multipleLoads": false
+      },
+      {
+        "clip": "steady.mp4",
+        "batch": "FVideoB",
+        "index": 2,
+        "codecs": [
+          "h264",
+          "aac"
+        ],
+        "sourceSeconds": 672.01001,
+        "displayDuration": "11:12",
+        "state": "Playing",
+        "position": 4.2083,
+        "loadIDs": [
+          2
+        ],
+        "loadedMs": 42.818,
+        "restartMs": 58.777,
+        "firstFrameMs": 58.802,
+        "steadySamples": 73,
+        "multipleLoads": false
+      },
+      {
+        "clip": "layers.mkv",
+        "batch": "FVideoB",
+        "index": 3,
+        "codecs": [
+          "h264",
+          "aac",
+          "ass",
+          "ass"
+        ],
+        "sourceSeconds": 32.021,
+        "displayDuration": "0:32",
+        "state": "Playing",
+        "position": 2.688,
+        "loadIDs": [
+          3
+        ],
+        "loadedMs": 75.962,
+        "restartMs": 76.237,
+        "firstFrameMs": 76.263,
+        "steadySamples": 56,
+        "multipleLoads": false
+      },
+      {
+        "clip": "supsample.mkv",
+        "batch": "FVideoB",
+        "index": 4,
+        "codecs": [
+          "h264",
+          "hdmv_pgs_subtitle"
+        ],
+        "sourceSeconds": 10.01,
+        "displayDuration": "0:10",
+        "state": "Playing",
+        "position": 3.003,
+        "loadIDs": [
+          4
+        ],
+        "loadedMs": 96.279,
+        "restartMs": 110.947,
+        "firstFrameMs": 111.019,
+        "steadySamples": 37,
+        "multipleLoads": false
+      },
+      {
+        "clip": "text.mp4",
+        "batch": "FVideoB",
+        "index": 5,
+        "codecs": [
+          "h264",
+          "aac",
+          "mov_text"
+        ],
+        "sourceSeconds": 12.012,
+        "displayDuration": "0:12",
+        "state": "Playing",
+        "position": 3.2115,
+        "loadIDs": [
+          5
+        ],
+        "loadedMs": 16.166,
+        "restartMs": 69.218,
+        "firstFrameMs": 69.258,
+        "steadySamples": 44,
+        "multipleLoads": false
+      },
+      {
+        "clip": "hevc.mov",
+        "batch": "FVideoB",
+        "index": 6,
+        "codecs": [
+          "hevc",
+          "aac",
+          "mov_text"
+        ],
+        "sourceSeconds": 12.0,
+        "displayDuration": "0:12",
+        "state": "Playing",
+        "position": 2.52,
+        "loadIDs": [
+          6
+        ],
+        "loadedMs": 22.907,
+        "restartMs": 54.149,
+        "firstFrameMs": 54.185,
+        "steadySamples": 46,
+        "multipleLoads": false
+      },
+      {
+        "clip": "ntsc.mov",
+        "batch": "FVideoB",
+        "index": 7,
+        "codecs": [
+          "h264",
+          "aac"
+        ],
+        "sourceSeconds": 12.012,
+        "displayDuration": "0:12",
+        "state": "Playing",
+        "position": 2.9696,
+        "loadIDs": [
+          7
+        ],
+        "loadedMs": 16.799,
+        "restartMs": 43.84,
+        "firstFrameMs": 43.908,
+        "steadySamples": 21,
+        "multipleLoads": false
+      },
+      {
+        "clip": "short.mov",
+        "batch": "FVideoC",
+        "index": 1,
+        "codecs": [
+          "h264",
+          "aac"
+        ],
+        "sourceSeconds": 1.0,
+        "displayDuration": "0:01",
+        "state": "Paused",
+        "position": 0.8,
+        "loadIDs": [
+          1
+        ],
+        "loadedMs": 14.438,
+        "restartMs": 209.253,
+        "firstFrameMs": 210.579,
+        "steadySamples": 4,
+        "multipleLoads": false
+      },
+      {
+        "clip": "sixty.mp4",
+        "batch": "FVideoC",
+        "index": 2,
+        "codecs": [
+          "h264",
+          "aac"
+        ],
+        "sourceSeconds": 12.0,
+        "displayDuration": "0:12",
+        "state": "Playing",
+        "position": 2.0687,
+        "loadIDs": [
+          2
+        ],
+        "loadedMs": 15.015,
+        "restartMs": 67.834,
+        "firstFrameMs": 19.144,
+        "steadySamples": 44,
+        "multipleLoads": false
+      },
+      {
+        "clip": "ten.mp4",
+        "batch": "FVideoC",
+        "index": 3,
+        "codecs": [
+          "hevc",
+          "aac"
+        ],
+        "sourceSeconds": 12.0,
+        "displayDuration": "0:12",
+        "state": "Playing",
+        "position": 2.06,
+        "loadIDs": [
+          3
+        ],
+        "loadedMs": 10.37,
+        "restartMs": 51.162,
+        "firstFrameMs": 51.189,
+        "steadySamples": 44,
+        "multipleLoads": false
+      },
+      {
+        "clip": "multi.mkv",
+        "batch": "FVideoC",
+        "index": 4,
+        "codecs": [
+          "hevc",
+          "aac",
+          "flac",
+          "opus"
+        ],
+        "sourceSeconds": 12.029,
+        "displayDuration": "0:12",
+        "state": "Playing",
+        "position": 2.101,
+        "loadIDs": [
+          4
+        ],
+        "loadedMs": 30.353,
+        "restartMs": 32.634,
+        "firstFrameMs": 32.688,
+        "steadySamples": 47,
+        "multipleLoads": false
+      },
+      {
+        "clip": "04-tracks-subtitles.mkv",
+        "batch": "FVideoC",
+        "index": 5,
+        "codecs": [
+          "h264",
+          "aac",
+          "aac",
+          "subrip"
+        ],
+        "sourceSeconds": 120.021,
+        "displayDuration": "2:00",
+        "state": "Playing",
+        "position": 2.583,
+        "loadIDs": [
+          5
+        ],
+        "loadedMs": 79.583,
+        "restartMs": 85.91,
+        "firstFrameMs": 85.944,
+        "steadySamples": 62,
+        "multipleLoads": false
+      },
+      {
+        "clip": "fraction.mp4",
+        "batch": "FVideoC",
+        "index": 6,
+        "codecs": [
+          "h264",
+          "aac"
+        ],
+        "sourceSeconds": 12.012,
+        "displayDuration": "0:12",
+        "state": "Playing",
+        "position": 2.7945,
+        "loadIDs": [
+          6
+        ],
+        "loadedMs": 53.507,
+        "restartMs": 120.663,
+        "firstFrameMs": 120.688,
+        "steadySamples": 42,
+        "multipleLoads": false
+      },
+      {
+        "clip": "vfr.mp4",
+        "batch": "FVideoC",
+        "index": 7,
+        "codecs": [
+          "h264",
+          "aac"
+        ],
+        "sourceSeconds": 11.999,
+        "displayDuration": "0:11",
+        "state": "Playing",
+        "position": 2.433,
+        "loadIDs": [
+          7
+        ],
+        "loadedMs": 15.234,
+        "restartMs": 35.439,
+        "firstFrameMs": 35.372,
+        "steadySamples": 21,
+        "multipleLoads": false
+      }
+    ],
+    "tracks": [
+      {
+        "batch": "FQAssLayers",
+        "file": "layers.mkv",
+        "selection": [
+          [
+            2,
+            "ASS",
+            2.04072
+          ],
+          [
+            3,
+            "SSA",
+            2.04072
+          ],
+          [
+            4,
+            "Off",
+            2.04072
+          ]
+        ],
+        "frames": [
+          {
+            "name": "qualification-subtitle-frame-0001.png",
+            "pts": 2.063,
+            "sha256": "59ad61a1a1314949bed5f9911dd21448f6e1162ab96f9e58610339949028a3e8"
+          },
+          {
+            "name": "qualification-subtitle-frame-0002.png",
+            "pts": 2.063,
+            "sha256": "6c14e27c58e38c4db3d57c8131d91ea3b1910bc0e17408bcb3acbf331e13b79c"
+          }
+        ],
+        "after": [
+          "Playing",
+          3.396
+        ]
+      },
+      {
+        "batch": "FQGraphics",
+        "file": "supsample.mkv",
+        "selection": [
+          [
+            2,
+            "Subtitle 1",
+            2.03997
+          ],
+          [
+            3,
+            "Off",
+            2.03997
+          ]
+        ],
+        "frames": [
+          {
+            "name": "qualification-subtitle-frame-0003.png",
+            "pts": 2.044,
+            "sha256": "d4e0a8eee7fcf3e84006263eaebf40591387c3d90c5ca19ad4a98bf2ee30604a"
+          }
+        ],
+        "after": [
+          "Playing",
+          3.754
+        ]
+      },
+      {
+        "batch": "FQTextTrack",
+        "file": "text.mp4",
+        "selection": [
+          [
+            2,
+            "Subtitle 1",
+            1.54126
+          ],
+          [
+            3,
+            "Off",
+            1.54126
+          ]
+        ],
+        "frames": [
+          {
+            "name": "qualification-subtitle-frame-0004.png",
+            "pts": 1.543208,
+            "sha256": "e25cff44aee05bce557469ae3b1851e06d2dcbe5819f8d348316316be3d0699e"
+          }
+        ],
+        "after": [
+          "Playing",
+          2.9613
+        ]
+      },
+      {
+        "batch": "FQEmbedded",
+        "file": "04-tracks-subtitles.mkv",
+        "selection": [
+          [
+            2,
+            "eng",
+            20.18086
+          ],
+          [
+            3,
+            "zho",
+            20.18086
+          ],
+          [
+            4,
+            "Subtitle 1",
+            20.18086
+          ]
+        ],
+        "frames": [
+          {
+            "name": "qualification-subtitle-frame-0005.png",
+            "pts": 20.208,
+            "sha256": "0ae7b405cc0f2bdabd9274cbf94d7240123c3a3a49fdd30f6cc31943fa1c50ea"
+          }
+        ],
+        "after": [
+          "Playing",
+          21.792
+        ]
+      },
+      {
+        "batch": "FQMultiAudio",
+        "file": "multi.mkv",
+        "selection": [
+          [
+            2,
+            "Audio Track 2",
+            1.47446
+          ],
+          [
+            3,
+            "Audio Track 3",
+            1.47446
+          ],
+          [
+            4,
+            "Audio Track 1",
+            1.47446
+          ]
+        ],
+        "frames": [],
+        "after": [
+          "Playing",
+          2.561
+        ]
+      },
+      {
+        "batch": "FQSidecars",
+        "file": "vfr.mp4",
+        "selection": [
+          [
+            2,
+            "External subtitle: external-sample.srt",
+            2.12072
+          ],
+          [
+            3,
+            "External subtitle: external-sample.ass",
+            2.12072
+          ],
+          [
+            4,
+            "External subtitle: external-sample.ssa",
+            2.12072
+          ],
+          [
+            5,
+            "External subtitle: external-sample.ssa",
+            2.12072
+          ],
+          [
+            6,
+            "Off",
+            2.12072
+          ]
+        ],
+        "frames": [],
+        "after": [
+          "Playing",
+          3.5
+        ]
+      },
+      {
+        "batch": "E2Text1",
+        "file": "text.mp4",
+        "selection": [
+          [
+            2,
+            "Subtitle 1",
+            1.54482
+          ],
+          [
+            3,
+            "Off",
+            1.54482
+          ],
+          [
+            4,
+            "Subtitle 1",
+            1.54482
+          ],
+          [
+            5,
+            "Off",
+            1.54482
+          ]
+        ],
+        "frames": [
+          {
+            "name": "qualification-subtitle-frame-0006.png",
+            "pts": 1.543208,
+            "sha256": "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"
+          },
+          {
+            "name": "qualification-subtitle-frame-0007.png",
+            "pts": 1.543208,
+            "sha256": "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"
+          }
+        ],
+        "after": [
+          "Playing",
+          3.1281
+        ]
+      },
+      {
+        "batch": "E2Text2",
+        "file": "text.mp4",
+        "selection": [
+          [
+            2,
+            "Subtitle 1",
+            1.53889
+          ],
+          [
+            3,
+            "Off",
+            1.53889
+          ],
+          [
+            4,
+            "Subtitle 1",
+            1.53889
+          ],
+          [
+            5,
+            "Off",
+            1.53889
+          ]
+        ],
+        "frames": [
+          {
+            "name": "qualification-subtitle-frame-0008.png",
+            "pts": 1.543208,
+            "sha256": "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"
+          },
+          {
+            "name": "qualification-subtitle-frame-0009.png",
+            "pts": 1.543208,
+            "sha256": "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"
+          }
+        ],
+        "after": [
+          "Playing",
+          2.9613
+        ]
+      }
+    ],
+    "longAudio": {
+      "batch": "FDayRetry",
+      "filename": "day.m4a",
+      "positions": {
+        "first": [
+          "Playing",
+          3.0475
+        ],
+        "mid": [
+          "Paused",
+          43198.5776
+        ],
+        "saved": [
+          "Paused",
+          43211.6637
+        ],
+        "return": [
+          "Paused",
+          1.0
+        ],
+        "resume": [
+          "Playing",
+          43214.1352
+        ],
+        "tail": [
+          "Paused",
+          85752.7008
+        ],
+        "ending": [
+          "Playing",
+          86383.327
+        ],
+        "end": [
+          "Paused",
+          86399.8797
+        ],
+        "restored": [
+          "Paused",
+          0.0
+        ],
+        "again": [
+          "Playing",
+          2.1941
+        ]
+      },
+      "firstSeekAfterLoad": [
+        0,
+        43211.6637,
+        0
+      ]
+    },
+    "errors": [
+      {
+        "alias": "damaged-index.mp4",
+        "classification": "Media content is corrupted",
+        "retrySame": true,
+        "confirmToAXms": 2720.262,
+        "loadToAXms": 2211.446,
+        "removed": true
+      },
+      {
+        "alias": "damaged-truncated.webm",
+        "classification": "Media content is corrupted",
+        "retrySame": true,
+        "confirmToAXms": 2673.199,
+        "loadToAXms": 2198.98,
+        "removed": true
+      },
+      {
+        "alias": "avs3.mp4",
+        "classification": "This media is unsupported",
+        "retrySame": null,
+        "confirmToAXms": 2722.525,
+        "loadToAXms": 2240.326,
+        "removed": true
+      },
+      {
+        "alias": "unknown.mkv",
+        "classification": "This media is unsupported",
+        "retrySame": null,
+        "confirmToAXms": 2719.308,
+        "loadToAXms": 2235.083,
+        "removed": true
+      },
+      {
+        "alias": "unknown.avi",
+        "classification": "This media is unsupported",
+        "retrySame": null,
+        "confirmToAXms": 2661.227,
+        "loadToAXms": 2169.138,
+        "removed": true
+      },
+      {
+        "alias": "05-corrupt.mp4",
+        "classification": "This media is unsupported",
+        "retrySame": null,
+        "confirmToAXms": 2667.522,
+        "loadToAXms": 2178.315,
+        "removed": true
+      }
+    ],
+    "otherInputs": [
+      {
+        "clip": "forged-extension.mp4",
+        "batch": "FErrorPlayback",
+        "index": 1,
+        "codecs": [
+          "mp3"
+        ],
+        "sourceSeconds": 5.0,
+        "displayDuration": "0:05",
+        "state": "Playing",
+        "position": 2.5888,
+        "loadIDs": [
+          1
+        ],
+        "loadedMs": 95.586,
+        "restartMs": 125.014,
+        "firstFrameMs": null,
+        "steadySamples": 18,
+        "multipleLoads": false
+      },
+      {
+        "clip": "fourcc.avi",
+        "batch": "FErrorPlayback",
+        "index": 2,
+        "codecs": [
+          "mpeg4"
+        ],
+        "sourceSeconds": 4.0,
+        "displayDuration": "0:04",
+        "state": "Playing",
+        "position": 3.25,
+        "loadIDs": [
+          2,
+          3
+        ],
+        "loadedMs": 157.589,
+        "restartMs": 189.066,
+        "firstFrameMs": 189.107,
+        "steadySamples": 15,
+        "multipleLoads": true
+      },
+      {
+        "clip": "gap.mkv",
+        "batch": "FErrorPlayback",
+        "index": 3,
+        "codecs": [
+          "h264"
+        ],
+        "sourceSeconds": 12.0,
+        "displayDuration": "0:12",
+        "state": "Playing",
+        "position": 2.833,
+        "loadIDs": [
+          4
+        ],
+        "loadedMs": 107.734,
+        "restartMs": 107.869,
+        "firstFrameMs": 107.909,
+        "steadySamples": 29,
+        "multipleLoads": false
+      },
+      {
+        "clip": "denied.wav",
+        "batch": "FErrorPlayback",
+        "index": 4,
+        "codecs": [
+          "pcm_s16le"
+        ],
+        "sourceSeconds": 180.0,
+        "displayDuration": "3:00",
+        "state": "Playing",
+        "position": 2.4649,
+        "loadIDs": [
+          5
+        ],
+        "loadedMs": 18.16,
+        "restartMs": 44.905,
+        "firstFrameMs": null,
+        "steadySamples": 16,
+        "multipleLoads": false
+      }
+    ],
+    "accessAndRecovery": [
+      {
+        "batch": "FQAAccess",
+        "alias": "denied.wav",
+        "seekAfterLoad": 0,
+        "states": {
+          "before": [
+            "Paused",
+            17.12
+          ],
+          "after": [
+            "Paused",
+            17.12
+          ]
+        },
+        "finalPosition": 17.12
+      },
+      {
+        "batch": "FStartupOne",
+        "alias": "denied.wav",
+        "seekAfterLoad": 17.12,
+        "states": {
+          "initial": [
+            "Paused",
+            1.0
+          ],
+          "played": [
+            "Playing",
+            19.042
+          ],
+          "paused": [
+            "Paused",
+            22.1176
+          ]
+        },
+        "finalPosition": 22.1176
+      },
+      {
+        "batch": "FRegrantOne",
+        "alias": "denied.wav",
+        "seekAfterLoad": 22.1176,
+        "states": {
+          "initial": [
+            "Paused",
+            1.0
+          ],
+          "cancel": [
+            "Unable to read file",
+            1.0
+          ],
+          "restored": [
+            "Playing",
+            22.8805
+          ],
+          "paused": [
+            "Paused",
+            24.5445
+          ]
+        },
+        "missingMs": 1625.927,
+        "finalPosition": 24.5445
+      },
+      {
+        "batch": "FRegrantTwo",
+        "alias": "denied.wav",
+        "seekAfterLoad": 24.5445,
+        "states": {
+          "initial": [
+            "Paused",
+            1.0
+          ],
+          "restored": [
+            "Playing",
+            26.6513
+          ],
+          "paused": [
+            "Paused",
+            28.3143
+          ]
+        },
+        "missingMs": 1617.498,
+        "finalPosition": 28.3143
+      },
+      {
+        "batch": "FStartupTwo",
+        "alias": "denied.wav",
+        "seekAfterLoad": 28.3143,
+        "states": {
+          "initial": [
+            "Paused",
+            1.0
+          ],
+          "played": [
+            "Playing",
+            29.9198
+          ],
+          "paused": [
+            "Paused",
+            32.9919
+          ]
+        },
+        "finalPosition": 32.9919
+      },
+      {
+        "batch": "FOutageSave",
+        "alias": "outage.wav",
+        "seekAfterLoad": 0,
+        "states": {
+          "before": [
+            "Paused",
+            14.8217
+          ],
+          "after": [
+            "Paused",
+            14.8217
+          ]
+        },
+        "finalPosition": 14.8217
+      },
+      {
+        "batch": "FCancelRestore",
+        "alias": "outage.wav",
+        "seekAfterLoad": 0,
+        "states": {
+          "initial": [
+            "Paused",
+            1.0
+          ],
+          "cancelChooser": [
+            "Paused",
+            1.0
+          ],
+          "restored": [
+            "Playing",
+            2.4695
+          ],
+          "paused": [
+            "Paused",
+            3.968
+          ]
+        },
+        "missingMs": 1605.896,
+        "affected": {
+          "playlists": 1,
+          "entries": 1
+        },
+        "finalPosition": 3.968
+      },
+      {
+        "batch": "FNewCopy",
+        "alias": "outage.wav",
+        "seekAfterLoad": 0,
+        "states": {
+          "initial": [
+            "Paused",
+            0.0
+          ],
+          "restored": [
+            "Playing",
+            2.4055
+          ],
+          "paused": [
+            "Paused",
+            3.9415
+          ]
+        },
+        "missingMs": 1939.046,
+        "affected": {
+          "playlists": 1,
+          "entries": 1
+        },
+        "finalPosition": 3.9415
+      },
+      {
+        "batch": "FFollowCopy",
+        "alias": "outage.wav",
+        "seekAfterLoad": 0,
+        "states": {
+          "initial": [
+            "Paused",
+            0.0
+          ],
+          "played": [
+            "Playing",
+            1.3816
+          ],
+          "paused": [
+            "Paused",
+            4.8
+          ]
+        },
+        "finalPosition": 4.8
+      }
+    ],
+    "keyboard": {
+      "batch": "FKeysOne",
+      "state": {
+        "loaded": [
+          "Playing",
+          5.1667
+        ],
+        "paused": [
+          "Paused",
+          5.7083
+        ],
+        "right": [
+          "Paused",
+          15.7083
+        ],
+        "left": [
+          "Paused",
+          5.7083
+        ],
+        "quieter": [
+          "Paused",
+          5.7083
+        ],
+        "louder": [
+          "Paused",
+          5.7083
+        ],
+        "resume": [
+          "Playing",
+          7.0833
+        ],
+        "pausedagain": [
+          "Paused",
+          7.9167
+        ],
+        "wide": [
+          "Paused",
+          7.9167
+        ],
+        "restored": [
+          "Paused",
+          7.9167
+        ],
+        "edit": [
+          "Paused",
+          7.9167
+        ],
+        "exit": [
+          "Paused",
+          7.9167
+        ],
+        "reset": [
+          "Paused",
+          7.9167
+        ]
+      },
+      "volume": [
+        1.0,
+        0.95,
+        1.0
+      ],
+      "escape": [
+        "全屏侧栏关闭，保留控制栏且画布尺寸不变",
+        "全屏控制栏隐藏，画布尺寸不变",
+        "回到原窗口和暂停状态"
+      ]
+    },
+    "language": [
+      {
+        "batch": "FLangCN",
+        "menus": [
+          "文件 打开…",
+          "编辑 全选",
+          "显示 进入全屏幕"
+        ],
+        "status": {
+          "first": [
+            "尚未打开媒体",
+            0.0
+          ],
+          "playing": [
+            "正在播放",
+            3.4583
+          ],
+          "paused": [
+            "已暂停",
+            7.7917
+          ],
+          "seek": [
+            "已暂停",
+            17.7917
+          ],
+          "error": [
+            "不支持此媒体",
+            0.0
+          ],
+          "removed": [
+            "已停止",
+            0.0
+          ],
+          "restored": [
+            "正在播放",
+            1.875
+          ]
+        }
+      },
+      {
+        "batch": "FLangEN",
+        "menus": [
+          "File Open…",
+          "Edit Select All",
+          "View Enter Full Screen"
+        ],
+        "status": {
+          "first": [
+            "Paused",
+            0.0
+          ],
+          "playing": [
+            "Playing",
+            3.4583
+          ],
+          "paused": [
+            "Paused",
+            8.2917
+          ],
+          "seek": [
+            "Paused",
+            18.2917
+          ],
+          "error": [
+            "This media is unsu...",
+            0.0
+          ],
+          "removed": [
+            "Stopped",
+            0.0
+          ],
+          "restored": [
+            "Playing",
+            1.6667
+          ]
+        }
+      }
+    ],
+    "finder": {
+      "batch": "NaturalEN",
+      "language": {
+        "executable": "dd0d7ecabb5cf619ab35b415a124231898769fd7ef1cb6976f6aa8c0f9d8270d",
+        "system": "zh-Hans-CN",
+        "application": "en",
+        "mode": "open -b com.apple.finder",
+        "priorOverride": false,
+        "reverted": true,
+        "isolated": true,
+        "allSameBundleStopped": true,
+        "inputHashes": {
+          "steady.mp4": "3a41e8ba08bf5a512a611928df60e53fcf3d260b8a8562cd489bf764ae2b7e05",
+          "05-corrupt.mp4": "321e1812c764ab36748c716c8efb5cd628e6af46c7324c408453cd60781712cf"
+        }
+      },
+      "menus": [
+        [
+          "MacMediaPlayer",
+          "About Mac Media Player",
+          "",
+          "Quit Mac Media Player",
+          "Quit and Keep Windows"
+        ],
+        [
+          "File",
+          "Open…"
+        ],
+        [
+          "Edit",
+          "Undo",
+          "Redo",
+          "",
+          "Cut",
+          "Copy",
+          "Paste",
+          "Select All",
+          "",
+          "AutoFill",
+          "Start Dictation…",
+          "Emoji & Symbols"
+        ],
+        [
+          "View",
+          "Show Tab Bar",
+          "Show All Tabs",
+          "",
+          "Enter Full Screen"
+        ]
+      ],
+      "status": {
+        "cold": [
+          "No media open",
+          0.0
+        ],
+        "playing": [
+          "Playing",
+          135.6686
+        ],
+        "paused": [
+          "Paused",
+          138.4186
+        ],
+        "advanced": [
+          "Paused",
+          148.4186
+        ],
+        "error": [
+          "This media is unsupported",
+          0.0
+        ],
+        "removed": [
+          "Stopped",
+          0.0
+        ],
+        "recovered": [
+          "Playing",
+          4.875
+        ],
+        "final": [
+          "Paused",
+          7.7917
+        ]
+      }
+    },
+    "withVoiceOver": {
+      "batch": "VOmain",
+      "volume": [
+        "100 percent",
+        "95 percent",
+        "100 percent"
+      ],
+      "position": "Current position 1 min 10 sec, total duration 3 min",
+      "trackNotice": "External subtitle “broken.srt” is damaged; media playback will continue",
+      "playlistStates": [
+        "Browsing and Playing",
+        "Playing / Browsing",
+        "Browsing and Playing"
+      ],
+      "failure": "Playback failed: This media is unsupported",
+      "removed": "Stopped",
+      "marked": [
+        [
+          "eng"
+        ],
+        [
+          "Subtitle 1"
+        ]
+      ],
+      "selected": [
+        "zho",
+        "Subtitle 1"
+      ],
+      "actualHearing": "本轮无人工听感回执。",
+      "restored": true
+    },
+    "signedSeeks": {
+      "definition": "三次冷启动，播放同一 1080p 文件，每轮向前 10 次再向后 10 次。每次间隔含驱动开销，调用返回后再等 450 毫秒。按独立的应用单调时钟配对每次定位请求与首次重启，并验证目标和滑块回读。每组 20 次按升序取第 19 项。",
+      "columns": [
+        "目标秒",
+        "测试驱动开始到应用请求毫秒",
+        "应用请求到恢复毫秒",
+        "恢复时音画差毫秒",
+        "界面滑块回读秒",
+        "测试驱动开始到恢复毫秒"
+      ],
+      "rounds": [
+        {
+          "label": "FSeek1",
+          "firstFrameMs": 233.938,
+          "seek": {
+            "n": 20,
+            "p95Ms": 131.447,
+            "maxMs": 133.412
+          },
+          "maxAVms": 0.021,
+          "dispatch": {
+            "n": 20,
+            "p95Ms": 492.719,
+            "maxMs": 524.752
+          },
+          "runnerToRestart": {
+            "n": 20,
+            "p95Ms": 596.989,
+            "maxMs": 622.337
+          },
+          "rows": [
+            [
+              15.708,
+              378.657,
+              91.947,
+              -0.0,
+              15.875,
+              470.603
+            ],
+            [
+              26.458,
+              453.815,
+              92.291,
+              -0.021,
+              26.625,
+              546.105
+            ],
+            [
+              37.167,
+              397.528,
+              86.622,
+              -0.009,
+              37.396,
+              484.15
+            ],
+            [
+              47.98,
+              404.675,
+              92.691,
+              0,
+              48.188,
+              497.366
+            ],
+            [
+              58.73,
+              447.511,
+              95.795,
+              -0.009,
+              58.938,
+              543.306
+            ],
+            [
+              69.438,
+              524.752,
+              97.585,
+              -0.018,
+              69.668,
+              622.337
+            ],
+            [
+              80.209,
+              438.94,
+              88.824,
+              0,
+              80.709,
+              527.765
+            ],
+            [
+              91.001,
+              372.106,
+              92.845,
+              0,
+              91.168,
+              464.951
+            ],
+            [
+              101.751,
+              492.719,
+              104.271,
+              -0.007,
+              101.939,
+              596.989
+            ],
+            [
+              112.731,
+              456.004,
+              95.608,
+              0,
+              112.939,
+              551.612
+            ],
+            [
+              103.481,
+              459.287,
+              113.309,
+              0,
+              103.647,
+              572.596
+            ],
+            [
+              94.231,
+              413.35,
+              133.412,
+              -0.018,
+              94.418,
+              546.762
+            ],
+            [
+              84.959,
+              409.148,
+              63.238,
+              -0.018,
+              85.168,
+              472.385
+            ],
+            [
+              75.751,
+              414.776,
+              60.902,
+              -0.018,
+              76.001,
+              475.679
+            ],
+            [
+              66.584,
+              450.582,
+              65.337,
+              0,
+              66.793,
+              515.919
+            ],
+            [
+              57.334,
+              459.367,
+              81.516,
+              -0.009,
+              57.563,
+              540.883
+            ],
+            [
+              48.105,
+              406.568,
+              89.737,
+              -0.009,
+              48.313,
+              496.305
+            ],
+            [
+              38.896,
+              455.502,
+              111.802,
+              -0.009,
+              39.063,
+              567.305
+            ],
+            [
+              29.646,
+              449.664,
+              131.447,
+              -0.021,
+              29.833,
+              581.111
+            ],
+            [
+              20.375,
+              398.211,
+              130.319,
+              -0.021,
+              20.5,
+              528.529
+            ]
+          ]
+        },
+        {
+          "label": "FSeek2",
+          "firstFrameMs": 185.737,
+          "seek": {
+            "n": 20,
+            "p95Ms": 137.239,
+            "maxMs": 137.603
+          },
+          "maxAVms": 0.021,
+          "dispatch": {
+            "n": 20,
+            "p95Ms": 499.988,
+            "maxMs": 500.233
+          },
+          "runnerToRestart": {
+            "n": 20,
+            "p95Ms": 599.119,
+            "maxMs": 637.227
+          },
+          "rows": [
+            [
+              15.375,
+              453.309,
+              94.952,
+              -0.0,
+              15.583,
+              548.261
+            ],
+            [
+              26.167,
+              452.974,
+              83.982,
+              0,
+              26.375,
+              536.956
+            ],
+            [
+              36.958,
+              455.192,
+              84.347,
+              -0.009,
+              37.188,
+              539.538
+            ],
+            [
+              47.73,
+              365.776,
+              87.398,
+              -0.009,
+              47.938,
+              453.174
+            ],
+            [
+              58.48,
+              462.379,
+              88.397,
+              -0.009,
+              58.688,
+              550.776
+            ],
+            [
+              69.271,
+              364.223,
+              78.93,
+              -0.018,
+              69.501,
+              443.152
+            ],
+            [
+              80.084,
+              500.233,
+              98.885,
+              -0.018,
+              80.293,
+              599.119
+            ],
+            [
+              90.834,
+              411.121,
+              100.286,
+              -0.018,
+              91.043,
+              511.407
+            ],
+            [
+              101.626,
+              455.015,
+              101.873,
+              0,
+              101.856,
+              556.888
+            ],
+            [
+              112.439,
+              456.485,
+              102.082,
+              -0.007,
+              112.606,
+              558.567
+            ],
+            [
+              103.106,
+              413.983,
+              104.511,
+              0,
+              103.272,
+              518.494
+            ],
+            [
+              93.814,
+              376.455,
+              137.603,
+              -0.018,
+              94.001,
+              514.058
+            ],
+            [
+              84.793,
+              499.988,
+              137.239,
+              -0.018,
+              84.959,
+              637.227
+            ],
+            [
+              75.501,
+              363.962,
+              64.066,
+              -0.018,
+              75.959,
+              428.028
+            ],
+            [
+              66.209,
+              375.102,
+              75.58,
+              0,
+              66.418,
+              450.681
+            ],
+            [
+              56.959,
+              481.388,
+              82.029,
+              -0.009,
+              57.188,
+              563.417
+            ],
+            [
+              47.771,
+              493.581,
+              91.291,
+              -0.009,
+              47.98,
+              584.873
+            ],
+            [
+              38.521,
+              409.501,
+              109.191,
+              -0.009,
+              38.688,
+              518.691
+            ],
+            [
+              29.271,
+              397.181,
+              108.612,
+              -0.021,
+              29.5,
+              505.792
+            ],
+            [
+              20.042,
+              420.202,
+              128.281,
+              -0.021,
+              20.208,
+              548.483
+            ]
+          ]
+        },
+        {
+          "label": "FSeek3",
+          "firstFrameMs": 230.527,
+          "seek": {
+            "n": 20,
+            "p95Ms": 128.973,
+            "maxMs": 130.595
+          },
+          "maxAVms": 0.021,
+          "dispatch": {
+            "n": 20,
+            "p95Ms": 490.293,
+            "maxMs": 494.902
+          },
+          "runnerToRestart": {
+            "n": 20,
+            "p95Ms": 593.366,
+            "maxMs": 610.365
+          },
+          "rows": [
+            [
+              15.208,
+              372.287,
+              92.329,
+              -0.0,
+              15.417,
+              464.616
+            ],
+            [
+              26,
+              452.77,
+              90.292,
+              -0.021,
+              26.208,
+              543.062
+            ],
+            [
+              36.75,
+              452.912,
+              81.744,
+              -0.009,
+              36.98,
+              534.656
+            ],
+            [
+              47.521,
+              396.558,
+              89.588,
+              -0.009,
+              47.73,
+              486.146
+            ],
+            [
+              58.271,
+              453.058,
+              92.7,
+              -0.009,
+              58.48,
+              545.758
+            ],
+            [
+              69.021,
+              456.906,
+              86.728,
+              -0.018,
+              69.251,
+              543.634
+            ],
+            [
+              79.834,
+              411.994,
+              88.701,
+              0,
+              80.043,
+              500.694
+            ],
+            [
+              90.584,
+              451.96,
+              93.851,
+              -0.018,
+              90.751,
+              545.811
+            ],
+            [
+              101.251,
+              460.601,
+              95.709,
+              -0.007,
+              101.439,
+              556.31
+            ],
+            [
+              111.981,
+              421.131,
+              89.015,
+              -0.007,
+              112.189,
+              510.146
+            ],
+            [
+              102.731,
+              490.293,
+              103.073,
+              -0.007,
+              102.897,
+              593.366
+            ],
+            [
+              93.439,
+              413.399,
+              115.981,
+              -0.018,
+              93.626,
+              529.38
+            ],
+            [
+              84.126,
+              452.363,
+              130.595,
+              -0.018,
+              84.293,
+              582.958
+            ],
+            [
+              74.834,
+              487.511,
+              70.235,
+              0,
+              75.043,
+              557.746
+            ],
+            [
+              65.626,
+              437.745,
+              76.431,
+              -0.018,
+              65.834,
+              514.176
+            ],
+            [
+              56.376,
+              402.618,
+              84.007,
+              0,
+              56.605,
+              486.625
+            ],
+            [
+              47.105,
+              494.902,
+              89.6,
+              -0.009,
+              47.313,
+              584.503
+            ],
+            [
+              37.855,
+              415.142,
+              99.825,
+              -0.009,
+              38.021,
+              514.967
+            ],
+            [
+              28.563,
+              459.124,
+              120.987,
+              -0.021,
+              28.75,
+              580.111
+            ],
+            [
+              19.25,
+              481.391,
+              128.973,
+              -0.021,
+              19.417,
+              610.365
+            ]
+          ]
+        }
+      ]
+    },
+    "diagnostic": {
+      "scope": "同一提交的 Release 诊断应用，替换启动入口，在应用内分发窗口事件并直接读取画布。独立评估命令反馈、字幕与切换后的同步。",
+      "windowSeeks": [
+        {
+          "round": 1,
+          "toRestart": {
+            "n": 20,
+            "p95Ms": 161.323,
+            "maxMs": 173.415
+          },
+          "toState": {
+            "n": 20,
+            "p95Ms": 56.965,
+            "maxMs": 64.06
+          },
+          "maxAVms": 0.01758,
+          "restartMs": [
+            62.683,
+            108.351,
+            117.325,
+            107.766,
+            107.353,
+            74.387,
+            126.018,
+            131.665,
+            132.766,
+            137.053,
+            161.323,
+            173.415,
+            97.929,
+            108.253,
+            142.793,
+            154.032,
+            130.332,
+            67.334,
+            117.378,
+            123.603
+          ]
+        },
+        {
+          "round": 2,
+          "toRestart": {
+            "n": 20,
+            "p95Ms": 178.196,
+            "maxMs": 183.46
+          },
+          "toState": {
+            "n": 20,
+            "p95Ms": 57.132,
+            "maxMs": 69.29
+          },
+          "maxAVms": 0.01302,
+          "restartMs": [
+            122.572,
+            123.365,
+            130.091,
+            148.215,
+            142.236,
+            166.525,
+            166.257,
+            163.273,
+            183.46,
+            97.838,
+            128.502,
+            102.305,
+            143.605,
+            159.269,
+            178.196,
+            99.388,
+            105.523,
+            133.44,
+            147.614,
+            155.26
+          ]
+        },
+        {
+          "round": 3,
+          "toRestart": {
+            "n": 20,
+            "p95Ms": 171.046,
+            "maxMs": 179.226
+          },
+          "toState": {
+            "n": 20,
+            "p95Ms": 59.374,
+            "maxMs": 59.993
+          },
+          "maxAVms": 0.01953,
+          "restartMs": [
+            104.314,
+            100.345,
+            118.109,
+            118.437,
+            132.383,
+            135.555,
+            131.213,
+            150.774,
+            165.945,
+            149.034,
+            179.226,
+            107.51,
+            124.063,
+            119.976,
+            158.689,
+            171.046,
+            108.106,
+            110.221,
+            129.261,
+            137.478
+          ]
+        }
+      ],
+      "pausedBitmaps": [
+        {
+          "n": 1,
+          "positionSeconds": 35.5,
+          "modelMs": 13.059,
+          "bitmapMs": 61.909,
+          "changed": 1158,
+          "matched": 1158
+        },
+        {
+          "n": 2,
+          "positionSeconds": 25.5,
+          "modelMs": 10.945,
+          "bitmapMs": 60.696,
+          "changed": 1158,
+          "matched": 1158
+        },
+        {
+          "n": 3,
+          "positionSeconds": 225.5,
+          "modelMs": 11.554,
+          "bitmapMs": 65.72,
+          "changed": 1172,
+          "matched": 1172
+        },
+        {
+          "n": 4,
+          "positionSeconds": 215.5,
+          "modelMs": 12.156,
+          "bitmapMs": 59.474,
+          "changed": 1172,
+          "matched": 1172
+        },
+        {
+          "n": 5,
+          "positionSeconds": 462.5,
+          "modelMs": 8.838,
+          "bitmapMs": 54.847,
+          "changed": 1172,
+          "matched": 1172
+        },
+        {
+          "n": 6,
+          "positionSeconds": 452.5,
+          "modelMs": 11.027,
+          "bitmapMs": 59.079,
+          "changed": 1172,
+          "matched": 1172
+        }
+      ],
+      "syncAfterCommands": [
+        {
+          "round": 1,
+          "pauseConfirmationPolledMs": 107.518,
+          "resumeConfirmationPolledMs": 52.334,
+          "trackCallMs": 22.386,
+          "trackOrdinal": 2,
+          "seek": {
+            "firstInSyncMs": 292.832,
+            "peakAbsAVms": 0.0341,
+            "samples": 4
+          },
+          "resume": {
+            "firstInSyncMs": 291.653,
+            "peakAbsAVms": 0.0295,
+            "samples": 4
+          },
+          "switch": {
+            "firstInSyncMs": 223.057,
+            "peakAbsAVms": 24.1745,
+            "samples": 4
+          }
+        },
+        {
+          "round": 2,
+          "pauseConfirmationPolledMs": 111.622,
+          "resumeConfirmationPolledMs": 53.977,
+          "trackCallMs": 44.546,
+          "trackOrdinal": 1,
+          "seek": {
+            "firstInSyncMs": 275.587,
+            "peakAbsAVms": 0.0147,
+            "samples": 3
+          },
+          "resume": {
+            "firstInSyncMs": 280.47,
+            "peakAbsAVms": 0.0164,
+            "samples": 4
+          },
+          "switch": {
+            "firstInSyncMs": 178.452,
+            "peakAbsAVms": 27.5644,
+            "samples": 5
+          }
+        },
+        {
+          "round": 3,
+          "pauseConfirmationPolledMs": 112.755,
+          "resumeConfirmationPolledMs": 59.046,
+          "trackCallMs": 47.677,
+          "trackOrdinal": 2,
+          "seek": {
+            "firstInSyncMs": 273.299,
+            "peakAbsAVms": 0.0237,
+            "samples": 4
+          },
+          "resume": {
+            "firstInSyncMs": 301.702,
+            "peakAbsAVms": 0.0184,
+            "samples": 4
+          },
+          "switch": {
+            "firstInSyncMs": 225.077,
+            "peakAbsAVms": 24.7961,
+            "samples": 4
+          }
+        }
+      ],
+      "otherSeekChecks": {
+        "LongGOP": [
+          {
+            "targetSeconds": 9.25,
+            "toEngineMs": 0.08,
+            "toRestartMs": 232.989,
+            "restartPositionSeconds": 9.25,
+            "pausedSeconds": 9.25,
+            "afterResumeSeconds": 9.583,
+            "confirmationAfterResumeMs": 342.023
+          },
+          {
+            "targetSeconds": 1.125,
+            "toEngineMs": 0.094,
+            "toRestartMs": 44.104,
+            "restartPositionSeconds": 1.125,
+            "pausedSeconds": 1.125,
+            "afterResumeSeconds": 1.417,
+            "confirmationAfterResumeMs": 304.721
+          },
+          {
+            "targetSeconds": 7.875,
+            "toEngineMs": 0.072,
+            "toRestartMs": 197.446,
+            "restartPositionSeconds": 7.875,
+            "pausedSeconds": 7.875,
+            "afterResumeSeconds": 8.208,
+            "confirmationAfterResumeMs": 346.331
+          },
+          {
+            "targetSeconds": 0.25,
+            "toEngineMs": 0.132,
+            "toRestartMs": 24.938,
+            "restartPositionSeconds": 0.25,
+            "pausedSeconds": 0.25,
+            "afterResumeSeconds": 0.583,
+            "confirmationAfterResumeMs": 338.028
+          }
+        ],
+        "VFR": [
+          {
+            "targetSeconds": 9.25,
+            "toEngineMs": 0.113,
+            "toRestartMs": 39.563,
+            "restartPositionSeconds": 9.25,
+            "pausedSeconds": 9.25,
+            "afterResumeSeconds": 9.517,
+            "confirmationAfterResumeMs": 304.165
+          },
+          {
+            "targetSeconds": 1.125,
+            "toEngineMs": 0.07,
+            "toRestartMs": 36.682,
+            "restartPositionSeconds": 1.125,
+            "pausedSeconds": 1.125,
+            "afterResumeSeconds": 1.433,
+            "confirmationAfterResumeMs": 346.351
+          },
+          {
+            "targetSeconds": 7.875,
+            "toEngineMs": 0.091,
+            "toRestartMs": 57.119,
+            "restartPositionSeconds": 7.875,
+            "pausedSeconds": 7.875,
+            "afterResumeSeconds": 8.2,
+            "confirmationAfterResumeMs": 340.567
+          },
+          {
+            "targetSeconds": 0.25,
+            "toEngineMs": 0.07,
+            "toRestartMs": 27.171,
+            "restartPositionSeconds": 0.25,
+            "pausedSeconds": 0.25,
+            "afterResumeSeconds": 0.567,
+            "confirmationAfterResumeMs": 341.349
+          }
+        ],
+        "Rate": [
+          {
+            "targetSeconds": 9.25,
+            "toEngineMs": 0.069,
+            "toRestartMs": 80.418,
+            "restartPositionSeconds": 9.25,
+            "pausedSeconds": 9.25,
+            "afterResumeSeconds": 9.59292,
+            "confirmationAfterResumeMs": 376.002
+          },
+          {
+            "targetSeconds": 1.125,
+            "toEngineMs": 0.069,
+            "toRestartMs": 29.35,
+            "restartPositionSeconds": 1.125,
+            "pausedSeconds": 1.125,
+            "afterResumeSeconds": 1.41808,
+            "confirmationAfterResumeMs": 305.386
+          },
+          {
+            "targetSeconds": 7.875,
+            "toEngineMs": 0.116,
+            "toRestartMs": 62.339,
+            "restartPositionSeconds": 7.875,
+            "pausedSeconds": 7.875,
+            "afterResumeSeconds": 8.17483,
+            "confirmationAfterResumeMs": 330.242
+          },
+          {
+            "targetSeconds": 0.25,
+            "toEngineMs": 0.092,
+            "toRestartMs": 24.704,
+            "restartPositionSeconds": 0.25,
+            "pausedSeconds": 0.25,
+            "afterResumeSeconds": 0.54221,
+            "confirmationAfterResumeMs": 324.977
+          }
+        ],
+        "Sixty": [
+          {
+            "targetSeconds": 9.25,
+            "toEngineMs": 0.061,
+            "toRestartMs": 40.322,
+            "restartPositionSeconds": 9.25,
+            "pausedSeconds": 9.25,
+            "afterResumeSeconds": 9.52618,
+            "confirmationAfterResumeMs": 303.317
+          },
+          {
+            "targetSeconds": 1.125,
+            "toEngineMs": 0.065,
+            "toRestartMs": 41.687,
+            "restartPositionSeconds": 1.125,
+            "pausedSeconds": 1.125,
+            "afterResumeSeconds": 1.38472,
+            "confirmationAfterResumeMs": 303.486
+          },
+          {
+            "targetSeconds": 7.875,
+            "toEngineMs": 0.081,
+            "toRestartMs": 73.679,
+            "restartPositionSeconds": 7.875,
+            "pausedSeconds": 7.875,
+            "afterResumeSeconds": 8.14147,
+            "confirmationAfterResumeMs": 302.636
+          },
+          {
+            "targetSeconds": 0.25,
+            "toEngineMs": 0.068,
+            "toRestartMs": 26.558,
+            "restartPositionSeconds": 0.25,
+            "pausedSeconds": 0.25,
+            "afterResumeSeconds": 0.53387,
+            "confirmationAfterResumeMs": 315.531
+          }
+        ],
+        "Main10": [
+          {
+            "targetSeconds": 9.25,
+            "toEngineMs": 0.057,
+            "toRestartMs": 23.223,
+            "restartPositionSeconds": 9.25,
+            "pausedSeconds": 9.25,
+            "afterResumeSeconds": 9.54,
+            "confirmationAfterResumeMs": 334.475
+          },
+          {
+            "targetSeconds": 1.125,
+            "toEngineMs": 0.09,
+            "toRestartMs": 32.443,
+            "restartPositionSeconds": 1.125,
+            "pausedSeconds": 1.125,
+            "afterResumeSeconds": 1.4,
+            "confirmationAfterResumeMs": 300.969
+          },
+          {
+            "targetSeconds": 7.875,
+            "toEngineMs": 0.077,
+            "toRestartMs": 27.168,
+            "restartPositionSeconds": 7.875,
+            "pausedSeconds": 7.875,
+            "afterResumeSeconds": 8.14,
+            "confirmationAfterResumeMs": 282.363
+          },
+          {
+            "targetSeconds": 0.25,
+            "toEngineMs": 0.057,
+            "toRestartMs": 20.004,
+            "restartPositionSeconds": 0.25,
+            "pausedSeconds": 0.25,
+            "afterResumeSeconds": 0.52,
+            "confirmationAfterResumeMs": 312.056
+          }
+        ],
+        "LongAudio": [
+          {
+            "targetSeconds": 43200.5,
+            "toEngineMs": 0.102,
+            "toRestartMs": 12.508,
+            "restartPositionSeconds": 43200.5,
+            "pausedSeconds": 43200.5,
+            "afterResumeSeconds": 43200.82747,
+            "confirmationAfterResumeMs": 371.478
+          },
+          {
+            "targetSeconds": 0.125,
+            "toEngineMs": 0.085,
+            "toRestartMs": 8.81,
+            "restartPositionSeconds": 43200.827468,
+            "pausedSeconds": 0.125,
+            "afterResumeSeconds": 0.48456,
+            "confirmationAfterResumeMs": 409.871
+          },
+          {
+            "targetSeconds": 86395,
+            "toEngineMs": 0.1,
+            "toRestartMs": 6.768,
+            "restartPositionSeconds": 0.484565,
+            "pausedSeconds": 86395,
+            "afterResumeSeconds": 86395.2742,
+            "confirmationAfterResumeMs": 322.143
+          }
+        ]
+      },
+      "subtitleEdges": [
+        {
+          "track": "ASS",
+          "round": 1,
+          "distinctFrames": 127,
+          "samples": 127,
+          "minScore": 0.90326,
+          "edges": [
+            {
+              "region": "lower",
+              "frame": 12,
+              "pts": 0.521,
+              "packet": 0.521,
+              "deltaMs": 0.0
+            },
+            {
+              "region": "lower",
+              "frame": 84,
+              "pts": 3.521,
+              "packet": 3.521,
+              "deltaMs": 0.0
+            },
+            {
+              "region": "upper",
+              "frame": 36,
+              "pts": 1.521,
+              "packet": 1.521,
+              "deltaMs": 0.0
+            },
+            {
+              "region": "upper",
+              "frame": 108,
+              "pts": 4.521,
+              "packet": 4.521,
+              "deltaMs": 0.0
+            }
+          ]
+        },
+        {
+          "track": "ASS",
+          "round": 2,
+          "distinctFrames": 127,
+          "samples": 127,
+          "minScore": 0.90326,
+          "edges": [
+            {
+              "region": "lower",
+              "frame": 12,
+              "pts": 0.521,
+              "packet": 0.521,
+              "deltaMs": 0.0
+            },
+            {
+              "region": "lower",
+              "frame": 84,
+              "pts": 3.521,
+              "packet": 3.521,
+              "deltaMs": 0.0
+            },
+            {
+              "region": "upper",
+              "frame": 36,
+              "pts": 1.521,
+              "packet": 1.521,
+              "deltaMs": 0.0
+            },
+            {
+              "region": "upper",
+              "frame": 108,
+              "pts": 4.521,
+              "packet": 4.521,
+              "deltaMs": 0.0
+            }
+          ]
+        },
+        {
+          "track": "ASS",
+          "round": 3,
+          "distinctFrames": 127,
+          "samples": 127,
+          "minScore": 0.90326,
+          "edges": [
+            {
+              "region": "lower",
+              "frame": 12,
+              "pts": 0.521,
+              "packet": 0.521,
+              "deltaMs": 0.0
+            },
+            {
+              "region": "lower",
+              "frame": 84,
+              "pts": 3.521,
+              "packet": 3.521,
+              "deltaMs": 0.0
+            },
+            {
+              "region": "upper",
+              "frame": 36,
+              "pts": 1.521,
+              "packet": 1.521,
+              "deltaMs": 0.0
+            },
+            {
+              "region": "upper",
+              "frame": 108,
+              "pts": 4.521,
+              "packet": 4.521,
+              "deltaMs": 0.0
+            }
+          ]
+        },
+        {
+          "track": "SSA",
+          "round": 1,
+          "distinctFrames": 127,
+          "samples": 127,
+          "minScore": 0.90326,
+          "edges": [
+            {
+              "region": "lower",
+              "frame": 12,
+              "pts": 0.521,
+              "packet": 0.521,
+              "deltaMs": 0.0
+            },
+            {
+              "region": "lower",
+              "frame": 108,
+              "pts": 4.521,
+              "packet": 4.521,
+              "deltaMs": 0.0
+            }
+          ]
+        },
+        {
+          "track": "SSA",
+          "round": 2,
+          "distinctFrames": 127,
+          "samples": 127,
+          "minScore": 0.90326,
+          "edges": [
+            {
+              "region": "lower",
+              "frame": 12,
+              "pts": 0.521,
+              "packet": 0.521,
+              "deltaMs": 0.0
+            },
+            {
+              "region": "lower",
+              "frame": 108,
+              "pts": 4.521,
+              "packet": 4.521,
+              "deltaMs": 0.0
+            }
+          ]
+        },
+        {
+          "track": "SSA",
+          "round": 3,
+          "distinctFrames": 127,
+          "samples": 127,
+          "minScore": 0.90326,
+          "edges": [
+            {
+              "region": "lower",
+              "frame": 12,
+              "pts": 0.521,
+              "packet": 0.521,
+              "deltaMs": 0.0
+            },
+            {
+              "region": "lower",
+              "frame": 108,
+              "pts": 4.521,
+              "packet": 4.521,
+              "deltaMs": 0.0
+            }
+          ]
+        }
+      ],
+      "mp4Repeat": {
+        "n": 16,
+        "dense": 8,
+        "simple": 8,
+        "baselineMax": 0,
+        "captionMin": 5527,
+        "firstSampleMaxMs": 152.954,
+        "positions": [
+          1.5657,
+          1.5448,
+          1.5389,
+          1.5395,
+          1.5413,
+          1.5509,
+          1.5511,
+          1.5456,
+          1.5413,
+          1.5448,
+          1.5389,
+          1.5395,
+          1.5413,
+          1.5448,
+          1.5389,
+          1.5395
+        ]
+      },
+      "binding": {
+        "libs": {
+          "libass.9.dylib": "e8ff12ceb9f03525b9a5e8065abf09c59048a28016a7aee490f28d2007ad4e63",
+          "libavcodec.62.dylib": "561de98748fd83463b74e6e422c8a64afab0b1197336f4431482c99b799b1dc1",
+          "libavfilter.11.dylib": "1b2ceb0651ecedd3665e46521c114296d33fcd4a88dad9aa89ae137caf8e2c0f",
+          "libavformat.62.dylib": "b9d31dc7bc8b183d8af92bfcecb5dc577baeeec9cee3e8ad272ab8dc9b5dc278",
+          "libavutil.60.dylib": "c39dfdd095c91542f0a4b66f1bac8c8b002bef7be8cb524cf2ceead73c0146f2",
+          "libfreetype.6.dylib": "eaaa3023388149dec1f30caf5328fbc5a38f5e7d1cfcdbe3820e8c4481b44959",
+          "libfribidi.0.dylib": "8f4dae8bd087f69b68b9d6d4b06d3a6376231433e90c0b8516863ebf80413adb",
+          "libharfbuzz.0.dylib": "399ca9502d10ddc63f68c9219cd623fe84953e9da1183938b756a646ca8625ed",
+          "libmpv.2.dylib": "f66aef303b7ab62a47d8c2e49ae51f5c24545d04f2703600207dcc119061328d",
+          "libplacebo.338.dylib": "7f78331d6b64652762f3914cb229d4bafe7e653250986ff237f2466ff4f0c235",
+          "libswresample.6.dylib": "e168f12cbe0dbb61fe9868746c3624e2f1f8e84651cb8853d1fd3dc297e712ba",
+          "libswscale.9.dylib": "36cfb66497074ca9a3f42487ecca60ba334a25c316ca88fc7740869b2ac5b3de"
+        },
+        "exe": "7ab3d2b7b31571e33cd522890cdabdd06908ce4725691f9b544fb405b3fe7812",
+        "tests": "clockASS clockSSA stateTransitions pausedFeedback routedSeeks extraSeeks longAudio repeatPausedMP4",
+        "hostSource": "cc119dd54fe6c5321cb42f2a2a79f38dbcfb9ba307e0981d38c195c32d6af4d4"
+      },
+      "method": {
+        "windowSeeks": "同源独立诊断进程中的窗口快捷键入口到首次播放重启。每轮 10 次前进及 10 次后退，检查目标、恢复位置和协调层状态。P95 采用最近秩。",
+        "pausedBitmaps": "暂停时通过窗口命令定位，比较旧值、操作后首张和稳定后控制器位图。只比较最终发生变化的像素。这是进程内位图构建时间，不含显示扫描或系统派发。",
+        "syncAfterCommands": "对播放中的同一视频做三轮定位、暂停并继续、切音轨。用 20 毫秒轮询确认状态，轮询时长不能充当操作首次可见的时间。用首次可用的稳态 avsync 及后续样本核算恢复和误差。",
+        "otherSeekChecks": "逐个样本按四个暂停位置或长音频边界定位后继续。音频再次暂停定位时重启事件可带旧位置，须结合实际暂停值和恢复后的位置判断。",
+        "subtitleEdges": "三轮 ASS 和三轮 SSA，分别从前缓冲区识别时间码及上下区域文字，按源视频逐帧时间戳和字幕包边界配对。早期亮点阈值 100 落在底图噪声内，复核使用 700，另对 200、400、1100 和 1300 做敏感性检查，得到的边界相同。误差指视频帧与对应字幕包的时间差。",
+        "mp4Repeat": "独立宿主内重复 16 次，8 次按既有的四组滑块请求时序重放，另 8 次从 4.3 秒直接跳回对应位置。每次先关闭字幕再定位和选轨，在约 150、330、780 和 1710 毫秒处读取固定区域的白色像素数。此前的失败仍单列。"
+      }
+    },
+    "extraChecks": {
+      "gap": {
+        "alias": "gap.mkv",
+        "lastBefore": 2.8329999999999997,
+        "firstAfter": 7,
+        "lastObserved": 11.75
+      },
+      "forged": "扩展名为 mp4，探测与实际播放均识别为 MP3。额外的 AVI 仅观察，出现两次加载，最终播放。",
+      "damagedSubtitle": "外挂 SRT、ASS、SSA 依次载入，损坏 SRT 被拒绝，原 SSA 与暂停位置保持，关闭字幕后恢复播放。英文错误全文通过独立无障碍值断言。",
+      "renamed": {
+        "session": "FMovedOne",
+        "firstSeekSeconds": 32.9919,
+        "explanation": "书签跟随原文件重命名。驱动期待出现缺失面板的假设不成立。"
+      },
+      "replacementCancel": "FResetCancel3 确认影响范围后取消并返回暂停。下一次选择不同身份的测试副本仍显示影响确认，确认替换后从零播放。",
+      "languageNote": "英文影响范围在单数时仍用 Playlists 和 entries，数字与操作含义准确。"
+    },
+    "mp4FirstFrames": {
+      "method": "1280 × 1200 前缓冲区，下半幅中央 60% 宽度，逐像素统计三个颜色通道均大于 215 的点。另对照同次窗口截图。",
+      "bright": {
+        "qualification-subtitle-frame-0004.png": 341,
+        "qualification-subtitle-frame-0006.png": 5868,
+        "qualification-subtitle-frame-0007.png": 5868,
+        "qualification-subtitle-frame-0008.png": 5868,
+        "qualification-subtitle-frame-0009.png": 5868
+      },
+      "anomaly": "FQTextTrack 暂停后界面和前缓冲区均未出现预期双行文字。E2Text1 与 E2Text2 各开关两次均可见，四张前缓冲区哈希完全相同。保留首次缺字现象，重复成功无法排除间歇性错误。"
+    }
+  },
+  "interpretation": {
+    "corpus": "正常播放一次核对状态、显示时长与引擎推进。首帧计时起点为归档发出加载请求，终点为首帧事件。重启事件只表明引擎重启。此处没有自动推断实际可听首响或正确画面的延迟。",
+    "errors": "从确认打开到读取领域错误，另列加载请求到读取错误。扩展名 mp4 的 42 字节非媒体与两份可识别容器的损坏输入单列。权限受限时从按播放到出现系统恢复面板单独计时。",
+    "outliers": "FLongRun 以归一化滑块定位 24 小时媒体，目标误差超设定容差。FullDay 遇到两个同名输入框。FDayRetry 采用精确校准并核对重启实际目标。FTrueMissing、FNoSourceCancel 在取消文件面板时错误地期待出现重试，实测返回暂停，取消缺失提示后才出现重试。FResetCancel 为驱动编译参数错误，FResetCancel2 未满足启动条件，修正后执行 FResetCancel3。E2Text3 和 E2TextLast 在启用 Xcode UI 自动化时超时，均未执行实际选轨。未计为通过。"
+  },
+  "inventory": "原始记录仅保存在物理机上。每行依次为测试别名、字节数、SHA-256。结果包行附带文件数，以相对路径排序，对每个文件拼接小写 SHA-256、两个空格、相对路径与换行，最后对拼接的 UTF-8 字节求 SHA-256。",
+  "artifacts": [
+    ["E2Text1.log", 47360, "45ffc868eee0b96c22b8d304dbabde2814bcf4538c8a868ada49577e8c87ccf0"],
+    ["E2Text1.xcresult", 252142, "e1c6b420b1f541e637b297838050c09a05f65580513aafabdfaf99c0c7456c6b", 29],
+    ["E2Text2.log", 45397, "4cfaf308f6ebda5911fd3e6d28d0825c291533d545b0d9c090cd2287a1fdde77"],
+    ["E2Text2.xcresult", 250965, "65f639462fdb853359507303112bfa58eb0cb53baed26c995a2dab1fcb41efec", 29],
+    ["E2Text3.log", 13325, "b547b8f94a58b0b683002c0e65b3cb9a421d1e2d288e0df1a151f04bc388e5ed"],
+    ["E2Text3.xcresult", 74229525, "7ceab4533dfb0a5948d279cdd87e1cfe20e34b5de4f5b06d466c370ee18175dd", 2109],
+    ["E2TextLast.log", 15252, "aff261ae6dec3adbd867c04db39df932bdf02848e30fbd973d1c2c082e36cc73"],
+    ["E2TextLast.xcresult", 73819903, "6666321ce3299973e0db12be8bc425aa6a65eb257ed69730a88cf3be4216173a", 2107],
+    ["FAudioA.log", 71184, "ed1b23bea259e68f67c6331f2c9566ed461e959891efe0293eae78ceead3f14d"],
+    ["FAudioA.xcresult", 424815, "0e74b340167bec2d7dbc81cebf2b8cb6856d26b0ac68f7f2c8b9c5633746bc51", 29],
+    ["FCancelRestore.log", 44239, "cdd01861bf38428d704dc004cb4610b3afa77d87976da12dfea70e90a3d90ab5"],
+    ["FCancelRestore.xcresult", 200137, "36241d098e965b29bcf563eb67d0110293acfd3c4464efb2cfb6f42bfa08f5eb", 29],
+    ["FDamaged.log", 46060, "380e538640b17a65b445ec956821ddc926b35545a2ea3a92c2079909a270b3d1"],
+    ["FDamaged.xcresult", 245037, "1c03c353fba1f58af5c8d43f6dc591a13bb531cbaf6d6292402dd12fb66bc735", 29],
+    ["FDayRetry.log", 146439, "bf7683dda0a9b9bc83fd03dce5f2cfc26689d10a2e02a8c6081695860ff39ba2"],
+    ["FDayRetry.xcresult", 664160, "dc7a80e9ddedeba93b8f36158cc63d6f5711d416cf2412eda0ff8081b3ef5bb7", 29],
+    ["FErrorPlayback.log", 44248, "54ea3b2e4d5470cbadc1b1c29e608da8e7d88641bd03584950bab3c8e4e7edd7"],
+    ["FErrorPlayback.xcresult", 233442, "42f74cc26990c390124463c0eade97db2bf5eff0ea69252ed029054280d36ff2", 29],
+    ["FFollowCopy.log", 22637, "c2b51a99bd3324992fe8f121957ddcbc36a2bbe2e18ad885c917054237aab824"],
+    ["FFollowCopy.xcresult", 85083, "c86d1732115988cd3ccdcabb6d84f7a471e09861ae4902e69d169d8d89a7a52e", 29],
+    ["FInspectReentry.log", 47234, "3b6b45b971dcd6fa401bb794707a61f944b9b3f4ad3d42ddfdd1f8966efa5a5a"],
+    ["FInspectReentry.xcresult", 37285, "7d446454820240b14d3ca6ff90349e2367a271da0247165ea94efc790fb2e4dc", 29],
+    ["FKeysOne.log", 63329, "841efdb0cc516eccf305ae069edef6da939c13d3fcb52950c9c67f68d4b02b88"],
+    ["FKeysOne.xcresult", 298803, "c5f6ee32286adbd650caea6ce47a4f391f3c694032b4572435e8e7c1e3e0ec27", 29],
+    ["FLangCN.log", 51885, "61e875d250d3351ca2f81be81608d285b571960094a334b9a9165bf9201560ef"],
+    ["FLangCN.xcresult", 284574, "fadadb75edbf79cd31cbc63f1891f345a95eb5b7a65ef965d9d2b56528ee6dd7", 29],
+    ["FLangEN.log", 53527, "9a63bd05947c6dfa34b979632310f7f95a59f6993b9e3bae93245e23768856e5"],
+    ["FLangEN.xcresult", 306199, "73ce7380570375af84a93a377efb6d301efa843397ec21229499717fb86a6108", 29],
+    ["FLongRun.log", 52031, "36aedb103ccb7ce8af1910c9dc34aa02c954fbe9c1af122a1a19c75299086a81"],
+    ["FLongRun.xcresult", 74947176, "7f5101f5e76b270d68d908d8609e33534dc1543108457195ac7c15e22fa0594a", 2109],
+    ["FMovedOne.log", 18051, "ef9e957b3be3514785b2815168d36b65fd81afb4d136ec0364d27239fcc040a9"],
+    ["FMovedOne.xcresult", 72867190, "bf1cff64e57aab8cf597da9a08c1edeb79a273ff59a555e8b876a4c67c4bf1b6", 2101],
+    ["FNewCopy.log", 33623, "682ff88b66d61b4bbaea6c0e0f53776c898d1e3bcb903f3f2cdaef3551feaa2b"],
+    ["FNewCopy.xcresult", 155621, "d39da4f71a6e46cf17df8ed7c47ccc53b4248d16f1278778b65a9c29eff8a19a", 29],
+    ["FNoSourceCancel.log", 23820, "d273b982104c93af28892e3b152c1406fca58fa5162dfb5334f6682fdc6f37a2"],
+    ["FNoSourceCancel.xcresult", 74420945, "28e86f8d16f03b7474d4b01b840578da632ec1b67184104d7837200fa66cb7e4", 2099],
+    ["FOutageSave.log", 31764, "c674e41f188b4deb75fb41d614d0015ff9b1a942b8a4aac6a21e3e3e920e9904"],
+    ["FOutageSave.xcresult", 140490, "1d3949a12ff9da3900b979a01106885bfadecccb82fa13d4f618ce73de454027", 29],
+    ["FQAAccess.log", 36149, "a0830d78fe7842fb6f907246954fa220194763b7a6be98ea2ee5d74170cd8d7e"],
+    ["FQAAccess.xcresult", 141922, "ee846633bf0b0cf57d8bc9552ac6c90088787003b0ca5b031a2000da1e5047be", 29],
+    ["FQAssLayers.log", 40846, "980d1529bfb406f1669dca5c22c1e1cac673f24a28cdf7484b7d2a2ba1ea15ff"],
+    ["FQAssLayers.xcresult", 217168, "ce88f84c4f76ffd613a274faf2ae6bdaa115ff8ea36794144ccc4204efa2bbe0", 29],
+    ["FQEmbedded.log", 40751, "95dd01fc502fb115bc0104400fbe113155bffb5b89c85d2431c00461c3549455"],
+    ["FQEmbedded.xcresult", 217002, "06a0a106a979bdcb1cbc46d0bc631aa6583cbd42055bde2c62e0c0329fc30f67", 29],
+    ["FQGraphics.log", 36494, "d29e91c3ba2d5448078d848042a8cd22fc2785bd90351725571cbc2aaa930881"],
+    ["FQGraphics.xcresult", 184519, "ecb45072e9988e2a706f1ff16cdcbd3ae91545cb7eb64697f0a4fdf8b3a55c63", 29],
+    ["FQMultiAudio.log", 41064, "e50263f1a9e58d6814bb4d6c0525d30926f380c03eefa04ecbe9b730b92435a1"],
+    ["FQMultiAudio.xcresult", 218419, "a0cdb6f1b41e4f2476117fd815f396c96acdc5fcf619456a6ee62fc3fcead1b4", 29],
+    ["FQSidecars.log", 69794, "41059bd44a86edb628579249ac8a30db4d49208a7a226e38f3cfba11bf8d1132"],
+    ["FQSidecars.xcresult", 382320, "a6cad947c1030354512ba329fa2b0a467166612dc2d0a7e80c696dfdd5607827", 29],
+    ["FQTextTrack.log", 36469, "8568c883858b89ca3ad25b16d71a26fb3ad216922d2512fbfed5face81e48580"],
+    ["FQTextTrack.xcresult", 183805, "461d416bfa527c76b4c3e9a0cabed93ee2e503ff15d01ba4fd656bcb98329289", 29],
+    ["FRegrantOne.log", 28550, "10f8e008308ca532a1f4a62940f0f470d03e8d2bfbca352ac9a84dae48ad375d"],
+    ["FRegrantOne.xcresult", 124322, "863f9c5e62adb6d8ff5b391ac148bc0d39442287bb596fec32698fb605dea70d", 29],
+    ["FRegrantTwo.log", 29691, "f4f25eabe6d5f8b0f15565cb38e8311fddacbd925658f21e99b11b37404182b6"],
+    ["FRegrantTwo.xcresult", 133533, "f40e78e9451fbe7174daa67d24e0a24a10522858c8a0ff4951e3598a5b0c8f05", 29],
+    ["FResetCancel.log", 27604, "12c34ee41bcf02715937790fc416e3614da3cc61b90c4e38c2060322e45e803a"],
+    ["FResetCancel.xcresult", 8784, "db22a04699390e9850e1521a100dff71976bb7dcf2a7e034ddc566d2d38b6760", 17],
+    ["FResetCancel2.log", 46351, "ac3ca26e77c51c2834211e05675eb4ab03bc6a6c20f8edba212636d7f853aa6c"],
+    ["FResetCancel2.xcresult", 73635663, "d953249f8e710196c8c76a7fa184a0240faccdd25d1af4bc67f03174b2b65f51", 2087],
+    ["FResetCancel3.log", 51033, "6c94ae03ba266190909106340a9b4fe514fb042bc51c7881b46d70836c2973c6"],
+    ["FResetCancel3.xcresult", 71554, "5f5cdd80170080c8f07b67669e7f57f3441365bd8b25627e9f3bf045c4161f82", 29],
+    ["FSeek1.log", 41681, "a44d381de41b9c53c4a773eb72634f3d61bcee9949b96489be032fcba78f3929"],
+    ["FSeek1.xcresult", 152686, "4270a908bbf5f87176a762e8245eb3ded8454ce4673b15faf5447aea85c9cbda", 29],
+    ["FSeek2.log", 41717, "6ea6424fb5daa574a186f5635d8c159ececde96191201fd1bebcb11df0d0fd40"],
+    ["FSeek2.xcresult", 150862, "ed78438b28652b5c4e34ae8d3f3166eec40cfa9ec3d18f213e38d61e47b26405", 29],
+    ["FSeek3.log", 41796, "bf9fe5bb3146776ed9b5fc71362ae061aab8cb812cc22d31ac439c34ebfa3edf"],
+    ["FSeek3.xcresult", 151282, "3ff24abb5abee08730cae5f496c5872d5e2321a62d7efa6c6d5e355990f31506", 29],
+    ["FStartupOne.log", 22633, "a5211c33fbbd8929c61d3cc970be0085ba1fec8c6e82eda72dd3564dd1c5291c"],
+    ["FStartupOne.xcresult", 85177, "f0fad9aee507a4859359fb94aae256f178e06ceb3816c6e05126fda90b82a4d3", 29],
+    ["FStartupTwo.log", 22628, "86548408e1db040b89043b144c69497d986329e3cb1cc961dab73f19feb89ea5"],
+    ["FStartupTwo.xcresult", 85505, "0209105bf563a506f1a497a2481fa7702cbe1e9097a250d8aff2836146ce00cb", 29],
+    ["FTrueMissing.log", 66260, "1103388d7d9421a1acffaf005df3987409c4d80065d4ade3d73c0f509d6ebe5e"],
+    ["FTrueMissing.xcresult", 75947451, "b703ded45e2c61e37bad4030d87d5b54ac8660ae18ab7c38f6e8abff8b201c3a", 2119],
+    ["FUnsupported.log", 59390, "9cbace78f42aef47ac90f74838875a50d323b37779da8681af1dc70c4ea5591a"],
+    ["FUnsupported.xcresult", 340767, "9d27cc724496f723cd0f99ca34978b92d8ebd50a6a0609357192c78f4d2271c2", 29],
+    ["FVerifyRenamed.log", 24580, "f87d3c5717cceb930042f99e3e3bc088b7960744b5b01dc79691d6870f204c01"],
+    ["FVerifyRenamed.xcresult", 86107, "e201db2a32f6f1aa614b61138b014aa0ce8ec3b1ce0bce32befaf6aa22d20a93", 29],
+    ["FVideoA.log", 64335, "a756786cc7124da2143f5535c1a4db20efa44cda046e9893e99532d672855094"],
+    ["FVideoA.xcresult", 377962, "e2805ebfdcf2375afee084c46eb9a5ed22ada92d9e727ff67ba329dfc5b68cd9", 29],
+    ["FVideoB.log", 64370, "72054fc05ce7bb0bdd8a103acd2a15b45f1c11d598021678a06f8dd9e77ca06c"],
+    ["FVideoB.xcresult", 383258, "3320b98d819e420854c10f2c1feaa74af71004de29c6ac4ea79a6b1d41d9ea8e", 29],
+    ["FVideoC.log", 64361, "05499de98d4b9cb5e8bbe5dc108b4d6c0c34549e2f61074ef6d1e7566a244a1f"],
+    ["FVideoC.xcresult", 378724, "1d8ba22786a417d36e137b3fd9056a773752a6b6283dfe35544d3f2b7fa7cd3b", 29],
+    ["FullDay.log", 52128, "50ff8102c5a0ccac38e8219e6fc0b4a11a7abdbfd5b879c4c25e42eca3686831"],
+    ["FullDay.xcresult", 75198199, "6160e046cf3ad5083a5fa5210074a41b82d1b644fa7984106e049b96f7e0a484", 2115],
+    ["archive/application.xcresult", 201587, "c83c76a02110ad295c195aaee49e08c82f74260fe4297e6d9c81b67bc3cf708b", 179],
+    ["archive/candidate-record.json", 1962, "2d994d563d831937b7c41a9f2a595f7eb203edc6082d40b94f964cf9da1df8d9"],
+    ["archive/dynamic-closure.sha256", 3448, "181dd876bfcedd57e8dc6cb9a333e55fe7fe752d43d0d64eb37c982e43e2fe53"],
+    ["archive/entitlements.plist", 360, "7b1ca5a8d1fde69bcb25bb91eb9aac948495a959cb1bfa1d4f5d7228d4e919d1"],
+    ["build/build5.log", 1422079, "381c339d6d693575adde52cd02e511fdbdb0d5e35fc6e8a48f309782ca32ba0b"],
+    ["build/closure-prior.sha256", 1024, "c7507571077c14f863623c1a6dcc958809c4b21d7e34d4adbf52223f2a5c6044"],
+    ["build/engine-finalengine.log", 1903868, "442c39a806ac0d4c8de9e1cf1776f9f9f59217a602e0e87d672611eb3c3bdaf5"],
+    ["build/engine-firstengine.log", 1903880, "75d6f80f757308c0c82a9e6383bf960058b61d2dd9782b0b5c2b7f6594c134e0"],
+    ["build/finalengine-closure.sha256", 1024, "aa47181e6f8e91081b816582f73cc046f91f708f4ed9f7cea81f2211bdba739e"],
+    ["build/firstengine-closure.sha256", 1024, "aa47181e6f8e91081b816582f73cc046f91f708f4ed9f7cea81f2211bdba739e"],
+    ["build/frameRed.log", 512244, "0f4e3b3097065d74b76a582d184316e61b3dd399a5618bbedbc63853c934f957"],
+    ["build/frameRestartRed.log", 437831, "8cda1248641161d3f5de0bc1a359ef0cc6b3ba03582081af59c6af86d71c71b1"],
+    ["build/framesFinal.log", 119095, "0e7714e814e4d99abe5645a28d1518c962ac59d9d540891cc2d5d3a31d0fec5b"],
+    ["build/layoutgreen1.log", 55419, "48d6bb6fdcd3ec0e27f25f33295ddc00328107c85c0c3e9ced6e247af24926cc"],
+    ["build/layoutred1.log", 48554, "403b7990a8604c7fe7fa6ba23fd293cc0dac33dec9358b95cffc61d433fd846a"],
+    ["build/noticeBroader.log", 781206, "09bbcfc60c51908387b3a457ccafbeb36628baeba81b5bfaf982c6c8dfb4c8e4"],
+    ["build/noticeGreen.log", 461848, "e59e698a8156daecc887c979cf9bb6ec7672ea3c773f9cda824cac2cd9f60de0"],
+    ["build/noticeRed.log", 450040, "662980ab2320fb811838333fe8f5903f79f749eff9436ded7531b0bbff2054ab"],
+    ["build/originalRed2.log", 512655, "c3298a899e235fe4bc2754732e0a1aa08e82c72998c83312d85a8d8f7bf2a110"],
+    ["build/staleRed.log", 102261, "8ec0a062a3c906753271cae152f32cc5ca466152b930d0b078341004fcf02a9f"],
+    ["build/targetGreen.log", 509186, "17065468414dcd093b63e850bca9a891e81daf742e681e2b5a41fa8a58981349"],
+    ["exitFLongRun.log", 19911, "44dbbe9542157fe155efcb9123dcb63d4177a41a69cca2f4c98b439551ae4f54"],
+    ["exitFLongRun.xcresult", 38586, "d337c61750e460824e83eaac1563c86ae6b3607515c5291db8f72b5a02643df4", 29],
+    ["exitFNoSource.log", 19961, "1affde1e1f855b46ca175385ac64631850e025fdddc8262902e71142afdacffa"],
+    ["exitFNoSource.xcresult", 39457, "498eff84263cf815bda3acf2653012e16977b45850e3ab0233c8c2e72a5183ee", 29],
+    ["exitFullDay.log", 19908, "b8e71b3a8edcca9fcf8e6dc05dc02f8f3a268a990e66b840b3e1f6aebe6c4106"],
+    ["exitFullDay.xcresult", 38446, "da74da60b3471ca5437763da7d2cf1c89504f81c9d64e45698edc93e3a8e6333", 29],
+    ["exitMovedOne.log", 19958, "fc3a9fac86c13ea57ce433e360e593463d254b843bd67872077fe09a7fac4d45"],
+    ["exitMovedOne.xcresult", 39124, "7ebd94a0a5e2698a7f9077594ff1ec7649990811c68e8fea7405d72470859dcd", 29],
+    ["final5Layout.log", 52108, "616354f3d850f34b64627d6d9e16cb3c186552b4743b9ca3c5ecc372422934ed"],
+    ["final5Layout.xcresult", 69330, "dac061f801c2f490bbfb5e4d587aed45ae5daa23926501b9d68ebf50f4214869", 31],
+    ["host/DiagnosticMain.swift", 22062, "cc119dd54fe6c5321cb42f2a2a79f38dbcfb9ba307e0981d38c195c32d6af4d4"],
+    ["host/LongAudio-timing.json", 495, "868229db41ba71522be875781bb02af886ca92859a107f4bba6a20ca0efa869d"],
+    ["host/LongAudio.jsonl", 7874, "9d937d9d38589356e3d409806edc914c90d381b4dfb27832aac79daf3433dcfc"],
+    ["host/LongGOP-timing.json", 627, "e90dced3f31b0231e472d8ccb91ef571a78ff3c4900fe92dbc3b19fbd70b806b"],
+    ["host/LongGOP.jsonl", 5749, "1c20fa9eec9f55da1b82038b78da0e6c2918fbd0d884f89dcf48614252f021d1"],
+    ["host/Main10-timing.json", 650, "82c7e08cfc1accf49baed3f5e9be68e7d94d9da1d379c81bea11a0ef30f21679"],
+    ["host/Main10.jsonl", 6047, "bfd74d10d0d4d3a6235eecf73e2b8926ac39c8c6904a7d7ab642cea78d0f17b9"],
+    ["host/Rate-timing.json", 644, "44f2c65abf73d3ef473165ddfe95049214a9043b6a9fba6d83b36cecb705f1a1"],
+    ["host/Rate.jsonl", 6171, "ef0090305e4eb7f472bf54e308979b722bd94289c9ef9c89d401c607c4b6dc1c"],
+    ["host/Sixty-timing.json", 647, "52706890e80d517a2e684a8f287030e61b1420eeafb706101a00d4a4f4a54c6d"],
+    ["host/Sixty.jsonl", 6220, "5800b75db56742d8225e76980545b73520a6587e01ad41273dd5b8451075a21a"],
+    ["host/VFR-timing.json", 650, "fa51db114b41746eaaed4046688ce872e2fe2a3d41dc12b3b37d808cc324fea8"],
+    ["host/VFR.jsonl", 6040, "32048f1b864394534b6c33f60100b8d1604c22786bb5fce2a50e373fd14c1963"],
+    ["host/avTransition.json", 652, "2c7be0641d1ea5b52b53163b3f84ceb8e85b7063c9208b2ad60eb61aff752c31"],
+    ["host/avTransition.jsonl", 14188, "1c15967337835d419cf7d757a435f0976766870e5bda56fa9247335548ea4fac"],
+    ["host/feedback.json", 1039, "406dcb5482b1df4a7096cd70ee51efb15691548d962e0e03c10e7b08416cd797"],
+    ["host/inProcess-result.txt", 154, "1f5e274a73157acacfe13fc526dfa7937e48a8d10ff71fdc136e094f7c597fce"],
+    ["host/inProcess.txt", 98, "78cb9fcd62dc967b861b1b7c1de8e9247b8a70960bd5779f65c4e36b5014bf3b"],
+    ["host/profileE2Text1.json", 6206, "d1c7ab454baa17575d4d356d0b947b5136a7fa732b56fa74e9ca0449df1b4ffe"],
+    ["host/profileE2Text2.json", 5595, "529502cef433e949aada539bbc76779f43734813df92710fc1204ac1c32f5e09"],
+    ["host/profileFQTextTrack.json", 6046, "806d602ad6135dbf7541a34b203cf85d0277df4e01078e4b892526e16a7d40e2"],
+    ["host/profileQTextTrack.json", 6374, "042d9e52a52923c7cb10abc3626ac000703b59f21617878021fca273cf908a00"],
+    ["host/qualification-subtitle-frame-0001.png", 612029, "b175d7a3ee82d8d54ba9012329f5f3c99a4244fb77f8fbf5795fcc7977232e14"],
+    ["host/qualification-subtitle-frame-0002.png", 612029, "b175d7a3ee82d8d54ba9012329f5f3c99a4244fb77f8fbf5795fcc7977232e14"],
+    ["host/qualification-subtitle-frame-0003.png", 841934, "9469db52d567358e96edd4ab0aa9bfb3e425ac839335e5f739b8024d829f80af"],
+    ["host/qualification-subtitle-frame-0004.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["host/qualification-subtitle-frame-0005.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["host/qualification-subtitle-frame-0006.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["host/qualification-subtitle-frame-0007.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["host/qualification-subtitle-frame-0008.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["host/qualification-subtitle-frame-0009.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["host/qualification-subtitle-frame-0010.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["host/qualification-subtitle-frame-0011.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["host/qualification-subtitle-frame-0012.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["host/qualification-subtitle-frame-0013.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["host/qualification-subtitle-frame-0014.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["host/qualification-subtitle-frame-0015.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["host/qualification-subtitle-frame-0016.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["host/qualification-subtitle-frame-0017.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["host/qualification-subtitle-frame-0018.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["host/qualification-subtitle-frame-0019.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["host/sizedBar3-0-fast.png", 51274, "4297f8b8e3dd3678e1ce34004df6570fe8540f5280f24099b32320f7f1c57a19"],
+    ["host/sizedBar3-0-prior.png", 51154, "9d334db0ae254f01820841d5bc60368b6225c6509bfa4a55e2ced83982b1757d"],
+    ["host/sizedBar3-0-settled.png", 51274, "4297f8b8e3dd3678e1ce34004df6570fe8540f5280f24099b32320f7f1c57a19"],
+    ["host/sizedBar3-1-fast.png", 51154, "9d334db0ae254f01820841d5bc60368b6225c6509bfa4a55e2ced83982b1757d"],
+    ["host/sizedBar3-1-prior.png", 51274, "4297f8b8e3dd3678e1ce34004df6570fe8540f5280f24099b32320f7f1c57a19"],
+    ["host/sizedBar3-1-settled.png", 51154, "9d334db0ae254f01820841d5bc60368b6225c6509bfa4a55e2ced83982b1757d"],
+    ["host/sizedBar3-2-fast.png", 51079, "0d7c2eb5bd73930f2e7eef7041d192f92d9386d6c48fc00cf45f75fcf5f2e927"],
+    ["host/sizedBar3-2-prior.png", 51326, "8eb2dc1294173149dd0fec48313618e9de612dbfb616cb0c0a90debfc7218d96"],
+    ["host/sizedBar3-2-settled.png", 51079, "0d7c2eb5bd73930f2e7eef7041d192f92d9386d6c48fc00cf45f75fcf5f2e927"],
+    ["host/sizedBar3-3-fast.png", 51326, "8eb2dc1294173149dd0fec48313618e9de612dbfb616cb0c0a90debfc7218d96"],
+    ["host/sizedBar3-3-prior.png", 51079, "0d7c2eb5bd73930f2e7eef7041d192f92d9386d6c48fc00cf45f75fcf5f2e927"],
+    ["host/sizedBar3-3-settled.png", 51326, "8eb2dc1294173149dd0fec48313618e9de612dbfb616cb0c0a90debfc7218d96"],
+    ["host/sizedBar3-4-fast.png", 50472, "64b8bb8485f3ddbecd8efce79a5b0dc3040845b3d14e02609b1f13d385564d22"],
+    ["host/sizedBar3-4-prior.png", 50724, "3cee3d7880056b828a869978d4af28159c1a560fb5f9bea1f3728b957a69a6e6"],
+    ["host/sizedBar3-4-settled.png", 50472, "64b8bb8485f3ddbecd8efce79a5b0dc3040845b3d14e02609b1f13d385564d22"],
+    ["host/sizedBar3-5-fast.png", 50724, "3cee3d7880056b828a869978d4af28159c1a560fb5f9bea1f3728b957a69a6e6"],
+    ["host/sizedBar3-5-prior.png", 50472, "64b8bb8485f3ddbecd8efce79a5b0dc3040845b3d14e02609b1f13d385564d22"],
+    ["host/sizedBar3-5-settled.png", 50724, "3cee3d7880056b828a869978d4af28159c1a560fb5f9bea1f3728b957a69a6e6"],
+    ["host/sizedBar3-timing.json", 744, "9a13364e77f198ea8bacbae700ba885f28403c5c41e945018519daf0f0f71e21"],
+    ["host/sizedBar3.jsonl", 8279, "c03e6eb93b6bd7798e474e0ca93c2b0d9f65404ab8e5036b1936431504d67789"],
+    ["host/sizedWindow-timing.json", 10162, "317707c79ab86e15426dc62c61d4a9273b7601248169dc96a4af528d7cf888c9"],
+    ["host/sizedWindow.jsonl", 124191, "64f6b6a5f06cf0635a4dda9b7ec893acabc09d1291126c5088a34e3239a6bd69"],
+    ["host/subClockASS.json", 22532, "0a0143b129ca03eeb5235b25ed9f14672871a7aa14de7433ff848ef8992d10cf"],
+    ["host/subClockASS.jsonl", 18324, "4e88079902e2eae0374b7ad57121386f378ced8a064accf2eab742c34a1b755c"],
+    ["host/subClockASS.matched.json", 35554, "394db5e14d92bb59127a1d1835684908b08b4f047ac22cf3e7ba79cf4f13ce98"],
+    ["host/subClockASS.rgba", 3096576, "045cc5389ead8cc4992779c4279360e1964a9d82bc186177e2f383aa639a016b"],
+    ["host/subClockASS.timing.json", 6145, "41f547aa9f3f2e704379dc453ac872f42604746dc9cd3e82fbd831682bea54f8"],
+    ["host/subClockSSA.json", 21875, "c188d4ac118d8f23955ae1e27f894fea6e5328d5b4012fe62a89bbd827413021"],
+    ["host/subClockSSA.jsonl", 18041, "f65c97acf1ebde46fea2dc304f7f864970bd798b9079b74f47479c23a35c6993"],
+    ["host/subClockSSA.matched.json", 34897, "f11472d38c04ae6cdf61796cd4a651dbe31a66a998190b2ced9f805f5d0b6264"],
+    ["host/subClockSSA.rgba", 3096576, "045cc5389ead8cc4992779c4279360e1964a9d82bc186177e2f383aa639a016b"],
+    ["host/subClockSSA.timing.json", 3884, "4ee38743420d53c4f606d81cfad25d74caae31c6f03f370b0bb27f71e3e74ba0"],
+    ["host/switchMP4first.json", 2042, "cc1f071bfbd87548d698e14416374737ec3dd00de6453b351247904c9fd3b209"],
+    ["host/switchMP4first.jsonl", 331579, "dba706d8bb61db6d36903efd432351c72fc14b55e4a47861e9932614d1e7707b"],
+    ["host/trial.txt", 5, "a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e"],
+    ["nestedFresh.log", 47316, "afe50447ac913302d087f44117e14a2669fe4e8c239f07e44106b42ae45d533b"],
+    ["nestedFresh.xcresult", 48145, "c8ba7c2e0d04c1c9b9ef3799dde303c7e58b1d378e96f6df34b076fb733955cb", 29],
+    ["runner/ArchiveUI-next.swift", 52624, "f5752787f31da0684797eb2e7afaeeb46b5ee5b16d9a537c8d6f37e210368fdf"],
+    ["runner/ArchiveUI-replace.swift", 55606, "cf5687c90005d35ec404ee9d10a65528e1972ad999d424492a81560a9d1f7467"],
+    ["runner/ArchiveUI-second5.swift", 44336, "680a25b6a21fc271b036b2eb6b6899462b051cfd824f27ac91890142f5f1d87d"],
+    ["runner/ArchiveUI.swift", 43563, "4bbddb48766d0912b6237d0c11bf39d7e32a492dc46673de757e142afd61a155"],
+    ["runner/init-en.png", 669691, "3333ed1e9c87397f56c7f1d7f71215d873d1b3dd704d098c4269fd3a5c40691c"],
+    ["runner/init-en.txt", 4612, "17f99750791781100b5df933770fe293e8dd1648459da6c44b402fb2b13a033b"],
+    ["runner/init-zh-Hans.png", 664722, "4e22c812db43b6de6bcffc3495416237c6c6416839e5b80131dc018af11c888d"],
+    ["runner/init-zh-Hans.txt", 4636, "a5f4b46f815a200908f75b6aed45a33b17554906fc9b79d06a4d0e5edeac5f20"],
+    ["runner/ui.zsh", 1486, "275134d743edde4b18b97654c1287bdfef3421f1134d3b76e8ae615ee2838afc"],
+    ["startPermission5.log", 21024, "d7aa7d493beb89c1d794a9a79aab10c2f9ebfdb6aa686a7056d387fa4498cb6b"],
+    ["startPermission5.xcresult", 45220, "40696a05ea4acefaf862566f592ac5f9e73818a753dc1bc90a4e58560b22bb1b", 29],
+    ["tools/TimeChecks.swift", 5348, "90e4f9ae7441d003f04ad5efbe93931c125b4ac7fe43111c8081970c83a2e35d"],
+    ["tools/auditUI5.py", 4291, "00f79cfecc0b07ffea2840ccbba17eba2aca7d62d1be80608b763d0b38dac967"],
+    ["tools/batches-prior.py", 4267, "e8c2213c19c86992d533b2b62b95792e80d8b0d9d1e1d1a66fa3720e87c3e53f"],
+    ["tools/batches.py", 6069, "1c6c336482c35a99e7d1c8ba71dc3d9088c4af158a8c8968e2d7d1b7be1be42f"],
+    ["tools/clock5.log", 1187, "4ba9bf7ac390d43381b2a7b3ff971bd444221921aa5afdfcad1556c17f8876db"],
+    ["tools/digestsFinal.py", 7564, "f87d8f2e77d5546081dc5f817097409228af43ee9e05f2c1f3f7757fbf2091ea"],
+    ["tools/extra.json", 687, "a545ffc05f644029769e35366a3a6df0148f964033dde3b9f4ad85febd681a1a"],
+    ["tools/feedback.swift", 1944, "2c192414180f5446571d6a2997ea59e1309b06ac717c0b1df2c5e7c88f404c7a"],
+    ["tools/hostlibs.py", 1245, "7a6563af97ccf7bd60d6c9ab3c7b3390cedf0a013d1fb812a2461a537709662b"],
+    ["tools/inputs.json", 32662, "a131949fb950176d80795aad00de7a304bdff9e892d563a8b1754994a00c002d"],
+    ["tools/internalTime5-binding.json", 1424, "ba8f821bbd5b3934a34f02ec728592494f383c1d04c44093824ac65df19999e6"],
+    ["tools/internalTime5-results.txt", 154, "1f5e274a73157acacfe13fc526dfa7937e48a8d10ff71fdc136e094f7c597fce"],
+    ["tools/internalTime5.log", 10619, "bcc9b3598c355c0ce9a472a9b1d591f8e51c49cdfbc8101d28bea41e72a7aa6a"],
+    ["tools/mac5.py", 4850, "e8258959cc1c905f27c24fa103754117b2877e8344a0ed2c55aa36b0b21837aa"],
+    ["tools/matcher.c", 1307, "dd6b2b16a2219eac733e73c7670f933975f399bbdb7031a65cc79f330cc8299e"],
+    ["tools/media5.py", 2955, "f7ef0fac3cbf963b26ee6c30ec02b45062261e811f965fe11dbbe516ca809c13"],
+    ["tools/meterFinal.py", 3583, "9e9bf5ef13af891da4865f134a65fd02955f06ac2d55ef9d6678005dd2c4979e"],
+    ["tools/movCheck.swift", 3149, "4158b2d4aea420c02db1bef83c28b86cbd032ad2cef76a5e2f7a914d50b20e20"],
+    ["tools/mpax", 141544, "a1e9ae448e62f93794c255645bbf7d6d00460842ab1f4806cfea7530375b6480"],
+    ["tools/mpax.swift", 13607, "1935570a8fe9da7b0f6d6958f8c33716d131ed828a59e5e352fdc17e3ba84d40"],
+    ["tools/pixels", 56808, "08b1f5f3b796ce7e66df43637c4fa5e12fd6d72229368a99201bfc2fba2585e1"],
+    ["tools/pixels.swift", 919, "5741cbca0c9d1147806b3059896c63768b78343ef9233d0912cc2296789f743c"],
+    ["tools/pub5u.py", 8423, "3947a8a88ec52c5e52a6a524207119c8209529d7bdbdcd39af8d04c83e97f839"],
+    ["tools/report5UI.py", 8455, "358d0a35f066461fd3cd028d7418551d21077c74f3a24af57dfd29d5b16cea3e"],
+    ["tools/restoreVoice.swift", 648, "6cf1032cd2caa9c5fa7b3f9f53f0df0759c7d8f26bba040137007521e0a5a6bb"],
+    ["tools/seeks5.py", 1773, "fe406cc5945d03d1d29038e034309dbd8b2369938b5c2d868d76e3093c2f926d"],
+    ["tools/self5a.log", 293536, "473472f78d8d392fde19932a6ec91c54fd6b8fa8a0fd0843e1b70f9916bee069"],
+    ["tools/stamps-strict.rgba", 1169280, "d1da5647176eba2d577d92c97a7324247f2142733c657eaae17acd9f6985e66f"],
+    ["tools/timings5.py", 5148, "20382d5a561c312243ca8b39e011efe22672f943f59efbc04b49fef71d22d348"],
+    ["tools/voCheck.py", 1492, "35583ce4480e68551bef7f800da4552f84a12216bbbf116a8bb51e759be44607"],
+    ["ui/E2Text1/E2Text1-2.png", 1345826, "917119488e7c19036c5718af5da48bb18e1472a27313fda40e0c804e6b9e1319"],
+    ["ui/E2Text1/E2Text1-2.txt", 7065, "55950ddb01aec99f723c887dc2bc9d852b76acd36c0cb47428b4bedb2d917fee"],
+    ["ui/E2Text1/E2Text1-3.png", 1333139, "64a8e1ea440c285c118766c1d507f1012fc0633ab87d7cd45967d3a10003d8d2"],
+    ["ui/E2Text1/E2Text1-3.txt", 7058, "97978e469085b3a1635a861249852cbbbaaecb4f241a75ab7e9f5091e5fb0fe0"],
+    ["ui/E2Text1/E2Text1-4.png", 1345826, "917119488e7c19036c5718af5da48bb18e1472a27313fda40e0c804e6b9e1319"],
+    ["ui/E2Text1/E2Text1-4.txt", 7065, "8ac67c2a2bcc19b3a917cd390d309d5fd2c808a2cf3340f365c84b05ce8a8c49"],
+    ["ui/E2Text1/E2Text1-5.png", 1333139, "64a8e1ea440c285c118766c1d507f1012fc0633ab87d7cd45967d3a10003d8d2"],
+    ["ui/E2Text1/E2Text1-5.txt", 7058, "be836c415a07588ae1a8f0538d195f6e65ee1f47281ff026d8b053bf83ef3d8f"],
+    ["ui/E2Text1/E2Text1-origin.png", 1388261, "91ddc9d6bde5ef3c55eaabc98dbe8899ead30c3d8b16bddc51440f33b3c74c4b"],
+    ["ui/E2Text1/E2Text1-origin.txt", 7067, "6006f3a90290837d50a98c41801db9ef3abdd904352f7d086afbe75488d0ebd6"],
+    ["ui/E2Text1/E2Text1-resume.txt", 6999, "da3e61ac252cdb644c47654b4c6f1ceabdddd0d6d7167bd544971f04542e7786"],
+    ["ui/E2Text1/config.json", 373, "da0a3c0b2168b1b530d4a4cc555db92193191eff97610bfd37aecaff878cf25c"],
+    ["ui/E2Text1/events.jsonl", 49214, "97fbc254e1331da47767a074e651d65e3f321f0fb1a1830819e5304f4aa8ff60"],
+    ["ui/E2Text1/qualification-subtitle-frame-0006.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["ui/E2Text1/qualification-subtitle-frame-0007.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["ui/E2Text2/E2Text2-2.png", 1345832, "11dbc66e6d561cd79b014866005e7a4a7e63fb7fd31cd9cc5648bf28cd77ca3a"],
+    ["ui/E2Text2/E2Text2-2.txt", 7065, "186dc7b284bc04bfeccf6714337b201638f4200a29278aff6bd5567102a194b0"],
+    ["ui/E2Text2/E2Text2-3.png", 1333359, "b4d742aea3dedc9d6d2f63030719ba6815ecb8e71db7600671b7e04cd6136e69"],
+    ["ui/E2Text2/E2Text2-3.txt", 7058, "f16732db3b443d72acaf91e8baa96b6904d6c268b6930695ec9528a1c4604f86"],
+    ["ui/E2Text2/E2Text2-4.png", 1345832, "11dbc66e6d561cd79b014866005e7a4a7e63fb7fd31cd9cc5648bf28cd77ca3a"],
+    ["ui/E2Text2/E2Text2-4.txt", 7065, "6f24ba532cd9f97ffa3e10678a286eb699fc2f5d72abfe8b9015cf5c75c22145"],
+    ["ui/E2Text2/E2Text2-5.png", 1333359, "b4d742aea3dedc9d6d2f63030719ba6815ecb8e71db7600671b7e04cd6136e69"],
+    ["ui/E2Text2/E2Text2-5.txt", 7058, "13aedd986324830725f91e8ba90023cb95f6ea409e55993db7edaed0deffb7d1"],
+    ["ui/E2Text2/E2Text2-origin.png", 1413452, "21964a3ce136ba36ee9eb2d6892926604c5240f90cd0ec424d192f4e3526dbd6"],
+    ["ui/E2Text2/E2Text2-origin.txt", 7058, "7a99368fc81ed870c64b6cca9386925c93bbcb734905de6feeced8424aa556c0"],
+    ["ui/E2Text2/E2Text2-resume.txt", 7069, "3ed92fba7b113262518fd585de7a4e2b736beb40ffb010c05d6997a243097f22"],
+    ["ui/E2Text2/config.json", 373, "4e7fc45e8643510f4ce3a4cd9251c401c85c6420e155553563ca815f17c90633"],
+    ["ui/E2Text2/events.jsonl", 44525, "7c400ff0456620d9288ab875499b0ff73d5d6f0c9390bbe79069896369b87a50"],
+    ["ui/E2Text2/qualification-subtitle-frame-0008.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["ui/E2Text2/qualification-subtitle-frame-0009.png", 627953, "e908a935ecd4829da64ab05fb0afb64a3f15e5dc25ceb9ef71f8582c1113d085"],
+    ["ui/FAudioA/FAudioA-01.png", 730137, "28d2436fec01c2fed85d8c575d5bf2dbbcded8a4b4201853cec5cdf8d8448be1"],
+    ["ui/FAudioA/FAudioA-01.txt", 7149, "f1d21166d0be337be412d96c8973fa2d2fe940b0a8a982f8d4103ae9498f9480"],
+    ["ui/FAudioA/FAudioA-02.png", 787108, "8664fe13c70088b91ae0bde5d49abd205096dba3bbddbb695f7be4c78e0c0cb7"],
+    ["ui/FAudioA/FAudioA-02.txt", 7165, "f5b1a7c270ed5ade107f1e5feb0613befe49e7e4bf638bc051e05ed3a49bb12e"],
+    ["ui/FAudioA/FAudioA-03.png", 806743, "f0524fbd8c7f6460da5bd041e7c4ae66b7646c3e16fcf1bc6a8c11714adc4db1"],
+    ["ui/FAudioA/FAudioA-03.txt", 7169, "635f19b8a8e83665bd42090716b70d1e4c87e2b2698cb5ca918c8a85aa3d69d6"],
+    ["ui/FAudioA/FAudioA-04.png", 782494, "9dee61e0059c813d264a5dbcf0fe86f407df7f64e0368d11e04e9b2491483028"],
+    ["ui/FAudioA/FAudioA-04.txt", 7163, "ec0a4d5c7624203fdf19e7734c39e58aa478232c78791fe9e4bf8b9eb2f8901a"],
+    ["ui/FAudioA/FAudioA-05.png", 789465, "35b351522831672ed01d4cdf772d132dde4e6ca0dbf649158a373ceddc1250e2"],
+    ["ui/FAudioA/FAudioA-05.txt", 7163, "db9156018a561a07c2705eb163097e83ae125695cb427bdaed2a92fe9a76e505"],
+    ["ui/FAudioA/FAudioA-06.png", 814041, "13c0adad866ee470a067ee19e7e0a8657fabf9ca36bbb92e7b4c25c17b5e9ba3"],
+    ["ui/FAudioA/FAudioA-06.txt", 7175, "23f30226e23b25806125b71d4d40c41bff81a4cf9d91aba621d57ed0e6dfc5de"],
+    ["ui/FAudioA/FAudioA-07.png", 798149, "7f5b548951eb37e2db5ff73395cc5859f35d51ace92c364f1c2ebfa2ac61ab31"],
+    ["ui/FAudioA/FAudioA-07.txt", 7161, "1a357ef0888c208e2ae08ac462c0a4d5d3b50c501f108a2ade88646e62e594fe"],
+    ["ui/FAudioA/FAudioA-08.png", 804721, "61404e9c79be212e716f5681266ee4d22d47780cfa7b3107b6dfb3c09ed299e9"],
+    ["ui/FAudioA/FAudioA-08.txt", 7165, "6eef1b6de1bc96a0977f9e915c4029b7af486db52d8c98ff65db8b21c45bdfdd"],
+    ["ui/FAudioA/FAudioA-initial.txt", 7081, "2e19d93bf2b64659a926074c3ad1b2d2edb7296c9df855a89bf451464a21712b"],
+    ["ui/FAudioA/config.json", 1066, "d7b33daa62d99a169032b64a48886c6c341d665ab49e199bdc8cb50136f6d33a"],
+    ["ui/FAudioA/events.jsonl", 51350, "eff457aa7356535c79d36bcb13f968eb106ca310b6f2c353823bdac2f09243df"],
+    ["ui/FCancelRestore/FCancelRestore-cancelChooser.png", 420583, "d2f3e974e54dd5513796a5d1705cb9962a75985c037b7d723a2292e21d9c16fc"],
+    ["ui/FCancelRestore/FCancelRestore-cancelChooser.txt", 7096, "06cb3a80bb1a8fccac62e732e5191ab1dc3899f57bdd5fdfa2f0ff28b0290282"],
+    ["ui/FCancelRestore/FCancelRestore-confirmReset.txt", 7666, "0a1f2cacb9f80c101215072d6c1a2bb1fc268dd2b7389110accdd24231889136"],
+    ["ui/FCancelRestore/FCancelRestore-initial.png", 420383, "dd07f6de2c85bf7b25822a6ca69c6dfc2ab3d29c7561b5472cc927c48514e9a1"],
+    ["ui/FCancelRestore/FCancelRestore-initial.txt", 7081, "c27a92489a1e3357dcd4a2e86e770ba2e690442d13c5e3da48daf81def2fdff4"],
+    ["ui/FCancelRestore/FCancelRestore-missing.txt", 7776, "504c856e08bd71677398a86211c7a43886826ada1e32706fd789ffada1f144c5"],
+    ["ui/FCancelRestore/FCancelRestore-paused.png", 756995, "9783a4d792180dbd70cdea1152bb0edd31b72731768c3eb5eaee5665a70a5ac5"],
+    ["ui/FCancelRestore/FCancelRestore-paused.txt", 7097, "2471b9311e4aa3ae02116e1157aba0a3d5908916f9b59b7785ce9bd48b065f1a"],
+    ["ui/FCancelRestore/FCancelRestore-restored.png", 757045, "a03c784b3583e83b980fbdf17f0d8b36638660b4416a67813d4443c989e1bd19"],
+    ["ui/FCancelRestore/FCancelRestore-restored.txt", 7169, "3d6396ba8be7b20e297d070bb350fc7929df30284302927c2a792c2cfc2a219b"],
+    ["ui/FCancelRestore/config.json", 329, "feba831f79ebe3385e74761047a78ed09869aa3c729cd66cdea1ed7b0e644be0"],
+    ["ui/FCancelRestore/events.jsonl", 4847, "258b63710529ac6367e495920382ea3e616ea8b12e1e34acc040e9552e434c2f"],
+    ["ui/FDamaged/FDamaged-1-error.png", 431211, "53ad9bd65f3baf8e8a996de321c202f9e001b0e85a574be1d4a9e6ee5d039efe"],
+    ["ui/FDamaged/FDamaged-1-error.txt", 7516, "f5bf9ecc2aeaa95a894f378e36a9b47954f71db8d07e5f07c8872fd14b9df507"],
+    ["ui/FDamaged/FDamaged-1-removed.txt", 6956, "6a5de24d7d38ab14b28b30eb51f72f0e83368b82273303f5ffc4eed50399b4b8"],
+    ["ui/FDamaged/FDamaged-1-retry.txt", 7516, "cca6c4bdef2c2a7a73f408d30073a2540bd2395705a036a27a9beb0364329b4e"],
+    ["ui/FDamaged/FDamaged-2-error.png", 432733, "ac0654a0d8049b49d1326dd1c8ed9bd403ec71bbb011dbcda75c4ff8f576b2d0"],
+    ["ui/FDamaged/FDamaged-2-error.txt", 7520, "dd0ca5db2cb3af24ab74dc67e13d09d5578ddd3157ab9ea66064f89181465bf2"],
+    ["ui/FDamaged/FDamaged-2-removed.txt", 6956, "bcaf647d7917cbe7617226038dcd93928a15d51eef1b75b9210825bea139d2d8"],
+    ["ui/FDamaged/FDamaged-2-retry.txt", 7520, "a812259bc2c330ba5f96301e12b75be493be4a98b6f8ff3fc9c251c66ab7b2ec"],
+    ["ui/FDamaged/FDamaged-valid.png", 743594, "6d419a3ffa785e98879ee99cc897075907f4c32ad369d83792f438a52459b847"],
+    ["ui/FDamaged/FDamaged-valid.txt", 7016, "b2fba1bc732b25675bfd718242155d8d2ec14fee5f7ef7452305121034a0f6b8"],
+    ["ui/FDamaged/config.json", 422, "e8227d70a00185db72d7e86660f970d2e03061921d72265527b35e890f97522b"],
+    ["ui/FDamaged/events.jsonl", 5214, "72c4a574929f43fecc338c154160f288f573c92bd32e2a5581d5a271c71da522"],
+    ["ui/FDayRetry/FDayRetry-again.png", 719178, "9c348f68af48563f214ea51fd3db702729728d18172cb5123d02c7ab90212ced"],
+    ["ui/FDayRetry/FDayRetry-again.txt", 7029, "3978729cc01f473511edcdbdf7c10b87cc5998358191489e9254520baa1d0ae9"],
+    ["ui/FDayRetry/FDayRetry-end.png", 716848, "f3066224ef89aedfdcd668ad621060368031e1d5b67fa255292a684002220484"],
+    ["ui/FDayRetry/FDayRetry-end.txt", 6961, "7d45766f8fba23cfac1e1a6c3e6eea4ea2d0059e46b58fdb58679051ca8fcadb"],
+    ["ui/FDayRetry/FDayRetry-ending.png", 716889, "8984cb93cf7c9d19ea26f23186308e9e7e3303ebb9acafe62599c46a263fffcc"],
+    ["ui/FDayRetry/FDayRetry-ending.txt", 7033, "aa65790d1dec044860e6ba3c3b7b0c0834211568aff501f5a573c33577e6da42"],
+    ["ui/FDayRetry/FDayRetry-first.txt", 4680, "93e16b45a9cce657cca32385729fd49743d44dd8fc200f41d72258b8e8d43515"],
+    ["ui/FDayRetry/FDayRetry-mid.png", 739019, "11a8da0c5b6405ad40bf81e1c0ec4248f8d79f0c7576d16408c8d445641c3886"],
+    ["ui/FDayRetry/FDayRetry-mid.txt", 7119, "e5f5448a0033b2447383a6c5e5207015bbcc37ae6c16992b99937563a49a861a"],
+    ["ui/FDayRetry/FDayRetry-restored.txt", 6940, "69853f03499ab5758d4745a861dad9b4ceea6dc3db917f736b67739af1e4dd6d"],
+    ["ui/FDayRetry/FDayRetry-resume.png", 719054, "1d378922ee2c7b824d9bb2206db5a0c0bcff3368094786c4333517520ec67e63"],
+    ["ui/FDayRetry/FDayRetry-resume.txt", 7033, "3a3aefae6f4506213ee2e511de8e88f3d85cc80758c45472df4a9eb2c368c052"],
+    ["ui/FDayRetry/FDayRetry-return.txt", 6944, "f30e78675539b60022a55ce4d36699f76f4d8714c9684e56c63ab1d08c291cf6"],
+    ["ui/FDayRetry/FDayRetry-saved.png", 738368, "813cbbc4329ae509c8f27b3c9ea6ca0afe5612d0d184f0fd673cd6cf440e252d"],
+    ["ui/FDayRetry/FDayRetry-saved.txt", 7124, "5eef740f64769269e4be29bf92f9e74eb5857ab9f1e7123b2db1db096be427fe"],
+    ["ui/FDayRetry/FDayRetry-tail.txt", 7026, "771ae063321de84214194c3b799751ae55b098fe3f6049bf9ec4341239559568"],
+    ["ui/FDayRetry/config.json", 270, "dfd4170e9f637ab9607987dfccc15215249020fcffe54ac0c847ae1bfc2cf28e"],
+    ["ui/FDayRetry/events.jsonl", 422441, "14869eab8579a101d00f8977956ad9610dea2a6dcdd67facfa56a7b0c1d76f3b"],
+    ["ui/FErrorPlayback/FErrorPlayback-01.png", 799190, "5d5b8b1a7d7e7c2bde8959e5984337499a2a0aeb1a0c9ba86a657e9464d306df"],
+    ["ui/FErrorPlayback/FErrorPlayback-01.txt", 7036, "ed82d440f075c43de9171f61444b93e5e4ed5ecfec70347cccd5ec76ce6daa31"],
+    ["ui/FErrorPlayback/FErrorPlayback-02.png", 1809217, "2c7a2d7ff4dd1517630ec5c8bdade4b8ee6fa9268e74f40c4e7fb66b1c7b2a8b"],
+    ["ui/FErrorPlayback/FErrorPlayback-02.txt", 7022, "55c84f1b3031bb76f396a0730998b34a350136ec95787d09fe23d329d6b57f01"],
+    ["ui/FErrorPlayback/FErrorPlayback-03.png", 1541122, "18bc34cee575da9df5b08ce00d7bf57cc884f7f10cdeab34cd70884ddd007e1a"],
+    ["ui/FErrorPlayback/FErrorPlayback-03.txt", 6910, "412f8290ebe1a7b9d5fb3e6041f844c6aa2b28e7b03ad72bc14b031b50d4d07c"],
+    ["ui/FErrorPlayback/FErrorPlayback-04.png", 742895, "1de9afe0ec81861d65ec4c2c0e3d144dcc82a3f08a54e468c86e8184e242c96e"],
+    ["ui/FErrorPlayback/FErrorPlayback-04.txt", 7016, "2eed6053ad1e881ed20a40c570420db844e66241cdb8e0ecd2292e15f57f7f19"],
+    ["ui/FErrorPlayback/FErrorPlayback-initial.txt", 6938, "0cd1c237c6c5d21debae5ed11c914c52ec4a26b6469c0aa9edd5f446e202aec7"],
+    ["ui/FErrorPlayback/config.json", 609, "4c064141ea249af33635b09478c43b8df4fe1f683af1f1534b649bee0a5510da"],
+    ["ui/FErrorPlayback/events.jsonl", 23804, "7f1df7cbcea0db3f2047696f6eec12180459a09ace2dcecfc084d11a53941e87"],
+    ["ui/FFollowCopy/FFollowCopy-initial.png", 420659, "959b89a88437ef686990d71a26684704c83b2db5d57d30d03d48523308d2fa62"],
+    ["ui/FFollowCopy/FFollowCopy-initial.txt", 7081, "3965866bf93a12cf270bb77e20235e179b598adf5eca9ed8a4d3c5cb29b13171"],
+    ["ui/FFollowCopy/FFollowCopy-paused.png", 756510, "ca3b759eed8a6cbb9b363fff1e4dc4bab31f917a2f4c77645f4d9801171b74ac"],
+    ["ui/FFollowCopy/FFollowCopy-paused.txt", 7167, "6860e37d20c8fd3f9a2660e4334346081e60e1891d6b70a73685c629b807684c"],
+    ["ui/FFollowCopy/FFollowCopy-played.png", 755444, "2c136bf758bdc6a7139279c38153010dfafa413b344fe114fe2ebb7396cd663a"],
+    ["ui/FFollowCopy/FFollowCopy-played.txt", 7169, "e7ca08b074371ea21469bbf5d8566e79657184fd91fd3bd8f59629d4677c6153"],
+    ["ui/FFollowCopy/config.json", 281, "51d41ce4028afed767888fcc1945b5501b40e07ce591cdf0ec9d7a67ef6529c5"],
+    ["ui/FFollowCopy/events.jsonl", 5298, "cdf0f52e5c60e20adf7efa5a1e893e3c06c2a038d2adba4bd5c0bc8646418631"],
+    ["ui/FKeysOne/FKeysOne-edit.txt", 4587, "1bfd5200979cf4e90fdb7e85659f0014eeabdfadf1172dc8085978c1fe0c1279"],
+    ["ui/FKeysOne/FKeysOne-exit.txt", 3874, "c161367dcf843bfa6523094abbc9ba60aa1f6e080374c28715a0df1f3d46aa55"],
+    ["ui/FKeysOne/FKeysOne-layer2.txt", 1354, "0cf644d8e9265c096898056366f498d7c4a13a8288added1a00adad3469ba739"],
+    ["ui/FKeysOne/FKeysOne-left.txt", 4584, "83f50180cbd6f43f65ea294367440ce7da58a5b40546e4117631c9fa203da044"],
+    ["ui/FKeysOne/FKeysOne-loaded.txt", 4595, "35f255e70b6673634547070032f63bbe610896b47632f1a1acac5f2bc5332a7f"],
+    ["ui/FKeysOne/FKeysOne-louder.txt", 4584, "e36e07bc72528b0d86ca5d8af7ba7273aae9a7a251d0324d02a9cfe6cc52a953"],
+    ["ui/FKeysOne/FKeysOne-paused.txt", 4593, "4fc6e360e0249bd24965d5a21ccde084ef2e0555439ab6ca81da2fec9713307e"],
+    ["ui/FKeysOne/FKeysOne-pausedagain.txt", 4593, "b0617587150f64d5398f7f5c6ede470427205114c8c4dfa3bbc324e101a862d0"],
+    ["ui/FKeysOne/FKeysOne-quieter.txt", 4587, "f3bab312061153bfd3b64fe39ce051f58074678853ce793fcbd29d4802fe7d93"],
+    ["ui/FKeysOne/FKeysOne-reset.txt", 4593, "7ed4f11f4025ef653b59586f4099b1877c8038f7a96230fb2effdcb9be420a11"],
+    ["ui/FKeysOne/FKeysOne-restored.txt", 4593, "131fd6dba28ea1d968d25a12241934a846fa20fbadf5c960ec23d8e5146b1daa"],
+    ["ui/FKeysOne/FKeysOne-resume.txt", 4579, "e477a7a96c07aad6ef7ec0f59dce7b42232af0b4feecbcaef09114da554c65b3"],
+    ["ui/FKeysOne/FKeysOne-right.txt", 4585, "9be4b81fab0c5c0bf6032dfa1317bb49a8382cddf34bfa8ed0d325ec92e8d527"],
+    ["ui/FKeysOne/FKeysOne-wide.txt", 3874, "6d10643a64ac92fec930b72bac4ff829aa032b1dea905763e31613da57967254"],
+    ["ui/FKeysOne/config.json", 280, "5811ae8f17315b7bfeefad9545f0753d1bab67e34a024576ca36e976ac2a2e26"],
+    ["ui/FKeysOne/events.jsonl", 10468, "ef9210fb6660bf1f6f65bcb5023b00817b7e2d9cd500107b338a215496bcebc2"],
+    ["ui/FLangCN/FLangCN-error.png", 1726150, "c28939e265af3ba398aff6b50b3c5d8f79265ed321d6064ef7ad74d4b33ec4bb"],
+    ["ui/FLangCN/FLangCN-error.txt", 5126, "f3461aee6eee70b532a8ea39b20ca7aacb57712e8fd096f8b22503e6835cf617"],
+    ["ui/FLangCN/FLangCN-first.png", 667032, "88c5d2a2720c9f0f1f2215dd24f6fca27eaa8bdd7e52a14f0f7fffe50d2b6230"],
+    ["ui/FLangCN/FLangCN-first.txt", 4660, "328f29ad7b76d37ec1ffb2724a073b8a4398f553975ac5d7401542cc7155aadb"],
+    ["ui/FLangCN/FLangCN-paused.png", 1653965, "af996cb0eeac830f9603b6fc415a98d8ba0af8e05840348a349dfd3e539f533b"],
+    ["ui/FLangCN/FLangCN-paused.txt", 4619, "47542da6968f4706d6d1485a40c533f49e1e2725a926c923839d552c4e5c8cf0"],
+    ["ui/FLangCN/FLangCN-playing.png", 1610897, "e7db3a4e02743a689509929bd7770ac4c26d9d1a2c275b674c69cb2cf719e538"],
+    ["ui/FLangCN/FLangCN-playing.txt", 4625, "70718d65e566bbf5794ee43bd4e7da02d377ca4fd425dcef02a1f29a95a60c0a"],
+    ["ui/FLangCN/FLangCN-removed.txt", 4581, "023c911c80aff78eaff55fdb959aa2768bb171e8c41c66ec31ce115d273844a1"],
+    ["ui/FLangCN/FLangCN-restored.png", 1659869, "2a0676a1e9767c41366ad4825d464d6bbf3c05b8a2425dd3cafa63d1ca3e4e55"],
+    ["ui/FLangCN/FLangCN-restored.txt", 4613, "8182bc1c6a6045ffaec32b5e8d48f3c37b09f522d4540ceee73af1ca71cbad63"],
+    ["ui/FLangCN/FLangCN-seek.png", 1573405, "3f7b014d5a76bfd2bd113df6a8a65fb750cf18de15320504f7ab49351a6cb5fc"],
+    ["ui/FLangCN/FLangCN-seek.txt", 4611, "609ed531353404ace440e8d4bd6bf5906831810de813565b62c8becafca63571"],
+    ["ui/FLangCN/config.json", 396, "0e1f3027a5241d05be4f81ad496119eddd6d78a3d6998396eecc6962d2238443"],
+    ["ui/FLangCN/events.jsonl", 14978, "5e0987e8f8698c3d115bc8a59da499d43cdc596f18e9a66419487317209a0153"],
+    ["ui/FLangEN/FLangEN-error.png", 1500778, "9ec5b63475b6b40b219f7ab30671cc465d27022483b81bc215ea16dbdfc4cc76"],
+    ["ui/FLangEN/FLangEN-error.txt", 7435, "09a7a4da21770fd4ec62a6e2062a7780776b09c4833d5e15a8dbbc0f41851416"],
+    ["ui/FLangEN/FLangEN-first.png", 408794, "a3f3c2b8e6e8f4f718264963601c1f344a575e31aa23e510b50fba5d61ffa71f"],
+    ["ui/FLangEN/FLangEN-first.txt", 6940, "ce94511136648511b8bbee3695df582e2a9a75abbec1fe971cf44537f1dda57a"],
+    ["ui/FLangEN/FLangEN-paused.png", 1405164, "45f3b651eb664662bedfd60a3aab544717bd5792dc66ad1a262f15283b437562"],
+    ["ui/FLangEN/FLangEN-paused.txt", 6931, "c5511b24f27c38ee5ab9d80daf32d8b7d32edc659196b1c76c8d75cc000aa658"],
+    ["ui/FLangEN/FLangEN-playing.png", 1342865, "9531f9bbfa983997391adc4883bc768cfd0cef755aa5ab5273526a92b1d9935f"],
+    ["ui/FLangEN/FLangEN-playing.txt", 6933, "b0f88eae9c6af2d9a0e11962f4b09250bb32dd20489cd562cfe7fa3e8ef495ce"],
+    ["ui/FLangEN/FLangEN-removed.txt", 6958, "dc855828b118cc8bc52f4b51724719187fff1ff2d920953a6f294d07cdf5aaa6"],
+    ["ui/FLangEN/FLangEN-restored.png", 1426388, "55ecd2f15b62d1c316b5b6a91084af4eb44444425b322e22f2e6a4a3c870c6d2"],
+    ["ui/FLangEN/FLangEN-restored.txt", 6933, "a102f3237c718a6ce1530e765dbd7b13cb47d6a60dafc292d8aa94e53b728fc7"],
+    ["ui/FLangEN/FLangEN-seek.png", 1372386, "b20e287d7f445b6f69ac6e54f0aa9da30ba7d0f3393487cd6a941774eb7d06fc"],
+    ["ui/FLangEN/FLangEN-seek.txt", 6923, "a8f997ee83b8f55307d077ceeb2ddba124411c34451ad776b4ee2782aa5de24f"],
+    ["ui/FLangEN/config.json", 391, "ce300bd45fb06f70b71fb7556165d4dee3af63f0b6fd59231074ce99bdf3a160"],
+    ["ui/FLangEN/events.jsonl", 15520, "719bfad39c24b8aa4867ce141c12ca2e3ad7f83ad7008baa5cf40447c6326bd3"],
+    ["ui/FLongRun/FLongRun-first.txt", 4678, "8e3d9ceeed1a1510d25031a2b3f7b2969cd9550475faafe562de82eb217626a7"],
+    ["ui/FLongRun/FLongRun-mid.png", 739167, "94cedeeb68e13e74797ac0900cff19b86ceabd20f815eeda67c01bd8ee2a2fef"],
+    ["ui/FLongRun/FLongRun-mid.txt", 7121, "08f32fccd2b505b33d3f94d2d00e0897c369e829696faf9af8cc8a986432f958"],
+    ["ui/FLongRun/config.json", 269, "6fb1ff23c25c5b52133b7e16643e1cc4544bce613c80a27f8df82c0f128b682e"],
+    ["ui/FLongRun/events.jsonl", 189076, "bf74cfc379debaba7581e026195614467f3d46b937b5cd3279a134ca3b090a2d"],
+    ["ui/FMovedOne/FMovedOne-initial.png", 410965, "6c1fc7dc7593740a49d8b6ecdbef39b380edcfcfd116759cccb15f4a79ae5d51"],
+    ["ui/FMovedOne/FMovedOne-initial.txt", 6994, "c5c37e488c847aedd89ec006c4ee9e39399c559d4be1301613cfb3d4f39ffbfd"],
+    ["ui/FMovedOne/after.txt", 7014, "65a220c4589fffd6da74a4b8b221d8c5bd1d1d8aef56c81eb418bfdbdb8002dc"],
+    ["ui/FMovedOne/config.json", 312, "0cb2102371daea774c4d2960d3aaca7b83b3c8ba70aac960728d305b0ace4982"],
+    ["ui/FMovedOne/events.jsonl", 14266, "ad9191a6c1ca67280a54cd4e5da09b521b558cda9be41b77c9084a2f66e00387"],
+    ["ui/FNewCopy/FNewCopy-confirmReset.txt", 7666, "0cd0dd117550ed8af5fe8148690218e7bbad0ab4c1f43603dd4b752f99dc3e68"],
+    ["ui/FNewCopy/FNewCopy-initial.png", 420966, "3b8bf3a2410ad7f93e8d5edc00a1f6aded11c153366285b7a35ec57b0e7d7f72"],
+    ["ui/FNewCopy/FNewCopy-initial.txt", 7081, "806e5238abddc04522d8158549c1184345c1fafef991de4714ee15e787488777"],
+    ["ui/FNewCopy/FNewCopy-missing.txt", 7776, "9ad8b77d0fb8c528e90ea39cf5af20ba72bb2fd80e5b2c7222b16fcc0e1e9ff1"],
+    ["ui/FNewCopy/FNewCopy-paused.png", 756995, "9783a4d792180dbd70cdea1152bb0edd31b72731768c3eb5eaee5665a70a5ac5"],
+    ["ui/FNewCopy/FNewCopy-paused.txt", 7167, "51e968da579e1351910266ff0e7577807e9e1741024cbe5d80c03b468ccedfba"],
+    ["ui/FNewCopy/FNewCopy-restored.png", 756103, "a414b8689f8a740d3569e7aff67b3f8e326b7963df75cc30a14c9c63611db1aa"],
+    ["ui/FNewCopy/FNewCopy-restored.txt", 7169, "2f967729321c528935bfdd63463119deae67bfe2a11e2ca06f9d4dce969ab89b"],
+    ["ui/FNewCopy/config.json", 302, "dfc8f74719f664ce691f43f75aa7c4b19a83a6e55177c3d91359724803dc3d0c"],
+    ["ui/FNewCopy/events.jsonl", 4846, "a25b8f8bc3842a422e2df7c53eb232cc557111f3322b5f06bfb04288e2fe2234"],
+    ["ui/FNoSourceCancel/FNoSourceCancel-cancelChooser.png", 420383, "dd07f6de2c85bf7b25822a6ca69c6dfc2ab3d29c7561b5472cc927c48514e9a1"],
+    ["ui/FNoSourceCancel/FNoSourceCancel-cancelChooser.txt", 7096, "c137c3df163bd8aac93720117272c30e887328404f1d8703006c60ece710ded5"],
+    ["ui/FNoSourceCancel/FNoSourceCancel-initial.png", 420809, "4d7e432069f989b81593e3f98c7d0b050909415ad7852bd35ebc99e030ed9e7d"],
+    ["ui/FNoSourceCancel/FNoSourceCancel-initial.txt", 7081, "01389cf4c8e30b27af80371397957dda4b2d762ba7845309975b19d8b8d07a1a"],
+    ["ui/FNoSourceCancel/FNoSourceCancel-missing.txt", 7776, "dbaf8d94a2623306bdc51436c9f1f640de40e670cc8340ef8f97641f491bf5c2"],
+    ["ui/FNoSourceCancel/config.json", 318, "b87d5cccf66e834a95373d46dc41ff5c3d47b30aff546f743bd81c466c7f8cd1"],
+    ["ui/FNoSourceCancel/events.jsonl", 88, "2b1bf9ccc55574c0244bb0780aa7480d9619a31946b3b5e4bda577e6f0a3e5cd"],
+    ["ui/FOutageSave/FOutageSave-after.png", 778368, "77a1bc660f4acffd1fe098c9cf4d708e3aeee27ee582e472d617966e15b64a5a"],
+    ["ui/FOutageSave/FOutageSave-after.txt", 7262, "e5d95e0a1f2f424fdf2e399bffb3353cea89e0ce94ffa51d3315fbc86c7868cc"],
+    ["ui/FOutageSave/FOutageSave-before.txt", 7035, "42bb0b837c32db6c11c79c7bd3bda8989f0b3f575bf81ba84800cafa3e25ef57"],
+    ["ui/FOutageSave/config.json", 277, "126c05324658614707f43fd082f8db8e45578b627d79b28c218ac6ff6800709e"],
+    ["ui/FOutageSave/events.jsonl", 14085, "f1b72039e9689309071baa66f1a66bdd385491cefcec0fc2330023d47222ff1b"],
+    ["ui/FQAAccess/FQAAccess-after.png", 767533, "518554d1e6a578f556670dad4cee76984a1b779d7cbb77eb7de6c0f9f50a079b"],
+    ["ui/FQAAccess/FQAAccess-after.txt", 7141, "1a9d93926972934088478c051b084dc506efedb724540820bfdc15b50317357b"],
+    ["ui/FQAAccess/FQAAccess-before.txt", 4678, "d384c4d6bf7693e3accd1f56a1e792acbe2e1b74b8d3a711c83013baea908f16"],
+    ["ui/FQAAccess/config.json", 277, "656abe681388a0d5df7d1f44da236bc7e3dc7466929a87c0ecc03d0a58ab9a8e"],
+    ["ui/FQAAccess/events.jsonl", 15700, "fc4f067f82b6baf87b5fea196827ff88cf531b109b11b51debaaf36d43d756c3"],
+    ["ui/FQAssLayers/FQAssLayers-2.png", 1371580, "08d7dbd724beee827a4a14a6a33f053e5179a833421bfedf7baf79c494cf7450"],
+    ["ui/FQAssLayers/FQAssLayers-2.txt", 7059, "9b29b654460192e98798bc8f8786fe36ad21791cc570cbb842761601dfc4066b"],
+    ["ui/FQAssLayers/FQAssLayers-3.png", 1365294, "bf7d4207ce123cf8ffc0361749caf20ca9d205821a4f351408419bd4d41a59b8"],
+    ["ui/FQAssLayers/FQAssLayers-3.txt", 7059, "fa501fcb40d6ddbcbe51434d6f8e1f01f7e2e1c4c07b0edd29a34e9127988668"],
+    ["ui/FQAssLayers/FQAssLayers-4.png", 1365661, "360f936047078c67c9fc694ec06d241d93943d4814fff98d82c9b36991443013"],
+    ["ui/FQAssLayers/FQAssLayers-4.txt", 7059, "ad1068fcf98b9e6a2c05e2f3a80d43459c62e5606700ce7f9099da740a50e54c"],
+    ["ui/FQAssLayers/FQAssLayers-origin.png", 1385882, "75dbb3313d8d2dd17451d4d0f45acc0d908b00d877e47a1be1b8a2704f6a1991"],
+    ["ui/FQAssLayers/FQAssLayers-origin.txt", 7057, "e50be85593a577e68ae0068fabdaccf758610a1caabfd99046f13e049421714f"],
+    ["ui/FQAssLayers/FQAssLayers-resume.txt", 7059, "718a2f2724f8cca6b46ec7f928d851f98422064bf2af76f8afdddd068f9a10c0"],
+    ["ui/FQAssLayers/config.json", 342, "e687b96f9f73699ef5a5c21d2e822f6aa5b498a0710c963bdc4319335cbfde47"],
+    ["ui/FQAssLayers/events.jsonl", 23170, "894b9a5485398f368dac9998f7fd4e54e7b397c79a8035a6daa164de96bff6ec"],
+    ["ui/FQAssLayers/qualification-subtitle-frame-0001.png", 658786, "59ad61a1a1314949bed5f9911dd21448f6e1162ab96f9e58610339949028a3e8"],
+    ["ui/FQAssLayers/qualification-subtitle-frame-0002.png", 653118, "6c14e27c58e38c4db3d57c8131d91ea3b1910bc0e17408bcb3acbf331e13b79c"],
+    ["ui/FQEmbedded/FQEmbedded-2.png", 1642670, "a60245bbc34aac473a2243ab7756cab58496f3723f14e95c5544177f0969a79a"],
+    ["ui/FQEmbedded/FQEmbedded-2.txt", 7062, "4ed80057adf792618d8b71325cfa063c34dfccffaaf2d652723532656104ebe5"],
+    ["ui/FQEmbedded/FQEmbedded-3.png", 1642670, "a60245bbc34aac473a2243ab7756cab58496f3723f14e95c5544177f0969a79a"],
+    ["ui/FQEmbedded/FQEmbedded-3.txt", 7062, "981d7fdbbe80a4a5c638bbb9e45285003f1cbc96bcb081b3723b0c94bb7124b8"],
+    ["ui/FQEmbedded/FQEmbedded-4.png", 1657830, "58347c3598df2e60d3ade71bff0c0f386604615cece2ec3b9f06b2eb951530f4"],
+    ["ui/FQEmbedded/FQEmbedded-4.txt", 7069, "ee4368a3229541947ebfe6b9d5197870d63b504863d1c4216d0e4d8a5779ce46"],
+    ["ui/FQEmbedded/FQEmbedded-origin.png", 1542132, "98218ab10342cc638d73db4542261531c727ca74c9513e47c4db050f68bbafb9"],
+    ["ui/FQEmbedded/FQEmbedded-origin.txt", 7057, "9719adc357059703e9ab560fc2b351e86a046f97dd2a2b3d0510011156c96921"],
+    ["ui/FQEmbedded/FQEmbedded-resume.txt", 7066, "56d07e965facc7f4b7f34c95d7d560db1e5ab6b3f0b0b768ffcf78b9a6f4efc5"],
+    ["ui/FQEmbedded/config.json", 369, "8256df7f65ada8967f4f1ff1ed1f3a253d117e63c7791cb35bc81754fe6403a0"],
+    ["ui/FQEmbedded/events.jsonl", 30740, "9ed40be732f4d0160a49c815598bcbb28cb676045257bceb55a581f3e5a1eb0f"],
+    ["ui/FQEmbedded/qualification-subtitle-frame-0005.png", 978114, "0ae7b405cc0f2bdabd9274cbf94d7240123c3a3a49fdd30f6cc31943fa1c50ea"],
+    ["ui/FQGraphics/FQGraphics-2.png", 1031195, "9a8283ca77b5649b941ab43a555c2c28c533bf18b37fda4a5a167dd3f5ba0a66"],
+    ["ui/FQGraphics/FQGraphics-2.txt", 7066, "62d58c0945d96dcce39496a1de74104b32822d9260ba3217257a0149dd41fbf7"],
+    ["ui/FQGraphics/FQGraphics-3.png", 743738, "2703503781281fa90f82e60abe383759e4de7cfa585dd6c44f8579ad13e51617"],
+    ["ui/FQGraphics/FQGraphics-3.txt", 7059, "0f54b4f9cd91afe9fe4be967390582e5c8a4c938cd13d5ba2ef62698f13c82e4"],
+    ["ui/FQGraphics/FQGraphics-origin.png", 747421, "2582828c26dd119fc5705d65ca5988869881a2797f2b4823a1ce31097850fe5a"],
+    ["ui/FQGraphics/FQGraphics-origin.txt", 7068, "d1a235ed8609e7263cb3792776d1adbad8de7f09bc55c48dd2cb7254d131848f"],
+    ["ui/FQGraphics/FQGraphics-resume.txt", 7058, "b4e12ff3dfa00665c1d83e035ddfa36b1b731b40316fd224f964ac946e2569a4"],
+    ["ui/FQGraphics/config.json", 341, "6f96b41087838944511173a21098e625d328274df7f297e18354df0a075d3884"],
+    ["ui/FQGraphics/events.jsonl", 73715, "db57cc95d56f3a72a8c9d9204bed0180dd0293742940662c67d8a3f43349cc6a"],
+    ["ui/FQGraphics/qualification-subtitle-frame-0003.png", 284979, "d4e0a8eee7fcf3e84006263eaebf40591387c3d90c5ca19ad4a98bf2ee30604a"],
+    ["ui/FQMultiAudio/FQMultiAudio-2.png", 1380304, "bb481a2441e3973cc32fc5e198253ee2ad3b22e97ad2056a885c22f0aafdf9cc"],
+    ["ui/FQMultiAudio/FQMultiAudio-2.txt", 7059, "f0340acc4eefc335ffa7c68957249fda313c50f64e3dcc369308d20dbadcb674"],
+    ["ui/FQMultiAudio/FQMultiAudio-3.png", 1380304, "bb481a2441e3973cc32fc5e198253ee2ad3b22e97ad2056a885c22f0aafdf9cc"],
+    ["ui/FQMultiAudio/FQMultiAudio-3.txt", 7059, "74a1c87810fa28e6a767e2d2784aa2335a2de34efcecb2f72677d9b361998788"],
+    ["ui/FQMultiAudio/FQMultiAudio-4.png", 1380304, "bb481a2441e3973cc32fc5e198253ee2ad3b22e97ad2056a885c22f0aafdf9cc"],
+    ["ui/FQMultiAudio/FQMultiAudio-4.txt", 7059, "3598204ed6eef237dc5cb1feda2c9b380eed816bba40d1ada9fc05417c455909"],
+    ["ui/FQMultiAudio/FQMultiAudio-origin.png", 1473554, "f7006d0b33db8d5e86a2896e493a262f342b28aa322e9570c45ec7cfceeeb025"],
+    ["ui/FQMultiAudio/FQMultiAudio-origin.txt", 7056, "12d3e6116788339458597281a3edacc8da5559829383300c271ab428361f247f"],
+    ["ui/FQMultiAudio/FQMultiAudio-resume.txt", 7058, "bb6eef0e460c3ec6265a53100ee83c78b4203c301bd9103d73a02daba6054e0a"],
+    ["ui/FQMultiAudio/config.json", 372, "16d50afa8dadc1d78c0cb9f00bc999dc18690fd35d5c645f3bf8a8f3c01b1231"],
+    ["ui/FQMultiAudio/events.jsonl", 42434, "45a4ee6d429f14954516cd228ae678b0d7c5a2413d38f98afca293ba86997aef"],
+    ["ui/FQSidecars/FQSidecars-2.png", 1613463, "7598a24473bb181bca680837a605e38da20a37f94f277803a5fc16f6a2f18c04"],
+    ["ui/FQSidecars/FQSidecars-2.txt", 4598, "deab91d965b9340320dfe10b7ec492069d65cb8392e134774f95cf70b13e8706"],
+    ["ui/FQSidecars/FQSidecars-3.png", 1606589, "72bc7f56686a1d881088c0bdfac535a698ac3efbbc3d468d2d673fe733ca6fe0"],
+    ["ui/FQSidecars/FQSidecars-3.txt", 4598, "a52120a09588df7805298fc27b53babf95ab193acc468fbddf548ca5ba6190a9"],
+    ["ui/FQSidecars/FQSidecars-4.png", 1599272, "740313725a7392f158f2614f9247c0644524132a5c2e4c2679b88cd4c4ef9eaa"],
+    ["ui/FQSidecars/FQSidecars-4.txt", 4598, "b59234a91e51058585d06d3a77c6cecc92827f6fe82b2a0888bd5a71dfb54868"],
+    ["ui/FQSidecars/FQSidecars-5.png", 1628262, "56f4df80102b94bc7ff227e0bbcb98d3239bcc078b9eb5f9ea28c61443029d93"],
+    ["ui/FQSidecars/FQSidecars-5.txt", 4732, "d531ccddc38e662212cdb2bbd9ba5bea3e28a7b2859145f6311b562b510bfea9"],
+    ["ui/FQSidecars/FQSidecars-6.png", 1599114, "5ddd0722f6e9eceb311b3419520c04bdaabf418b3ca0a5dd510fec25cce38d4a"],
+    ["ui/FQSidecars/FQSidecars-6.txt", 4595, "a5f05f6b95f48cfcd6130caa30286973f5b96aa6f9a1015e4b0283f26e5f60aa"],
+    ["ui/FQSidecars/FQSidecars-origin.png", 1641879, "d2ea49d452cb582a24ed6abe059cbbb897a9d29896eec89b381cf8ef4c395fea"],
+    ["ui/FQSidecars/FQSidecars-origin.txt", 4575, "8e09fdf856973988c613972d172f1e228f5942401717f334aff098ad504e1168"],
+    ["ui/FQSidecars/FQSidecars-resume.txt", 4579, "7c67324d2bbffa524957deed6da5f82f7e98952db2c5feed3330f1749780d4c8"],
+    ["ui/FQSidecars/config.json", 782, "fe372a0bdae821e7e50aa20973c1045c831f52bed048e4e61659e5cccc269046"],
+    ["ui/FQSidecars/events.jsonl", 43316, "bf0180bd91ee2435c4b54482ce1979eb4f18bd615ffa5dbf41148ac6b9a45103"],
+    ["ui/FQTextTrack/FQTextTrack-2.png", 1333359, "b4d742aea3dedc9d6d2f63030719ba6815ecb8e71db7600671b7e04cd6136e69"],
+    ["ui/FQTextTrack/FQTextTrack-2.txt", 7065, "8a91952e32b82c9070a5620db198b72d2a78800b28bb0d9d848a1a349b8e2d93"],
+    ["ui/FQTextTrack/FQTextTrack-3.png", 1333339, "8e06c2a91382f88f164f53fc19d74db5a8bf639cc8ed14e12eb6c7859b1f5002"],
+    ["ui/FQTextTrack/FQTextTrack-3.txt", 7058, "8f45db502f9bfcc9cdaf4e6e3b15f4d933deebc8ab12812c63beb52dda475209"],
+    ["ui/FQTextTrack/FQTextTrack-origin.png", 1406201, "70d7491094c284ade2511a3b16657aa93e158bce7eab5d448cb2898dd2a1878c"],
+    ["ui/FQTextTrack/FQTextTrack-origin.txt", 7067, "c93bdbb27a96b56957c613b646fb9e723c9c155b351a97d088bf8eae0c92adf8"],
+    ["ui/FQTextTrack/FQTextTrack-resume.txt", 7069, "09d33a4e81c2ec215223194c09d855c55b660c6de87e05734d6cd20d34ea2b77"],
+    ["ui/FQTextTrack/config.json", 333, "8a2ff61dca07b06c068dbb957d0702277e5cdff384b9cfa633337c4174a11b6c"],
+    ["ui/FQTextTrack/events.jsonl", 47315, "9bec5b7c788a625283af099fabb82ca52bdb69a73d8c706ca83fd436a1f09523"],
+    ["ui/FQTextTrack/qualification-subtitle-frame-0004.png", 614729, "e25cff44aee05bce557469ae3b1851e06d2dcbe5819f8d348316316be3d0699e"],
+    ["ui/FRegrantOne/FRegrantOne-cancel.png", 431485, "3f92645a6f91c1d186e7a7f026e295a8cc0cc51cc041d86bcc3228c372c184f1"],
+    ["ui/FRegrantOne/FRegrantOne-cancel.txt", 7532, "227c0a76ab95a41aa56c5f87c2f4027a54b445727374a06097663f1567a4d572"],
+    ["ui/FRegrantOne/FRegrantOne-initial.png", 410998, "f1ade778dffcde9e71f0801496aec5f94166e2ae10ca3f4af9107b5a278d7f0e"],
+    ["ui/FRegrantOne/FRegrantOne-initial.txt", 6962, "6d608c68508691a93a39a8d164819a77d72f46d4e9b176a52c17fa12e37f1e66"],
+    ["ui/FRegrantOne/FRegrantOne-missing.txt", 8212, "d95e35da808e4bedd3eff97e05c15e6ea33c01772720351f652e2b1c5675a9ea"],
+    ["ui/FRegrantOne/FRegrantOne-paused.png", 746230, "a27c5777c2af0412dec9c22d81956529c3d2e167bd529990222162099c303ac4"],
+    ["ui/FRegrantOne/FRegrantOne-paused.txt", 7043, "2269c89eaa481d821a367562fb6a252ca76996d48f9c0abd8e9217175116199f"],
+    ["ui/FRegrantOne/FRegrantOne-restored.png", 746962, "a4a37dee40b932c9a300f6061490a8ebc5f5f77de7a6b784e01482447ba4df12"],
+    ["ui/FRegrantOne/FRegrantOne-restored.txt", 7045, "09ee720b57d58260e1bb264e7f4b307f35618cdee6eb055fbb0e89ef516f906d"],
+    ["ui/FRegrantOne/config.json", 298, "cf1de22f38b9c334e7c70543a2c7b5f6924f867b631404c2c4167877ea50f4d5"],
+    ["ui/FRegrantOne/events.jsonl", 3669, "f0bb42fa36663858431c4e80260db2c5c8e4d0dcdbd028ed9838cf54201e9a28"],
+    ["ui/FRegrantTwo/FRegrantTwo-initial.png", 410914, "a49c902cec2ef7372a2df52e666793cf00c37ea2318bf54ed4462e4123476ddf"],
+    ["ui/FRegrantTwo/FRegrantTwo-initial.txt", 6962, "7138a8a71d0c6cc3c3df0427166d05c71adb7bb63a1a76d5261b804f49d6bfd8"],
+    ["ui/FRegrantTwo/FRegrantTwo-missing.txt", 8212, "7103eef006e113782d24c4c1951b302449fe5c7b492f363ad614b4043758ef4f"],
+    ["ui/FRegrantTwo/FRegrantTwo-paused.png", 746064, "da662156234e8d254da325834696e50acda93c75539ae4f0be28786886baf8a3"],
+    ["ui/FRegrantTwo/FRegrantTwo-paused.txt", 7043, "d238bd53e79ec89f71262d61de8666f562500a9f05ec3d2960d903a803b28136"],
+    ["ui/FRegrantTwo/FRegrantTwo-restored.png", 746143, "3ac3f1a2628f25b4d0d8dc2d40142350fe1befeeeae2dd22909598aae29ccc49"],
+    ["ui/FRegrantTwo/FRegrantTwo-restored.txt", 7045, "8a926c07c83ae18c6dc9f428ba0d3994fd9a8e33147d01bc28d8773a0197fc41"],
+    ["ui/FRegrantTwo/config.json", 284, "5f73cabcea412264e26c8920b743401d108bc64a13efd1fd98230044dde91305"],
+    ["ui/FRegrantTwo/events.jsonl", 4805, "cc198380c4f9f1e75ec0d6883a4d2d0c56578f52d656d4fc100089c562c18340"],
+    ["ui/FResetCancel3/FResetCancel-confirm.txt", 7666, "15ee8192fc2f8db9f4fe1f9c89b4919c7f2684bcc9d2dc231e940cb39b40def1"],
+    ["ui/FResetCancel3/FResetCancel-paused.png", 420383, "dd07f6de2c85bf7b25822a6ca69c6dfc2ab3d29c7561b5472cc927c48514e9a1"],
+    ["ui/FResetCancel3/FResetCancel-paused.txt", 7096, "7c175474b3582226d88be7beb8d181ef9352694cb19646364a173df2be40347c"],
+    ["ui/FSeek1/FSeek1-end.txt", 6931, "804dc0cbf8be98caf23e9e50832b4b324ad8d26eeea0db044b079f1e5bcd1fc3"],
+    ["ui/FSeek1/FSeek1-start.txt", 6931, "ea9128191ab6164846b5a109a9bb415913f8e539204e204a651162e26c37aa3d"],
+    ["ui/FSeek1/config.json", 278, "8a777fae762ce94d61b19cffcfd989314985c07777d50e639f9ad7366a2181f3"],
+    ["ui/FSeek1/events.jsonl", 35487, "f006ad4740aad8b9c0a133a101b53756c39581d77fc83365d8a02be4371ab1e2"],
+    ["ui/FSeek2/FSeek2-end.txt", 6918, "d4d4772b2bad8af56aeaaac6d8488978f4c190b43938bec52ed95160a00de713"],
+    ["ui/FSeek2/FSeek2-start.txt", 6917, "329df831f197505cc4a504d53f6f0eb97c935de878add729638bf00fdf6fa5ec"],
+    ["ui/FSeek2/config.json", 278, "5364a4acc090ac34bf1066a2e8c415c35d616cc45b986ddd4669ad456bc3dab3"],
+    ["ui/FSeek2/events.jsonl", 36904, "4bcfeeae4f9701b2b00ad33a7308016f0e2542f2ebf3234ad43f2ff018308135"],
+    ["ui/FSeek3/FSeek3-end.txt", 6931, "ecf8a141d90f7e88ff31993f190b53b12ce51cfefabfbc567c32ea2837775e05"],
+    ["ui/FSeek3/FSeek3-start.txt", 6918, "6b9cd7a2c985f1a2c3e92f8961f6d72b8fc1e35068303800e587d5754ebda7ad"],
+    ["ui/FSeek3/config.json", 278, "e7bf4ec8cb4b0a5b96a7d1e4ac4d95958991264886db3302b6180db0c5b5b28d"],
+    ["ui/FSeek3/events.jsonl", 36439, "43e6f34053d8b9223da37d706345168fb5859816221b674a904f45a94deaf061"],
+    ["ui/FStartupOne/FStartupOne-initial.png", 410401, "32e44296cd3720bc3593263fabb490a1686196def564b4bfd89fe265bb14eae5"],
+    ["ui/FStartupOne/FStartupOne-initial.txt", 6962, "4f106e3524fc5daf53828f5529db4560cdf31259bd51c1a88ad24cc2d77a4723"],
+    ["ui/FStartupOne/FStartupOne-paused.png", 746501, "cd39cf962da0771adeefc97ce4f69fdb35be360fd7f3d04b0ba2bff41911c7aa"],
+    ["ui/FStartupOne/FStartupOne-paused.txt", 7048, "834501cd5ed00920e00292d35c83589d5a3799dd8fe7c7032392e6483cefe5a8"],
+    ["ui/FStartupOne/FStartupOne-played.png", 746770, "629eab60dfcaebc84a5198e4d5e84ca50c8f778705c25f8b8e6ff77860abb8c6"],
+    ["ui/FStartupOne/FStartupOne-played.txt", 7045, "1d3bb06e206af27b5304d68a500f983cc350848ecbbc3a6534eba58705ba1dce"],
+    ["ui/FStartupOne/config.json", 281, "34ed651adfff0dd3b00e83cd58de76794c681c5381a287541b582482dca933ad"],
+    ["ui/FStartupOne/events.jsonl", 5548, "7293b1908b8f99e55d7660e0b045e6976f552e6f5d649ebf9ded229e9bc1a10d"],
+    ["ui/FStartupTwo/FStartupTwo-initial.png", 411284, "aef353256d17aac63ca14624344a56ad0d60720e0f51245e384b81385667a8aa"],
+    ["ui/FStartupTwo/FStartupTwo-initial.txt", 6962, "4aee5c0f711209fca355bb41925393a099936a79fea4364e47e1edba7ea1cce1"],
+    ["ui/FStartupTwo/FStartupTwo-paused.png", 744917, "98963d28173b07310c22d81fa95ad4544a1ffba9cf53833bb4c6078ec26b6894"],
+    ["ui/FStartupTwo/FStartupTwo-paused.txt", 7043, "b1b8dcd1190a2441cf9eb36b06148119b7ed2cf7ebd2fd70c3702ebfdd843280"],
+    ["ui/FStartupTwo/FStartupTwo-played.png", 745374, "11274d66218dfb8a4f8acfd07bc88d7c24c279bce53f0f739f30fcafa4e0505d"],
+    ["ui/FStartupTwo/FStartupTwo-played.txt", 7045, "584f2927b3c841511d9be5dd957f855f9943ca1d6b647856f832957c393eddda"],
+    ["ui/FStartupTwo/config.json", 281, "d39671e67624014773069d06fd210d33a9f32b6d8ee1d71bc4464272a1f225a9"],
+    ["ui/FStartupTwo/events.jsonl", 5284, "de358eec5d5f197adca2dde5cfe9ef32c27334345c76bde8974acda5b895be15"],
+    ["ui/FTrueMissing/FResetCancel-confirm.txt", 7666, "15ee8192fc2f8db9f4fe1f9c89b4919c7f2684bcc9d2dc231e940cb39b40def1"],
+    ["ui/FTrueMissing/FResetCancel-paused.png", 420383, "dd07f6de2c85bf7b25822a6ca69c6dfc2ab3d29c7561b5472cc927c48514e9a1"],
+    ["ui/FTrueMissing/FResetCancel-paused.txt", 7096, "7c175474b3582226d88be7beb8d181ef9352694cb19646364a173df2be40347c"],
+    ["ui/FTrueMissing/FTrueMissing-cancelChooser.png", 420383, "dd07f6de2c85bf7b25822a6ca69c6dfc2ab3d29c7561b5472cc927c48514e9a1"],
+    ["ui/FTrueMissing/FTrueMissing-cancelChooser.txt", 7096, "f2d3fed878ee7b54cdee6c5d82e583548b9532ba22886f21a454062adc64a4f2"],
+    ["ui/FTrueMissing/FTrueMissing-initial.png", 420383, "dd07f6de2c85bf7b25822a6ca69c6dfc2ab3d29c7561b5472cc927c48514e9a1"],
+    ["ui/FTrueMissing/FTrueMissing-initial.txt", 7081, "b73e0f6e5ef0fba0309811eb8d29bc3b03d16ce2034583e1318f18939a00d4fa"],
+    ["ui/FTrueMissing/FTrueMissing-missing.txt", 7776, "7490a75d0cef578de5e60be2158c5c680064195553fd30084cdbd41079afd51d"],
+    ["ui/FTrueMissing/config.json", 315, "63791ea586c0a740b16d121fba2089bff3d63f03717cd51be91cbdb755377736"],
+    ["ui/FTrueMissing/events.jsonl", 88, "c424308c54c4a5c599d237ca0b02038abc718630e675ab0a6d312805155e3537"],
+    ["ui/FUnsupported/FUnsupported-1-error.png", 430041, "e10732ae6fe1668e1a32461562d7b4ec137bf638efef7029c2777a903009a10d"],
+    ["ui/FUnsupported/FUnsupported-1-error.txt", 7427, "73a4fe1984f0d99c6d297e653a78a4817e7e10e32f118a2d95cc680a6b39e4d3"],
+    ["ui/FUnsupported/FUnsupported-1-removed.txt", 6956, "8d5ec3d174bab6eb27117458740ddd0633b19c627a863153b5110dfacc364cbb"],
+    ["ui/FUnsupported/FUnsupported-2-error.png", 430123, "2d3bad1eb6466b6319a96d9ba131dbacb56c412e85c97a72f0ad06131c4a8bc8"],
+    ["ui/FUnsupported/FUnsupported-2-error.txt", 7430, "7725570aa30c31b244c36303d7a97acbc2713506457dae7e4bb3611c570f37cd"],
+    ["ui/FUnsupported/FUnsupported-2-removed.txt", 6956, "57318b3e03cb06534e8ac35a1c0d408bac8ee9a9e060712c5b0bfc33b1b95cd9"],
+    ["ui/FUnsupported/FUnsupported-3-error.png", 430041, "e10732ae6fe1668e1a32461562d7b4ec137bf638efef7029c2777a903009a10d"],
+    ["ui/FUnsupported/FUnsupported-3-error.txt", 7430, "d25e52565bb05a5337cb5169fa9e3fffeb77bc408331be38540e10641eeeb233"],
+    ["ui/FUnsupported/FUnsupported-3-removed.txt", 6956, "a96ec18c2d99b4680e869d6a54f046e274d793abf7e73379d5bce39109d927f5"],
+    ["ui/FUnsupported/FUnsupported-4-error.png", 430041, "e10732ae6fe1668e1a32461562d7b4ec137bf638efef7029c2777a903009a10d"],
+    ["ui/FUnsupported/FUnsupported-4-error.txt", 7433, "a6f85aaac5db69464b44216b01577b73daa468e9e2a678f7eb41ad93a94acfd3"],
+    ["ui/FUnsupported/FUnsupported-4-removed.txt", 6956, "fb847b61d9df3e2d636a568a40a630c88212c62e378ea86791404e76b7ffbaf4"],
+    ["ui/FUnsupported/FUnsupported-valid.png", 743670, "24f3eb1e4b82f2489e5bc053e2fdeae7aea75c529fe368c04be83770dc170098"],
+    ["ui/FUnsupported/FUnsupported-valid.txt", 7016, "31a877e4d698272b0994e5f77801daececb5431571b243026d9cc9854d051d23"],
+    ["ui/FUnsupported/config.json", 604, "d35407e2510465af96f0b9f6df010ad9149731fecbedf741ffe4a19e4ad90402"],
+    ["ui/FUnsupported/events.jsonl", 5223, "4468503ad6090d1d0553930b8de84761bf4c2b487a0efb8ca3343a7f7046532f"],
+    ["ui/FVerifyRenamed/FVerifyRenamed-initial.png", 410499, "a5eb05c1452f2bf3e0f4b613e6158d7976ff8367155abee8f4c7716b3ea384f6"],
+    ["ui/FVerifyRenamed/FVerifyRenamed-initial.txt", 6962, "37baa8ce56cdeecad8279b696be00a4da2fb9394830fbc99b35db3df3b93b54d"],
+    ["ui/FVerifyRenamed/FVerifyRenamed-paused.png", 745826, "beed5b326accfea9acb382bf69109615a21228a98a006750c883dffd107802ff"],
+    ["ui/FVerifyRenamed/FVerifyRenamed-paused.txt", 7048, "3e1987a380f4a821eeea9d00699965abe90535c4706684bb4bc33d38556f3f87"],
+    ["ui/FVerifyRenamed/FVerifyRenamed-played.png", 745567, "5da2baf72a585165be5a7b67e973e201062f3270fe0c82c1e0a2cdf0e35ea910"],
+    ["ui/FVerifyRenamed/FVerifyRenamed-played.txt", 7050, "f8c3bf3bad82eef3dd35150bae9a93d5269f9d02173aed228829c4069708a0d3"],
+    ["ui/FVerifyRenamed/config.json", 284, "f9bbe615ed1df5a27d0b197cd4719dc356df28fc5786fae28b0573458163b37b"],
+    ["ui/FVerifyRenamed/events.jsonl", 5074, "97ffbf82db09b225dc29f505286e662a8b86259a8c667e0adbc39c1b569acaa4"],
+    ["ui/FVideoA/FVideoA-01.png", 1440433, "14c30f6c869e1b5445bd0f34f671c9745f014fe4774735039f8e0150d8378f4f"],
+    ["ui/FVideoA/FVideoA-01.txt", 7070, "8982ad678b6bc50a7a33db7fdeea9a60b2ee717d5045060546b5d4f3177e0f10"],
+    ["ui/FVideoA/FVideoA-02.png", 1449956, "953fc043ef83e33646a8501d437cf64d6048fd44826acbcaec2ec48e7a38b401"],
+    ["ui/FVideoA/FVideoA-02.txt", 7063, "77096a86dd35723a7901648b6699b3bad34b99abd94202bed3028d6784ca0d97"],
+    ["ui/FVideoA/FVideoA-03.png", 1432475, "c175bb292dcbdc5dc36d6faa0f23f43c21f51f5c00c6defff5786cdcc7d7f9c8"],
+    ["ui/FVideoA/FVideoA-03.txt", 7066, "86d3a33be5f7216bde708f8a6d14ea62f75863bc70e97759652230295de0aa49"],
+    ["ui/FVideoA/FVideoA-04.png", 2044117, "4ac6fcfc24b00cbcbe6c5d21245f339230831dea71b5fafe66dc929486e027a6"],
+    ["ui/FVideoA/FVideoA-04.txt", 7055, "9f20fa09206e0400bc3c94bceb3d71f4ed08316670d178e83548f95e912dc538"],
+    ["ui/FVideoA/FVideoA-05.png", 1660626, "77e214a8114a3c6ef06ad1f85c7ac2439b39d11c4e225d2b08c9cd75987bbfff"],
+    ["ui/FVideoA/FVideoA-05.txt", 7154, "af8793fa1966723c043bd0f7aff8697987a4ce99151505084ee9999b2bc8a04e"],
+    ["ui/FVideoA/FVideoA-06.png", 1792761, "e1f33701e853ac9bfe63cd55ad52e27717e871fa6d42d008a073db0dbd9e5f6a"],
+    ["ui/FVideoA/FVideoA-06.txt", 6984, "adc2df1a78df6db03fcf037ee112d8e74451ac79a279bd7453e19a9ef9c6bc0a"],
+    ["ui/FVideoA/FVideoA-07.png", 1790367, "6e8f208c5d49bc58c980c0abba255043ccce2237ce22a3816c787a1f343cb2e3"],
+    ["ui/FVideoA/FVideoA-07.txt", 7058, "b34e33e49ffdc03aedf1ea7c5b077d298a1f4e404c5b0ba2882a7962fda64054"],
+    ["ui/FVideoA/FVideoA-initial.txt", 7081, "9dd4fd379c57dfbe7a4b4762c7f3880c569f3b061aa084c4d6c8a9d4e4cdcaa6"],
+    ["ui/FVideoA/config.json", 970, "5c3da40ad24357531b5f0ba0b500a44985377055dd297c81f7ed6e60642f2eaf"],
+    ["ui/FVideoA/events.jsonl", 87393, "6b02a15fb94aeeda2fb91b1b2f8993ee84c06ea50da625be07d6e16301c0ba5c"],
+    ["ui/FVideoB/FVideoB-01.png", 1390084, "6585413830793a8c0e56e46b7cf6fe5cf0c202ed8a3c3305343c617f3129cab2"],
+    ["ui/FVideoB/FVideoB-01.txt", 7071, "16765e1833b03619af34a005a9468deb61ad7dcb6dbd54e926240949a49e07d3"],
+    ["ui/FVideoB/FVideoB-02.png", 1359962, "48f57d6f3ad729ac03cfc6fb7801c26eb45c3abf735a5f5988d49643851e71f1"],
+    ["ui/FVideoB/FVideoB-02.txt", 7072, "f1d4054cb6997cc420fd83cc3ddf5241a9066a8d7b77b7ad25c5aac33e43f716"],
+    ["ui/FVideoB/FVideoB-03.png", 1440057, "a49541d540494dbc0cbe3a1073aac70c86324a7492d2e2cf13ef8363521bb713"],
+    ["ui/FVideoB/FVideoB-03.txt", 7059, "08be049d3ea729ab7a1feab4a8fb2d20704bcf3dd17e10dc9e59e9b8bbe4484c"],
+    ["ui/FVideoB/FVideoB-04.png", 748303, "689cb6a522a21af77d7ecf9ebbda1276dbb8e5cc3f2ed507c3c93fd746e2cc05"],
+    ["ui/FVideoB/FVideoB-04.txt", 7058, "264ad52b443ff0c12bcc173651ca02c159380f2e179eee5c98cce01eebd0bf8d"],
+    ["ui/FVideoB/FVideoB-05.png", 1431669, "88a9b31bbd99909f5a85fe5901fe53e4ef2690392d05bd1ff436b2e9b8612f4e"],
+    ["ui/FVideoB/FVideoB-05.txt", 7060, "d1b93101033473b00fe37def80c4494e4504e7131de88170b89664572288473a"],
+    ["ui/FVideoB/FVideoB-06.png", 1444200, "df555b8191d0090ce0e1fe21d5816a1efff675faf426905d826f647da20fac45"],
+    ["ui/FVideoB/FVideoB-06.txt", 7053, "c7726f306a01e7b515658597b80198a55e2b66da652339ec10e009ff91b209e7"],
+    ["ui/FVideoB/FVideoB-07.png", 1442908, "081fa17f28460eaf16cb252eafffa6d12f2698b3e2b0054a1373874a6e56da65"],
+    ["ui/FVideoB/FVideoB-07.txt", 7069, "7938b35f801d8ca8115c847d10a425c255655b7b19ac813bda19a0135db8a8a4"],
+    ["ui/FVideoB/FVideoB-initial.txt", 7081, "37eaf3d06a809aee0a7ac8a48333bd965a9febc7934bd1923a6502a40935b554"],
+    ["ui/FVideoB/config.json", 892, "cc6dac658671cfb8c4b8a34bd6bc5f39c2adbcf7460d7a5b5b0e4beb49305801"],
+    ["ui/FVideoB/events.jsonl", 92240, "bf5233cc417fd20b38cbf8bc38a878288bca1acd0f9d9e11432af096737fefb5"],
+    ["ui/FVideoC/FVideoC-01.png", 1340150, "c9a07b7553cdc991dc279f4c8a35d7600a8d92bba5b56beb603ccf2a27e862cf"],
+    ["ui/FVideoC/FVideoC-01.txt", 7054, "78f714dd2fed0e946aec371fe652ae106fb5d9d03bdd96aeb84867184cff0d3e"],
+    ["ui/FVideoC/FVideoC-02.png", 1383916, "497603af8e9ba1fa86a76ff05907c056f45dee79e6d6bbb36a653a6bc25fb9c2"],
+    ["ui/FVideoC/FVideoC-02.txt", 7070, "9f4533d4e064c982ee34269a0456dafac9e3eb15140b8fd832e236de540dddc1"],
+    ["ui/FVideoC/FVideoC-03.png", 1456053, "ca88fa0e098da09e2608d2b519d8d15434a239a56e51f8b909c53fa9beac9c90"],
+    ["ui/FVideoC/FVideoC-03.txt", 7055, "6271e6ff5d1384442bb9e89a4b006e2e28d4283505c6ca3f63a241650a303388"],
+    ["ui/FVideoC/FVideoC-04.png", 1455954, "bb0380edd8f4e88a3fde911fbe6bae832da073e9477e2ff402c54ebe1091ab4c"],
+    ["ui/FVideoC/FVideoC-04.txt", 7058, "8444e1ad9904de9a670a89b7945851c4322510b5531cc704783e1a5a67b67217"],
+    ["ui/FVideoC/FVideoC-05.png", 1631922, "808278ac7fa8499456f2771780b09bcb91d9bdf50100b4f875d38971b0876eaf"],
+    ["ui/FVideoC/FVideoC-05.txt", 7060, "55bf2bf87a50e7660225d37f69797e96549a9152ef7f990aa343b20864becd31"],
+    ["ui/FVideoC/FVideoC-06.png", 1442415, "db91889b9341be3e1553f5ff8b48c873635366108f1a159892d3be173333f58c"],
+    ["ui/FVideoC/FVideoC-06.txt", 7073, "d6f5cc1b338795256c056967e51f1d9984ad1d3c064d1fad8d9038e4b7f35f91"],
+    ["ui/FVideoC/FVideoC-07.png", 1414256, "04bf05328004f9f355a90cfc4c45fe86418a168df3ef266dd3b9767f1a1f2a83"],
+    ["ui/FVideoC/FVideoC-07.txt", 7056, "f4c09b6a78ec24b11499a45efc72889395fd7a30dd5a79d703df88ee21518c6c"],
+    ["ui/FVideoC/FVideoC-initial.txt", 7081, "b20fa5dd5ccd1ae8350ecd9a540ec10be8822ef1c4d95a447e74a1fa97ded6a1"],
+    ["ui/FVideoC/config.json", 912, "36e9e3da2f01ceddab925185bef44c7858684eb9ca14cfc882eb1284ac834a86"],
+    ["ui/FVideoC/events.jsonl", 74991, "378e1cf2e7d4a729b9caa50b18511e7bdc5a881ecfb4b7130551c14939befcbd"],
+    ["ui/FullDay/FullDay-first.txt", 7012, "4ab564dfc2f88e0304e2c5000c8e2c9e0779443a083d7e3e17ebd32af0c65a43"],
+    ["ui/FullDay/config.json", 268, "f665f1be564492ca40deac60f1167cebaca1bb9512419555ca8e1d8359487a17"],
+    ["ui/FullDay/events.jsonl", 12683, "41436c6a40c42b8e0b0dd501024c367a619d8f5ef5ed4e8488c739e5612f7014"],
+    ["ui/NaturalEN/advanced.json", 4747, "23585148afb0ffe843111b5edd823a259803e03da314f51941893f64a28af4bc"],
+    ["ui/NaturalEN/advanced.png", 1541550, "960c18704ceca46a99c978730f316d356364667ee42c33c15f5cfa3a33ca137a"],
+    ["ui/NaturalEN/cold.json", 4141, "a32732a455e5357d31a52db43f6bdbdfb71422ce25939b0f8952815f49230090"],
+    ["ui/NaturalEN/cold.png", 653693, "faf300ef8bc04a0a2519a5d984676291af103836374d81a33b93a158274aa90d"],
+    ["ui/NaturalEN/dumpcheck.json", 4182, "a17f272b779dfcc0eeae69881b53a90cfc477cb96fe5b47e1c33031043e17168"],
+    ["ui/NaturalEN/engine.jsonl", 136147, "8c2d98f1228edec70a9b7dec20abda84672631ed060c96627ecfa935933ba7d5"],
+    ["ui/NaturalEN/error.json", 5323, "8b23f87b6666e4b78fb8a66b2e68c319cf4c0f20b971c9ba92dab80d1c5fea32"],
+    ["ui/NaturalEN/error.png", 1694464, "44f3817576643eecf2d536383adf031a5a73dc035befb7387b1ec327ac23ef43"],
+    ["ui/NaturalEN/final.json", 4748, "146442856e9934b8e3da4bfd56311b71b7e39ee784f9b9c70af122fa0970c124"],
+    ["ui/NaturalEN/final.png", 1555088, "337373ef80b143612b70d6374bf7d28636c2ee5dea1c0db52625a2c9dbe00ba1"],
+    ["ui/NaturalEN/identity.json", 470, "8c76c07b7b5a3962117f2ee48bd5b48f4546980afaf7c48f54c4c55a4521901f"],
+    ["ui/NaturalEN/menu.json", 292, "2d1b9869ce193c0ff27b5e96649eb0eee6d7151aa8ecbbbe536f27d559dfcefb"],
+    ["ui/NaturalEN/paused.json", 4755, "6f61cbfbb80ad67aecfc6b002c27096c335b43fbd0fb0ed02b42fa90ff80f6f2"],
+    ["ui/NaturalEN/paused.png", 1527392, "f494dcc7f2c032bd8569c913b5f8fe2692ee937351936a66d416da72b63bab28"],
+    ["ui/NaturalEN/playing.json", 4757, "4168736de2882332afca7c8d77e63b0216c25fa7ffa61ee51319253fc812470e"],
+    ["ui/NaturalEN/playing.png", 1505493, "685500fec05f3f907bb76b2cbbbfd269183633273121f8ce1223f719009eeff7"],
+    ["ui/NaturalEN/recovered.json", 4669, "0e052b0fcd35f774cb88ac01b10833840748723ca145ec89ac9a53ac9b724f84"],
+    ["ui/NaturalEN/recovered.png", 1577801, "4c5a7daa978cb8a9608bd3c01e366c406f5469e17621d78be0fa34a963bfbdc6"],
+    ["ui/NaturalEN/removed.json", 4726, "faf18b097b6fd70da6777ba4d9c7594371b741f066a7bfbaf3912ce98b9444a7"],
+    ["ui/NaturalEN/removed.png", 1544168, "ee7668b1fc51f16a7188c9e2499c3fa7e855b56d4340481634c9558ae5dc826f"],
+    ["ui/VOmain/00-cold.json", 4647, "0c047735ec52e91ab81f17e06c1d1d25dcb1ef23e62fafda424b9d448064c63e"],
+    ["ui/VOmain/01-prepared.json", 4845, "5ba9d7d4ea828becb00040920c3103c50e8f8293f84c47578f6602407528926c"],
+    ["ui/VOmain/02-enabled.json", 4780, "e59024cfd4dfd21676a0026e7e3716243826556b438c009059d4fc09fadefe1c"],
+    ["ui/VOmain/03-volumeDown.json", 4784, "cd91974329617b7d09f8921175bfb4e5383b177d3ce9833ee7b63ddc35ec765f"],
+    ["ui/VOmain/04-restored.json", 4780, "2be7bd95cbb72bcaae3518b7de9437c34f8010e92b33f8b9a053202ee5b0c114"],
+    ["ui/VOmain/05-position.json", 4834, "97c5d91aa626b8debe39d260fd99c813a2f76333d2ef3924b582e6f2bdcc6c8b"],
+    ["ui/VOmain/06-positionConfirmed.json", 4772, "66e722a769f0a7d0066cdd90cd0ebe91dafcb886d59c51f8ede394a71a33fbab"],
+    ["ui/VOmain/07-pausedVideo.json", 4740, "c71123283de14d89ac10ba6ef0718d46b40355668b91b9b13514817cb6fc2a2b"],
+    ["ui/VOmain/08-pausedVideo.json", 4739, "945f3918762ccecafbaf92111b075151b753ff5e0f16377aaaa3008b2e25262a"],
+    ["ui/VOmain/09-trackNotice.json", 5002, "78cf1bb7f1a024ea202e85bd88cf782edea5fa24bb3176e6421f7de95010fc2a"],
+    ["ui/VOmain/09-trackNotice.png", 1537003, "fc876e938fb92bbe8df336c34b5442963b4811491dc3c0f63b46efa5cfe02048"],
+    ["ui/VOmain/10-stored.json", 7795, "1c51ca43cb2ab4d63fef5c2100027db42b82d7d08d4fa0eb15aae65acba55141"],
+    ["ui/VOmain/11-browse.json", 6500, "1d5accf6bff18ad299332125d55b4171d562c43eb2fe37587222649c6bbe28c3"],
+    ["ui/VOmain/13-return.json", 7942, "e36d6b7aa97e91474bb12599faa41d0c1e7361a7ca0830290178ed027bc2854b"],
+    ["ui/VOmain/14-selectEntry.json", 7578, "4f1f42078b944019be261b73765b63cf2c6162e5c97f2133f7742a24b674672a"],
+    ["ui/VOmain/15-failed.json", 8173, "b2d6c7795916df006cdf9d743ebcd36db0d5cdc2b16ccea9c1e5848e061ade91"],
+    ["ui/VOmain/15-failed.png", 1565257, "d89df86655f02224bffe2d67a78fa16e2b62168e19382b18639e2fa169ea4a7c"],
+    ["ui/VOmain/16-removed.json", 7529, "020025e01a6822be59e7fa42edfd772f489be01550e9e83757c232c12be51cb5"],
+    ["ui/VOmain/17-readyTracks.json", 7582, "0b5110341a80d3c1ab54e5638bee09e1406d46a991acbffdbb600f6ff614a86d"],
+    ["ui/VOmain/18-openMenu.json", 7919, "436bd9c4351eebbb19f40044edf5262aba8e6dc75b66bbfb3c5142d73a641975"],
+    ["ui/VOmain/19-track.json", 7582, "4047fd5273178fb55e467b0ba8c7dcc3682f3d10c2e2d08dc49259e722491bd1"],
+    ["ui/VOmain/20-openMenu.json", 8187, "77085057d7a230fc8f20f556e13ba2b57ae015149e72d5ac7d6f49c07a5ccbb7"],
+    ["ui/VOmain/21-track.json", 7589, "1bc40e14ed721b2256185361fc9efe11c20a8f8e8556703344a0dcecfdb1bd9e"],
+    ["ui/VOmain/22-checked.json", 8194, "74a7280817a26bba6b56abb2e726d842ad7e1abf0c147324ce09a76af9af9ed9"],
+    ["ui/VOmain/23-afterMenus.json", 7522, "946b25ae04f786bf76105416dd3d93d9ea4ba6c23d99574ca57646607f4e03c4"],
+    ["ui/VOmain/23-afterMenus.png", 1660566, "491c019897d48783a79ff434ea31bf9a13e06a9ccb4f0113f343c866c955f5af"],
+    ["ui/VOmain/events.jsonl", 44909, "8156608c9064a3f3411c2070d19ab87d8c4995920cb0db43b095b9d1958d8142"],
+    ["ui/VOmain/final.json", 150, "c9bcbb43ed10dd67d587ec5260155c95e96879aa3dd7591e0303623d5b0bffa9"],
+    ["ui/VOmain/initial.json", 147, "3c4887869ecfa3788b49f48996b2b95bd3abceabb1bb3f003536cb3313943329"]
+  ]
+}
