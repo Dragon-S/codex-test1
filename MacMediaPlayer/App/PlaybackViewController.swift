@@ -189,6 +189,8 @@ final class PlaybackViewController: NSViewController {
         videoView.translatesAutoresizingMaskIntoConstraints = false
         controlsView.translatesAutoresizingMaskIntoConstraints = false
         audioNowPlayingView.translatesAutoresizingMaskIntoConstraints = false
+        // 音频信息层由画布四边定位。没有音频时，空视图的尺寸约束会把整个窗口压缩。
+        audioNowPlayingView.sizingOptions = []
         nowPlayingListView.translatesAutoresizingMaskIntoConstraints = false
         playlistToggleButton.translatesAutoresizingMaskIntoConstraints = false
         playlistToggleButton.title = localization.text("playlist.hide")

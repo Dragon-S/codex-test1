@@ -5,6 +5,16 @@ import Vision
 
 @MainActor
 struct PlaybackViewControllerTests {
+    @Test("主窗口首次布局保留播放画布和完整控制区")
+    func launchKeepsPlaybackAreaVisible() throws {
+        let window = try #require(NSApp.windows.first { $0.delegate is AppDelegate })
+        let controller = try #require(window.contentViewController as? PlaybackViewController)
+        window.layoutIfNeeded()
+
+        #expect(window.contentLayoutRect.size == NSSize(width: 960, height: 600))
+        #expect(controller.videoView.bounds.size == NSSize(width: 640, height: 600))
+    }
+
     @Test("应用菜单提供标准打开与全屏快捷键")
     func applicationMenuProvidesStandardCommandShortcuts() throws {
         let menu = AppDelegate(localization: AppLocalization(
