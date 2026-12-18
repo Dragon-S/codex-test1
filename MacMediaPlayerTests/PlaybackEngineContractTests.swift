@@ -414,9 +414,11 @@ struct LibMPVPlaybackEngineContractTests {
         ))
         try file.read(into: buffer)
         try #require(buffer.frameLength == buffer.frameCapacity)
-        let samples = try #require(buffer.floatChannelData?[0])
-        let frames = UnsafeBufferPointer(start: samples, count: Int(buffer.frameLength))
-        let rms = sqrt(frames.reduce(0.0) { $0 + Double($1) * Double($1) } / Double(frames.count))
+        let rms = try withExtendedLifetime(buffer) {
+            let samples = try #require(buffer.floatChannelData?[0])
+            let frames = UnsafeBufferPointer(start: samples, count: Int(buffer.frameLength))
+            return sqrt(frames.reduce(0.0) { $0 + Double($1) * Double($1) } / Double(frames.count))
+        }
         // 输入振幅为满量程的四分之一。对照音量曲线，同时排除底噪和未衰减的信号。
         let expected = muted ? 0 : (0.25 / sqrt(2)) * pow(volume, 3)
         #expect(abs(rms - expected) <= 0.03 * expected)
