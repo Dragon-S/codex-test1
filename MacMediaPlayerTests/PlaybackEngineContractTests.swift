@@ -728,7 +728,13 @@ struct LibMPVPlaybackEngineContractTests {
     func pausedSubtitleAfterBackwardSeek(example: SubtitleExample) async throws {
         let (canvas, window) = makeVisiblePlaybackCanvas()
         defer { window.orderOut(nil) }
-        let url = try example == .mp4 ? makeTextMP4() : makeBitmapAndTextMKV()
+        let (url, title, target): (URL, String?, TimeInterval)
+        switch example {
+        case .mp4:
+            (url, title, target) = (try makeTextMP4(), nil, 1.541259)
+        case .bitmap, .text:
+            (url, title, target) = (try makeBitmapAndTextMKV(), example.rawValue, 2.021)
+        }
         defer { try? FileManager.default.removeItem(at: url) }
         let engine = LibMPVPlaybackEngine(videoView: canvas)
         let recorder = ContractEventRecorder(events: engine.events)
@@ -736,8 +742,7 @@ struct LibMPVPlaybackEngineContractTests {
         await engine.load(LocalMedia(url: url), loadID: id)
         try await recorder.waitForState(.playing, loadID: id)
         let catalog = try await recorder.waitForTrackCatalog(loadID: id)
-        let track = try #require(catalog.embeddedSubtitleTracks.first { example == .mp4 || $0.title == example.rawValue })
-        let target = example == .mp4 ? 1.541259 : 2.021
+        let track = try #require(catalog.embeddedSubtitleTracks.first { title == nil || $0.title == title })
         await engine.pause()
         try await recorder.waitForState(.paused, loadID: id)
         let paused = recorder.eventMark()
@@ -752,8 +757,7 @@ struct LibMPVPlaybackEngineContractTests {
         // 两份自制黑片上只有 PGS 会出现红色矩形，文字轨应恰好显示两行白字。
         func matchesSubtitle(visible: Bool) -> Bool {
             if example == .bitmap {
-                let red = pixelCount(in: canvas) { $0 > 160 && $1 < 85 && $2 < 85 }
-                return visible ? red > 1_000 : red == 0
+                return matchesRedSubtitleRectangle(in: canvas, visible: visible)
             }
             return whiteTextLineCount(in: canvas) == (visible ? 2 : 0)
         }
@@ -1011,6 +1015,23 @@ struct LibMPVPlaybackEngineContractTests {
             try await Task.sleep(for: .milliseconds(50))
         }
         Issue.record("已选择的 SSA 字幕没有渲染到真实 AppKit 画布")
+    }
+
+    private func matchesRedSubtitleRectangle(in view: PlaybackCanvasView, visible: Bool) -> Bool {
+        // PGS 原点在左上角，前缓冲区原点在左下角。留出两点的边界容差。
+        let box = CGRect(x: 112, y: 180 - 124 - 24, width: 96, height: 24)
+        let inner = view.convertToBacking(box.insetBy(dx: 2, dy: 2))
+        let outer = view.convertToBacking(box.insetBy(dx: -2, dy: -2))
+        let frame = view.convertToBacking(view.bounds)
+        let pixels = readPixels(in: view, rect: frame, buffer: GLenum(GL_FRONT))
+        var inside = 0
+        for i in stride(from: 0, to: pixels.count, by: 4)
+        where pixels[i] > 160 && pixels[i + 1] < 85 && pixels[i + 2] < 85 {
+            let point = CGPoint(x: i / 4 % Int(frame.width), y: i / 4 / Int(frame.width))
+            guard visible && outer.contains(point) else { return false }
+            if inner.contains(point) { inside += 1 }
+        }
+        return !visible || inside == Int(inner.width * inner.height)
     }
 
     // 黑片中只有字幕含白色像素。按连续的亮行分组，避免只渲染了一行也通过检查。
