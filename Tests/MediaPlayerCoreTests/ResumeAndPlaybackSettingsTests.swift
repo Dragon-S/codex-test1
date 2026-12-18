@@ -206,6 +206,14 @@ struct ResumeAndPlaybackSettingsTests {
         #expect(try await storedEntry(in: fixture.store, at: 0).resumePosition == 170)
         await restored.skipBackward()
         #expect(try await storedEntry(in: fixture.store, at: 0).resumePosition == 160)
+        #expect(restored.canSkipForward)
+        await restored.skipForward()
+        #expect(restored.position == 170)
+        #expect(!restored.canSkipForward)
+        await restored.seek(to: 166)
+        await restored.skipForward()
+        #expect(restored.position == 170)
+        await restored.skipBackward()
         #expect(await engine.commands.isEmpty)
         await restored.play()
         #expect(await engine.commands.last == .seek(to: 160))
@@ -214,6 +222,14 @@ struct ResumeAndPlaybackSettingsTests {
         #expect(restored.canSkipForward)
         await restored.skipForward()
         #expect(await engine.commands.last == .seek(to: 170))
+    }
+
+    @Test("恢复旧条目时忽略未超过十秒的历史进度", arguments: [9.9, 10.0, 10.001])
+    func ignoresLegacyResumeAtOrBelowMinimum(seconds: TimeInterval) async throws {
+        let fixture = try await makePersistentFixture(entryCount: 1, resumePositions: [seconds])
+        let expected = seconds > 10 ? seconds : 0
+        #expect(fixture.coordinator.position == expected)
+        #expect(await fixture.engine.commands.last == .seek(to: expected))
     }
 
     @Test("播放中途失败会保存最后有效续播位置")

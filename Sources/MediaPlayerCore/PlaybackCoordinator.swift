@@ -176,7 +176,7 @@ public final class PlaybackCoordinator: ObservableObject {
         (currentEntry ?? detachedNowPlayingEntry)?.media
     }
     public var canSkipForward: Bool {
-        displayedMedia != nil && (pendingLoadPosition == nil || duration > 0)
+        displayedMedia != nil && (duration > 0 || position < seekUpperBound)
     }
     @Published public private(set) var persistenceNotice: PlaylistPersistenceNotice = .none
     @Published public private(set) var position: TimeInterval = 0
@@ -1081,10 +1081,17 @@ public final class PlaybackCoordinator: ObservableObject {
             return
         }
         if let pendingLoadPosition, let media = displayedMedia {
+            // 重启后可能选中脱离项的后继。只有真正请求播放它时才计入历史。
+            if let playlist = activePlaylist, playlist.playbackOrder == .random,
+               let entryID = currentEntry?.id, let round = playlist.randomRound,
+               !round.playedEntryIDs.contains(entryID) {
+                guard await recordRandomSelection(entryID, in: round),
+                      currentEntry?.id == entryID else { return }
+            }
             if pendingLoadPosition == .beginning {
                 position = 0
-                lastConfirmedPosition = 0
             }
+            lastConfirmedPosition = position
             await load(media)
             return
         }
@@ -1242,11 +1249,15 @@ public final class PlaybackCoordinator: ObservableObject {
         await engine.stop()
     }
 
+    private var seekUpperBound: TimeInterval {
+        if duration > 0 { return duration }
+        // 重启后总时长未知，允许在零点与上次确认的位置之间来回定位。
+        return pendingLoadPosition == nil ? .greatestFiniteMagnitude : lastConfirmedPosition
+    }
+
     public func seek(to requestedPosition: TimeInterval) async {
-        // 重启后尚未加载媒体时，只能确定上次保存的位置及其之前的时间有效。
         if requestedPosition > position, !canSkipForward { return }
-        let upperBound = duration > 0 ? duration : .greatestFiniteMagnitude
-        position = min(max(0, requestedPosition), upperBound)
+        position = min(max(0, requestedPosition), seekUpperBound)
         if pendingLoadPosition != nil {
             // 媒体已卸载，没有后续进度事件。直接保存用户选择，停在最右端仍应从头重播。
             pendingLoadPosition = duration > 0 && position == duration ? .beginning : .current
@@ -1639,6 +1650,7 @@ public final class PlaybackCoordinator: ObservableObject {
             }
             position = max(0, newPosition)
             duration = max(0, newDuration)
+            lastConfirmedPosition = position
             await confirmProgress(forceSave: pendingSeekTarget != nil)
         case .settingsChanged:
             break
@@ -1806,12 +1818,10 @@ public final class PlaybackCoordinator: ObservableObject {
         stopEngineAtBoundary: Bool = false,
         preferring successors: Set<PlaylistEntryID> = []
     ) async {
-        guard let activePlaylistID,
-              let playlistIndex = playlists.firstIndex(where: { $0.id == activePlaylistID }) else {
+        guard let playlist = activePlaylist else {
             state = .stopped
             return
         }
-        let playlist = playlists[playlistIndex]
         let playableIDs = Set(playlist.entries.lazy.filter {
             $0.media.availability != .missing
         }.map(\.id))
@@ -1831,8 +1841,7 @@ public final class PlaybackCoordinator: ObservableObject {
             )
             candidate = round.order.first(where: eligibleIDs.contains)
         }
-        guard let candidate,
-              let destination = nowPlayingList.entries.firstIndex(where: { $0.id == candidate }) else {
+        guard let candidate else {
             state = .stopped
             reportAutomaticFailureBoundary()
             if stopEngineAtBoundary {
@@ -1840,23 +1849,28 @@ public final class PlaybackCoordinator: ObservableObject {
             }
             return
         }
-        round = round.recording(candidate)
+        guard await recordRandomSelection(candidate, in: round),
+              let destination = nowPlayingList.entries.firstIndex(where: { $0.id == candidate }) else { return }
+        missingMediaNotice = .none
+        await move(to: destination, automaticallySelected: true)
+    }
+
+    private func recordRandomSelection(_ candidate: PlaylistEntryID, in round: RandomPlaybackRound) async -> Bool {
+        guard let activePlaylistID,
+              let index = playlists.firstIndex(where: { $0.id == activePlaylistID }) else { return false }
         let sourceLoadID = activeLoadID
         var updatedPlaylists = playlists
-        updatedPlaylists[playlistIndex] = playlist.replacingProgression(
+        updatedPlaylists[index] = playlists[index].replacingProgression(
             currentEntryID: candidate,
-            randomRound: round
+            randomRound: round.recording(candidate)
         )
         do {
             try await commit(updatedPlaylists, activePlaylistID: activePlaylistID)
         } catch {
-            guard sourceLoadID == activeLoadID else { return }
-            state = .stopped
-            return
+            if sourceLoadID == activeLoadID { state = .stopped }
+            return false
         }
-        guard sourceLoadID == activeLoadID, self.activePlaylistID == activePlaylistID else { return }
-        missingMediaNotice = .none
-        await move(to: destination, automaticallySelected: true)
+        return sourceLoadID == activeLoadID && self.activePlaylistID == activePlaylistID
     }
 
     private func reportMissingProgressionBoundary() {
@@ -1885,8 +1899,12 @@ public final class PlaybackCoordinator: ObservableObject {
     }
 
     private var resumePosition: TimeInterval? {
-        guard position > 10, !isAtCompletionThreshold else { return nil }
-        return position
+        isAtCompletionThreshold ? nil : validResumePosition(position)
+    }
+
+    private func validResumePosition(_ seconds: TimeInterval?) -> TimeInterval? {
+        guard let seconds, seconds.isFinite, seconds > 10 else { return nil }
+        return seconds
     }
 
     private var isAtCompletionThreshold: Bool {
@@ -1905,16 +1923,16 @@ public final class PlaybackCoordinator: ObservableObject {
 
     private func resetTimeline(for entry: NowPlayingEntry?) {
         if entry == nil { clearMediaDetails() }
-        position = entry?.isCompleted == true ? 0 : (entry?.resumePosition ?? 0)
+        let saved = entry?.isCompleted == true ? nil : validResumePosition(entry?.resumePosition)
+        position = saved ?? 0
         lastConfirmedPosition = position
         duration = 0
-        lastPersistedPosition = entry?.resumePosition
+        lastPersistedPosition = saved
         lastProgressSaveTime = timeSource.now
         pendingSeekTarget = nil
     }
 
     private func confirmProgress(forceSave: Bool) async {
-        lastConfirmedPosition = position
         pendingSeekTarget = nil
         let wasCompleted = currentEntry?.isCompleted ?? false
         let completed = isAtCompletionThreshold

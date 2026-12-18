@@ -243,6 +243,10 @@ struct PlaybackControlsView: View {
         .fixedSize()
     }
 
+    private func canJump(forward: Bool) -> Bool {
+        canTogglePlayback && (!forward || coordinator.canSkipForward)
+    }
+
     private func jumpButton(forward: Bool) -> some View {
         let seconds = Int(coordinator.seekStep)
         let title = localization.format(
@@ -255,7 +259,7 @@ struct PlaybackControlsView: View {
                 else { await coordinator.skipBackward() }
             }
         }
-        .disabled(!canTogglePlayback || (forward && !coordinator.canSkipForward))
+        .disabled(!canJump(forward: forward))
     }
 
     private var volumeSymbol: String {
@@ -292,10 +296,10 @@ struct PlaybackControlsView: View {
                 Divider()
                 Button(localization.format("playback.seekBackward", localization.integer(Int(coordinator.seekStep)))) {
                     Task { await coordinator.skipBackward() }
-                }.disabled(!canTogglePlayback)
+                }.disabled(!canJump(forward: false))
                 Button(localization.format("playback.seekForward", localization.integer(Int(coordinator.seekStep)))) {
                     Task { await coordinator.skipForward() }
-                }.disabled(!canTogglePlayback || !coordinator.canSkipForward)
+                }.disabled(!canJump(forward: true))
                 audioTrackMenu
             }
             Divider()

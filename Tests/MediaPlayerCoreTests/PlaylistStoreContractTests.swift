@@ -1427,10 +1427,11 @@ struct PlaylistProgressionTests {
         #expect(await engine.commands == [.load, .load, .load])
     }
 
-    @Test("脱离期间改为随机时，尚未播放的后继不能提前计入历史")
-    func switchingToRandomWhileDetachedKeepsSuccessorUnplayed() async throws {
+    @Test("脱离期间改为随机时，原会话与重启后的后继都只播放一次", arguments: [false, true])
+    func switchingToRandomWhileDetachedKeepsSuccessorUnplayed(restart: Bool) async throws {
         let engine = PlaylistFakePlaybackEngine()
-        let coordinator = PlaybackCoordinator(engine: engine)
+        let store = InMemoryPlaylistStore()
+        let coordinator = PlaybackCoordinator(engine: engine, playlistStore: store)
         let list = try await coordinator.createPlaylist(named: "切换顺序")
         let first = try await coordinator.add(bookmarkedMedia("first.mp4", 0xA1), to: list.id)
         let second = try await coordinator.add(bookmarkedMedia("second.mp4", 0xA2), to: list.id)
@@ -1438,10 +1439,27 @@ struct PlaylistProgressionTests {
         try await coordinator.removeEntry(first.id, from: list.id)
         try await coordinator.setPlaybackOrder(.random, for: list.id)
         #expect(coordinator.playlists.first?.randomRound?.playedEntryIDs == [])
-        await engine.sendPlaybackEnded()
-        try await waitUntil { coordinator.displayedEntryID == second.id }
-        #expect(coordinator.playlists.first?.randomRound?.playedEntryIDs == [second.id])
-        #expect(await engine.loadedMediaNames == ["first.mp4", "second.mp4"])
+        let active: PlaybackCoordinator
+        let activeEngine: PlaylistFakePlaybackEngine
+        if restart {
+            #expect(await coordinator.prepareToTerminate())
+            activeEngine = PlaylistFakePlaybackEngine()
+            active = PlaybackCoordinator(engine: activeEngine, playlistStore: store)
+            try await active.restorePersistentState()
+            #expect(active.displayedEntryID == second.id)
+            #expect(active.playlists.first?.randomRound?.playedEntryIDs == [])
+            await active.play()
+        } else {
+            active = coordinator
+            activeEngine = engine
+            await engine.sendPlaybackEnded()
+            try await waitUntil { active.displayedEntryID == second.id }
+        }
+        #expect(active.playlists.first?.randomRound?.playedEntryIDs == [second.id])
+        #expect(await store.loadLibrary().playlists.first?.randomRound?.playedEntryIDs == [second.id])
+        await activeEngine.sendPlaybackEnded()
+        try await waitUntil { active.state == .stopped }
+        #expect(await activeEngine.loadedMediaNames == (restart ? ["second.mp4"] : ["first.mp4", "second.mp4"]))
     }
 
     @Test("随机轮次最后一项脱离后停止，不能回到已经播放过的后继")
