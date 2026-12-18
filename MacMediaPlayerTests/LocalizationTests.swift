@@ -10,21 +10,22 @@ struct LocalizationTests {
         let chinese = AppLocalization(languageIdentifier: "zh-Hans")
         let paused = PlaylistEntryPresentation(
             state: .paused, selected: false, missing: false, resumePosition: 75,
-            bookmarked: true, localization: chinese
+            isCompleted: false, bookmarked: true, localization: chinese
         )
         #expect(paused.symbol == "pause.fill")
         #expect(paused.detail(fileExtension: "m4a", index: 0) == "当前 · 已暂停 · M4A")
         #expect(paused.accessibilityValue == chinese.list(["当前媒体", "已暂停"]))
 
         let selected = PlaylistEntryPresentation(
-            state: nil, selected: true, missing: false, resumePosition: 75, localization: chinese
+            state: nil, selected: true, missing: false, resumePosition: 75,
+            isCompleted: false, localization: chinese
         )
         #expect(selected.detail(fileExtension: "mov", index: 1) == "02 · MOV · 上次停在 1:15")
         #expect(selected.accessibilityValue == chinese.list(["已选中", "上次停在 1:15"]))
 
         let missing = PlaylistEntryPresentation(
             state: .stopped, selected: false, missing: true, resumePosition: 75,
-            localization: AppLocalization(languageIdentifier: "en")
+            isCompleted: false, localization: AppLocalization(languageIdentifier: "en")
         )
         #expect(missing.symbol == "exclamationmark.triangle.fill")
         #expect(missing.detail(fileExtension: "", index: 4) == "Current · File missing")

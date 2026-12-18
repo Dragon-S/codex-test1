@@ -13,7 +13,7 @@ struct PlaylistEntryPresentation {
 
     init(
         state: PlaybackState?, selected: Bool, missing: Bool, resumePosition: TimeInterval?,
-        isCompleted: Bool = false, bookmarked: Bool = false, unavailable: Bool = false, localization: AppLocalization
+        isCompleted: Bool, bookmarked: Bool = false, unavailable: Bool = false, localization: AppLocalization
     ) {
         self.selected = selected
         currentLabel = state == nil ? nil : localization.text("当前")

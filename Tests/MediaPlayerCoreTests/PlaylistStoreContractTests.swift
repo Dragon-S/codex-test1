@@ -1462,8 +1462,8 @@ struct PlaylistProgressionTests {
         #expect(await activeEngine.loadedMediaNames == (restart ? ["second.mp4"] : ["first.mp4", "second.mp4"]))
     }
 
-    @Test("随机后继在重定位或重试成功后只播放一次", arguments: [false, true])
-    func recoveredRandomSuccessorPlaysOnce(missing: Bool) async throws {
+    @Test("恢复随机后继时可重试历史写入，成功后只播放一次", arguments: [false, true], [false, true])
+    func recoveredRandomSuccessorPlaysOnce(missing: Bool, interruptHistory: Bool) async throws {
         let reference = PersistentLocalMediaReference(
             id: LocalMediaReferenceID(), bookmark: Data([0xA2]), lastKnownPath: "/tmp/second.mp4"
         )
@@ -1472,9 +1472,9 @@ struct PlaylistProgressionTests {
             name: "恢复随机后继", entries: [entry], currentEntryID: entry.id,
             playbackOrder: .random, randomRound: RandomPlaybackRound(order: [entry.id])
         )
-        let store = InMemoryPlaylistStore(library: PlaylistLibrary(
-            playlists: [playlist], activePlaylistID: playlist.id
-        ))
+        let library = PlaylistLibrary(playlists: [playlist], activePlaylistID: playlist.id)
+        let store: any PlaylistStore = interruptHistory
+            ? InterruptedHistoryStore(library: library) : InMemoryPlaylistStore(library: library)
         let media = LocalMedia(
             url: URL(fileURLWithPath: reference.lastKnownPath), referenceID: reference.id, bookmark: Data([0xA3])
         )
@@ -1493,7 +1493,17 @@ struct PlaylistProgressionTests {
             #expect(coordinator.state == .failed(.unreadable))
             await coordinator.retryPlaybackFailure()
         }
-        #expect(await store.loadLibrary().playlists.first?.randomRound?.playedEntryIDs == [entry.id])
+        if interruptHistory {
+            #expect(coordinator.state == .stopped)
+            #expect(coordinator.displayedEntryID == entry.id)
+            #expect(coordinator.persistenceNotice == .failed("写入历史中断"))
+            #expect(try await store.loadLibrary().playlists.first?.randomRound?.playedEntryIDs == [])
+            #expect(await engine.commands.isEmpty)
+            await coordinator.togglePlayback()
+        }
+        #expect(try await store.loadLibrary().playlists.first?.randomRound?.playedEntryIDs == [entry.id])
+        #expect(coordinator.persistenceNotice == .none)
+        try #require(await engine.commands == [.load])
         await engine.sendPlaybackEnded()
         try await waitUntil { coordinator.state == .stopped }
         #expect(await engine.loadedMediaNames == ["second.mp4"])
@@ -1755,6 +1765,41 @@ private enum PlaylistEngineCommand: Equatable, Sendable {
     case play
     case pause
     case stop
+}
+
+/// 先接受书签修复，仅中断第一次记录随机历史的提交。
+private actor InterruptedHistoryStore: PlaylistStore {
+    private let base: InMemoryPlaylistStore
+    private var interrupted = false
+
+    init(library: PlaylistLibrary) {
+        base = InMemoryPlaylistStore(library: library)
+    }
+
+    func commit(_ library: PlaylistLibrary) async throws {
+        if !interrupted, library.playlists.contains(where: { $0.randomRound?.playedEntryIDs.isEmpty == false }) {
+            interrupted = true
+            throw PlaylistStoreError.unavailable("写入历史中断")
+        }
+        try await base.commit(library)
+    }
+
+    func create(_ playlist: Playlist) async throws { try await base.create(playlist) }
+    func loadLibrary() async -> PlaylistLibrary { await base.loadLibrary() }
+    func updateMediaReferences(_ references: [PersistentLocalMediaReference]) async {
+        await base.updateMediaReferences(references)
+    }
+    func savePlaybackSnapshot(_ snapshot: PlaybackPersistenceSnapshot) async {
+        await base.savePlaybackSnapshot(snapshot)
+    }
+    func updateExternalSubtitleReferences(_ references: [PersistentExternalSubtitleReference]) async {
+        await base.updateExternalSubtitleReferences(references)
+    }
+    func updateEntryPlaybackPreferences(
+        playlistID: PlaylistID, entryID: PlaylistEntryID, preferences: EntryPlaybackPreferences
+    ) async throws {
+        try await base.updateEntryPlaybackPreferences(playlistID: playlistID, entryID: entryID, preferences: preferences)
+    }
 }
 
 private actor PlaylistFakePlaybackEngine: PlaybackEngine {

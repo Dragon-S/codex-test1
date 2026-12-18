@@ -1532,6 +1532,8 @@ public final class PlaybackCoordinator: ObservableObject {
            let entryID = currentEntry?.id,
            playlist.randomRound?.playedEntryIDs.contains(entryID) != true {
             let round = playlist.randomRound ?? makeRandomRound(for: playlist)
+            // 写入失败时仍可用播放键重试，等引擎接管这次加载后再清除待加载状态。
+            if pendingLoadPosition == nil { pendingLoadPosition = .current }
             guard await recordRandomSelection(entryID, in: round),
                   currentEntry?.id == entryID else { return }
         }
