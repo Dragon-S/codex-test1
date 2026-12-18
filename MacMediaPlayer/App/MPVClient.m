@@ -786,11 +786,16 @@ static BOOL MPVFileIsReadable(NSURL *url) {
         }
     }
 
-    NSString *title = metadata[@"title"] ?: [self stringProperty:@"media-title"]
-        ?: NSLocalizedString(@"media.unknownTitle", nil);
     MPVClientMediaKind kind = hasAudio && !hasPlayableVideo
         ? MPVClientMediaKindAudio
         : MPVClientMediaKindVideo;
+    // 音频缺少曲名时由界面展示文件名。不能用 media-title 回填，否则会混淆同名的真实曲名。
+    NSString *title = metadata[@"title"];
+    if (!title) {
+        title = kind == MPVClientMediaKindAudio
+            ? @""
+            : ([self stringProperty:@"media-title"] ?: NSLocalizedString(@"media.unknownTitle", nil));
+    }
     MPVClientMediaPresentation *presentation = [[MPVClientMediaPresentation alloc]
         initWithKind:kind
         title:title

@@ -102,7 +102,11 @@ final class PlaybackChromePresentation: ObservableObject {
     @Published var isFloating = false
     @Published var autoHide = true
     @Published private(set) var scrubbingEntryID: PlaylistEntryID?
-    @Published private(set) var scrubPosition: TimeInterval?
+    @Published private var scrubPosition: TimeInterval?
+
+    func previewPosition(for entryID: PlaylistEntryID?) -> TimeInterval? {
+        scrubbingEntryID == entryID ? scrubPosition : nil
+    }
 
     func beginScrubbing(entryID: PlaylistEntryID) {
         scrubPosition = nil
@@ -121,7 +125,7 @@ final class PlaybackChromePresentation: ObservableObject {
             scrubbingEntryID = nil
             scrubPosition = nil
         }
-        return scrubbingEntryID == entryID ? scrubPosition : nil
+        return previewPosition(for: entryID)
     }
 }
 
@@ -976,11 +980,12 @@ struct NowPlayingListView: View {
                 List(Array(coordinator.nowPlayingList.entries.enumerated()), id: \.element.id, selection: $selectedEntryID) { index, entry in
                     let options = localization.format("ui.entryOptions", entry.media.url.lastPathComponent)
                     HStack(spacing: 2) {
-                        mediaRow(url: entry.media.url, index: index,
-                                 presentation: rowPresentation(
-                                    id: entry.id, current: coordinator.nowPlayingList.currentIndex == index,
-                                    missing: entry.isMediaMissing, resumePosition: entry.resumePosition
-                                 ))
+                        let presentation = PlaylistEntryPresentation(
+                            state: coordinator.displayedEntryID == entry.id ? coordinator.state : nil,
+                            selected: selectedEntryID == entry.id, missing: entry.isMediaMissing,
+                            resumePosition: entry.resumePosition, localization: localization
+                        )
+                        mediaRow(url: entry.media.url, index: index, presentation: presentation)
                         Menu {
                             temporaryActions(entry)
                         } label: {
@@ -1149,25 +1154,13 @@ struct NowPlayingListView: View {
     }
 
     private func entryPresentation(for entry: PlaylistEntry, in playlist: Playlist) -> PlaylistEntryPresentation {
-        let queue = coordinator.nowPlayingList
-        let current = coordinator.activePlaylistID == playlist.id && queue.currentIndex.map {
-            queue.entries.indices.contains($0) && queue.entries[$0].id == entry.id
-        } == true
-        return rowPresentation(
-            id: entry.id, current: current, missing: entry.media.availability == .missing,
+        let current = coordinator.activePlaylistID == playlist.id && coordinator.displayedEntryID == entry.id
+        return PlaylistEntryPresentation(
+            state: current ? coordinator.state : nil, selected: selectedEntryID == entry.id,
+            missing: entry.media.availability == .missing,
             resumePosition: entry.resumePosition, bookmarked: playlist.currentEntryID == entry.id,
-            unavailable: playlist.randomRound?.unavailableEntryIDs.contains(entry.id) == true
-        )
-    }
-
-    private func rowPresentation(
-        id: PlaylistEntryID, current: Bool, missing: Bool, resumePosition: TimeInterval?,
-        bookmarked: Bool = false, unavailable: Bool = false
-    ) -> PlaylistEntryPresentation {
-        PlaylistEntryPresentation(
-            state: current ? coordinator.state : nil, selected: selectedEntryID == id,
-            missing: missing, resumePosition: resumePosition, bookmarked: bookmarked,
-            unavailable: unavailable, localization: localization
+            unavailable: playlist.randomRound?.unavailableEntryIDs.contains(entry.id) == true,
+            localization: localization
         )
     }
 

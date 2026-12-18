@@ -513,6 +513,13 @@ struct PlaybackViewControllerTests {
         await controller.performKeyboardShortcut(.togglePlaylist)
         #expect(window.firstResponder === controller.view)
         #expect(window.performKeyEquivalent(with: space))
+
+        let toggle = try #require(controller.view.subviews.first { $0.accessibilityLabel() == "显示播放列表" })
+        #expect(window.makeFirstResponder(toggle))
+        controller.setPlaylistVisible(true)
+        #expect(window.makeFirstResponder(controller.view))
+        await controller.performKeyboardShortcut(.togglePlaylist)
+        #expect(window.firstResponder === toggle)
     }
 
     @Test("关闭重定位面板后焦点返回原触发控件")
@@ -784,6 +791,9 @@ struct PlaybackViewControllerTests {
         #expect(TimelinePreview.time(x: 308, width: 300, duration: 180) == 180)
         #expect(TimelinePreview.time(x: 45, width: 0, duration: 180) == nil)
         #expect(TimelinePreview.time(x: 45, width: 300, duration: 0) == nil)
+        #expect(TimelinePreview.sliderRange(duration: 0.5) == 0...0.5)
+        #expect(TimelinePreview.time(x: 150, width: 300, duration: 0.5) == 0.25)
+        #expect(TimelinePreview.sliderRange(duration: 0) == 0...1)
     }
 
     @Test("拖动期间仅刷新本地预览，松手后只提交最终位置，换条目取消旧定位")
@@ -796,10 +806,11 @@ struct PlaybackViewControllerTests {
         for second in 26...70 {
             #expect(chrome.adjustTimeline(to: Double(second)) == nil)
         }
-        #expect(chrome.scrubPosition == 70)
+        #expect(chrome.previewPosition(for: first) == 70)
+        #expect(chrome.previewPosition(for: second) == nil)
         #expect(chrome.endScrubbing(entryID: first) == 70)
         #expect(chrome.endScrubbing(entryID: first) == nil)
-        #expect(chrome.scrubPosition == nil)
+        #expect(chrome.previewPosition(for: first) == nil)
         chrome.beginScrubbing(entryID: first)
         #expect(chrome.adjustTimeline(to: 80) == nil)
         #expect(chrome.endScrubbing(entryID: second) == nil)

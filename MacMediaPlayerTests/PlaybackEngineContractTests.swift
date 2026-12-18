@@ -705,6 +705,20 @@ struct LibMPVPlaybackEngineContractTests {
         try await recorder.expectNoFailure(loadID: id, during: .milliseconds(150))
     }
 
+    @Test("真实适配器区分无标题音频和带有真实曲名的音频")
+    func realAdapterDoesNotSynthesizeAudioTitle() async throws {
+        let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
+        let engine = LibMPVPlaybackEngine(videoView: videoView)
+        let recorder = ContractEventRecorder(events: engine.events)
+        let url = try makeSilentWAV()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let id = PlaybackLoadID(rawValue: 93)
+        await engine.load(LocalMedia(url: url), loadID: id)
+        let presentation = try await recorder.waitForMediaPresentation(loadID: id)
+        #expect(presentation.kind == .audio)
+        #expect(presentation.title.isEmpty)
+    }
+
     @Test("真实适配器发布音频标题与基础元数据并标记封面可用性")
     func realAdapterPublishesAudioPresentation() async throws {
         let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))

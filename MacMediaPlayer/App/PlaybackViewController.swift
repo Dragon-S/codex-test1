@@ -376,9 +376,10 @@ final class PlaybackViewController: NSViewController {
             view.window?.focusForAccessibility(nowPlayingListView)
         } else {
             // 从画面按 P 临时查看列表后，下一次空格或方向键仍控制播放。
-            let target: NSView = playlistOpenedFromCanvas || fromCanvas ? view : playlistToggleButton
+            let target: NSView = playlistOpenedFromCanvas ? view : playlistToggleButton
             playlistOpenedFromCanvas = false
             view.window?.focusForAccessibility(target)
+            scheduleControlsAutoHide()
         }
     }
 

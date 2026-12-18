@@ -5,31 +5,26 @@ struct PlaybackTimeline: View {
     @ObservedObject var chrome: PlaybackChromePresentation
     let localization: AppLocalization
 
-    private var entryID: PlaylistEntryID? {
-        let list = coordinator.nowPlayingList
-        guard let index = list.currentIndex, list.entries.indices.contains(index) else {
-            return coordinator.detachedNowPlayingEntry?.id
-        }
-        return list.entries[index].id
+    private var scrubPosition: TimeInterval? {
+        chrome.previewPosition(for: coordinator.displayedEntryID)
     }
 
     private var previewPosition: TimeInterval {
-        if entryID == chrome.scrubbingEntryID, let preview = chrome.scrubPosition { return preview }
-        return coordinator.position
+        scrubPosition ?? coordinator.position
     }
 
     private func editingChanged(_ editing: Bool) {
         if editing {
-            if let entryID { chrome.beginScrubbing(entryID: entryID) }
+            if let id = coordinator.displayedEntryID { chrome.beginScrubbing(entryID: id) }
         } else {
-            submit(chrome.endScrubbing(entryID: entryID))
+            submit(chrome.endScrubbing(entryID: coordinator.displayedEntryID))
         }
     }
 
     private func submit(_ target: TimeInterval?) {
-        guard let target, let id = entryID else { return }
+        guard let target, let id = coordinator.displayedEntryID else { return }
         Task {
-            guard id == entryID else { return }
+            guard id == coordinator.displayedEntryID else { return }
             await coordinator.seek(to: target)
         }
     }
@@ -43,12 +38,14 @@ struct PlaybackTimeline: View {
                     get: { min(previewPosition, max(coordinator.duration, 0)) },
                     set: { submit(chrome.adjustTimeline(to: $0)) }
                 ),
-                in: 0...max(coordinator.duration, 1),
+                in: TimelinePreview.sliderRange(duration: coordinator.duration),
                 onEditingChanged: editingChanged
             )
             .controlSize(.small)
             .disabled(coordinator.duration <= 0)
-            .modifier(TimelinePreview(duration: coordinator.duration, scrubPosition: chrome.scrubPosition, localization: localization))
+            .modifier(TimelinePreview(
+                duration: coordinator.duration, scrubPosition: scrubPosition, localization: localization
+            ))
             .accessibilityLabel(localization.text("播放位置"))
             .accessibilityValue(positionDescription)
             .accessibilityHint(localization.text("调高或调低以定位播放位置"))
@@ -75,12 +72,16 @@ struct PlaybackTimeline: View {
 /// 保留系统滑块原有的键盘、旁白与点击行为。时间提示不参与命中测试或布局。
 struct TimelinePreview: ViewModifier {
     let duration: TimeInterval
-    var scrubPosition: TimeInterval?
+    let scrubPosition: TimeInterval?
     let localization: AppLocalization
     @State private var pointerX: CGFloat?
 
     // 小号系统滑块的滑钮中心在轨道两端各内缩约 7 点。
     private static let inset: CGFloat = 7
+
+    static func sliderRange(duration: TimeInterval) -> ClosedRange<TimeInterval> {
+        0...(duration.isFinite && duration > 0 ? duration : 1)
+    }
 
     static func time(x: CGFloat, width: CGFloat, duration: TimeInterval) -> TimeInterval? {
         guard duration.isFinite, duration > 0, width > 2 * inset else { return nil }

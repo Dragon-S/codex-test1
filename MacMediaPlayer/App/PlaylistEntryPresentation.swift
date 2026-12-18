@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 播放队列、浏览选择和保存的续播条目各自独立。仅当前媒体拥有播放状态。
+/// 当前播放项、浏览选择和保存的续播条目各自独立。仅当前媒体拥有播放状态。
 struct PlaylistEntryPresentation {
     let selected: Bool
     let symbol: String

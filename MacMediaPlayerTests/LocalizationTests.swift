@@ -131,12 +131,17 @@ struct LocalizationTests {
         let local = AppLocalization(languageIdentifier: "zh-Hans")
         let file = URL(fileURLWithPath: "/tmp/清晨.演奏版.wav")
         let plain = local.audioSummary(
-            PlaybackMediaPresentation(kind: .audio, title: "清晨.演奏版.wav"),
+            PlaybackMediaPresentation(kind: .audio, title: ""),
             url: file, duration: 180
         )
         #expect(plain.title == "清晨.演奏版")
         #expect(plain.credits.isEmpty)
         #expect(plain.fileInfo == "WAV · 3:00")
+        let sameName = local.audioSummary(
+            PlaybackMediaPresentation(kind: .audio, title: file.lastPathComponent),
+            url: file, duration: 180
+        )
+        #expect(sameName.title == "清晨.演奏版.wav")
 
         let tagged = local.audioSummary(
             PlaybackMediaPresentation(kind: .audio, title: "夜空.wav", artist: " 云舟 ", album: "海岛"),

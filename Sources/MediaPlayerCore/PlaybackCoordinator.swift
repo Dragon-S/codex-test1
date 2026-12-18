@@ -169,8 +169,11 @@ public final class PlaybackCoordinator: ObservableObject {
     @Published public private(set) var activePlaylistID: PlaylistID?
     @Published public private(set) var browsingPlaylistID: PlaylistID?
     @Published public private(set) var detachedNowPlayingEntry: NowPlayingEntry?
+    public var displayedEntryID: PlaylistEntryID? {
+        (currentEntry ?? detachedNowPlayingEntry)?.id
+    }
     public var displayedMedia: LocalMedia? {
-        nowPlayingList.currentMedia ?? detachedNowPlayingEntry?.media
+        (currentEntry ?? detachedNowPlayingEntry)?.media
     }
     @Published public private(set) var persistenceNotice: PlaylistPersistenceNotice = .none
     @Published public private(set) var position: TimeInterval = 0
