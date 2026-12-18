@@ -718,6 +718,38 @@ struct LibMPVPlaybackEngineContractTests {
         #expect(!recorder.hasState(.playing, loadID: id, after: paused))
     }
 
+    @Test("MP4 回拖并暂停在已开始的双行字幕内，打开内嵌字幕即可看到文字")
+    func pausedMP4ShowsActiveTextAfterBackwardSeek() async throws {
+        let (canvas, window) = makeVisiblePlaybackCanvas()
+        defer { window.orderOut(nil) }
+        let url = try makeTextMP4()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let engine = LibMPVPlaybackEngine(videoView: canvas)
+        let recorder = ContractEventRecorder(events: engine.events)
+        let id = PlaybackLoadID(rawValue: 96)
+        await engine.load(LocalMedia(url: url), loadID: id)
+        try await recorder.waitForState(.playing, loadID: id)
+        let catalog = try await recorder.waitForTrackCatalog(loadID: id)
+        let track = try #require(catalog.embeddedSubtitleTracks.first)
+        await engine.pause()
+        try await recorder.waitForState(.paused, loadID: id)
+        let paused = recorder.eventMark()
+        try #require(await engine.selectSubtitle(.off))
+        await engine.seek(to: 2.3)
+        try await recorder.waitForPosition(2.3, loadID: id, after: paused, tolerance: 1.0 / 24)
+        let mark = recorder.eventMark()
+        for step in 0...16 {
+            await engine.seek(to: 2.181259 - Double(step) * 0.04)
+        }
+        try await recorder.waitForPosition(1.541259, loadID: id, after: mark, tolerance: 0.02)
+        let baseline = brightNeutralPixelCount(in: canvas)
+        try #require(await engine.selectSubtitle(.embedded(track.id)))
+        try await expectBrightSubtitlePixel(in: canvas, exceeding: baseline)
+        let position = try #require(recorder.latestPosition(loadID: id))
+        #expect(abs(position - 1.541259) < 1.0 / 24)
+        #expect(!recorder.hasState(.playing, loadID: id, after: paused))
+    }
+
     @Test("已选择的内嵌 SSA 字幕同时出现在画布和启用的资格截图中", arguments: [false, true])
     func realAdapterRendersSelectedEmbeddedSSASubtitleToAppKitCanvas(recording: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory
@@ -946,7 +978,7 @@ struct LibMPVPlaybackEngineContractTests {
             }
             try await Task.sleep(for: .milliseconds(50))
         }
-        Issue.record("已选择的 SSA 字幕没有渲染到真实 AppKit 画布")
+        Issue.record("已选择的字幕没有渲染到真实 AppKit 画布")
     }
 
     private func isBrightNeutral(_ red: UInt8, _ green: UInt8, _ blue: UInt8) -> Bool {
@@ -1116,6 +1148,46 @@ struct LibMPVPlaybackEngineContractTests {
         let data = try #require(Data(base64Encoded: base64, options: .ignoreUnknownCharacters))
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("playback-frame-\(UUID().uuidString).mp4")
+        try data.write(to: url, options: .atomic)
+        return url
+    }
+
+    // 自制 H.264 黑片，帧率 24000/1001，mov_text 双行字幕从 0.5 秒持续到 2 秒。
+    private func makeTextMP4() throws -> URL {
+        let base64 = """
+        AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAY9bW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAEZQAAQAAAQAAAAAAAAAAAAAA
+        AAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAA3h0cmFrAAAAXHRraGQAAAAD
+        AAAAAAAAAAAAAAABAAAAAAAAChoAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAKAAAABaAAAAAAAk
+        ZWR0cwAAABxlbHN0AAAAAAAAAAEAAAoaAAAAAAABAAAAAALwbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABdwAAA8m5VxAAAAAAALWhkbHIAAAAA
+        AAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAACm21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAA
+        AQAAAAx1cmwgAAAAAQAAAltzdGJsAAAAt3N0c2QAAAAAAAAAAQAAAKdhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAKAAWgBIAAAASAAAAAAA
+        AAABDExhdmMgbGlieDI2NAAAAAAAAAAAAAAAAAAAAAAAAAAAGP//AAAALWF2Y0MBQsAK/+EAFmdCwAraCjfkwEQAAA+kAALuADxImoABAARozgVy
+        AAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAACLYAAAAAAAAAGHN0dHMAAAAAAAAAAQAAAD4AAAPpAAAAGHN0c3MAAAAAAAAAAgAAAAEAAAAx
+        AAAAQHN0c2MAAAAAAAAABAAAAAEAAAABAAAAAQAAAAIAAAALAAAAAQAAAAMAAAAkAAAAAQAAAAQAAAAOAAAAAQAAAQxzdHN6AAAAAAAAAAAAAAA+
+        AAAAPAAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAK
+        AAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAK
+        AAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAAPQAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAg
+        c3RjbwAAAAAAAAAEAAAGbQAABqsAAAdBAAAIsAAAAhR0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAACAAAAAAAAEZQAAAAAAAAAAAAAAAMAAAAA
+        AAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAABGUAAAAAAABAAAAAAGM
+        bWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAA9CQABEqiBVxAAAAAAAMGhkbHIAAAAAAAAAAHNidGwAAAAAAAAAAAAAAABTdWJ0aXRsZUhhbmRsZXIA
+        AAABNG1pbmYAAAAMbm1oZAAAAAAAAAAkZGluZgAAABxkcmVmAAAAAAAAAAEAAAAMdXJsIAAAAAEAAAD8c3RibAAAAGRzdHNkAAAAAAAAAAEAAABU
+        dHgzZwAAAAAAAAABAAAAAAH/AAAA/wAAAAAAAAAAAAAAAAABABD/////AAAAEmZ0YWIAAQABBUFyaWFsAAAAFGJ0cnQAAAAAAAAAWgAAAFoAAAAw
+        c3R0cwAAAAAAAAAEAAAAAQAHoSAAAAABABbjYAAAAAEAJiWgAAAAAQAAAAAAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAEAAAABAAAAJHN0c3oAAAAA
+        AAAAAAAAAAQAAAACAAAAKAAAAAcAAAACAAAAIHN0Y28AAAAAAAAABAAABqkAAAcZAAAIqQAACW8AAAA9dWR0YQAAADVtZXRhAAAAAAAAACFoZGxy
+        AAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAAhpbHN0AAAACGZyZWUAAAMMbWRhdAAAADhliIQ6JigACF/JycnJycnJycnXXXXXXXXXXXXXXXXX
+        XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXgAAAAAABkGaIC6B7AAAAAZBmkAygewAAAAGQZpgMoHsAAAABkGagDaB7AAAAAZBmqA2gewAAAAGQZrA
+        NoHsAAAABkGa4DaB7AAAAAZBmwA2gewAAAAGQZsgNoHsAAAABkGbQDaB7AAAAAZBm2A2gewAJkZpcnN0IHZpc2libGUgbGluZQpTZWNvbmQgdmlz
+        aWJsZSBsaW5lAAAABkGbgDaB7AAAAAZBm6A2gewAAAAGQZvANoHsAAAABkGb4DaB7AAAAAZBmgA2gewAAAAGQZogNoHsAAAABkGaQDaB7AAAAAZB
+        mmA2gewAAAAGQZqANoHsAAAABkGaoDaB7AAAAAZBmsA2gewAAAAGQZrgNoHsAAAABkGbADaB7AAAAAZBmyA2gewAAAAGQZtANoHsAAAABkGbYDaB
+        7AAAAAZBm4A2gewAAAAGQZugNoHsAAAABkGbwDaB7AAAAAZBm+A2gewAAAAGQZoANoHsAAAABkGaIDaB7AAAAAZBmkA2gewAAAAGQZpgNoHsAAAA
+        BkGagDaB7AAAAAZBmqA2gewAAAAGQZrANoHsAAAABkGa4DaB7AAAAAZBmwA2gewAAAAGQZsgNoHsAAAABkGbQDaB7AAAAAZBm2A2gewAAAAGQZuA
+        NoHsAAAABkGboDaB7AAAAAZBm8A2gewAAAAGQZvgNoHsAAVMYXRlcgAAADlliIIBCiYoAAnvycnJycnJycnJ1111111111111111111111111111
+        11111111111111111111114AAAAGQZogMoHsAAAABkGaQDKB7AAAAAZBmmAygewAAAAGQZqANoHsAAAABkGaoDaB7AAAAAZBmsA2gewAAAAGQZrg
+        NoHsAAAABkGbADaB7AAAAAZBmyA2gewAAAAGQZtANoHsAAAABkGbYDaB7AAAAAZBm4A2gewAAAAGQZugNoHsAAA=
+        """
+        let data = try #require(Data(base64Encoded: base64, options: .ignoreUnknownCharacters))
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("playback-text-\(UUID().uuidString).mp4")
         try data.write(to: url, options: .atomic)
         return url
     }
