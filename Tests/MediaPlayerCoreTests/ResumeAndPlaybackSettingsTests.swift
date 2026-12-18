@@ -154,11 +154,8 @@ struct ResumeAndPlaybackSettingsTests {
 
     @Test("片尾继续快进或拖到最右端，重播仍从头开始", arguments: [false, true])
     func seekingToEndKeepsReplayAtBeginning(skipForward: Bool) async throws {
-        let fixture = try await makePersistentFixture(entryCount: 1)
+        let fixture = try await makeCompletedFixture()
         let coordinator = fixture.coordinator
-        await fixture.engine.sendTimeline(position: 179.8, duration: 180)
-        await fixture.engine.finish()
-        try await waitUntil { coordinator.state == .stopped }
         if skipForward {
             await coordinator.skipForward()
         } else {
@@ -171,28 +168,52 @@ struct ResumeAndPlaybackSettingsTests {
         #expect(await fixture.engine.commands.last == .seek(to: 0))
     }
 
-    @Test("片尾重新定位会立即更新条目，退出后从新位置恢复", arguments: [0.0, 42.0, 178.0])
-    func savesSeekAfterNaturalEnd(target: TimeInterval) async throws {
-        let fixture = try await makePersistentFixture(entryCount: 1)
+    @Test("片尾重新定位仅在超过十秒且未到完成区间时续播", arguments: [
+        (0.0, nil, false), (10.0, nil, false), (10.001, 10.001, false),
+        (42.0, 42.0, false), (178.0, nil, true)
+    ] as [(TimeInterval, TimeInterval?, Bool)])
+    func savesSeekAfterNaturalEnd(target: TimeInterval, resume: TimeInterval?, completed: Bool) async throws {
+        let fixture = try await makeCompletedFixture()
         let coordinator = fixture.coordinator
-        await fixture.engine.sendTimeline(position: 179.8, duration: 180)
-        await fixture.engine.finish()
-        try await waitUntil { coordinator.state == .stopped }
         let before = await fixture.engine.commands
         await coordinator.seek(to: target)
         #expect(await fixture.engine.commands == before)
         let stored = try await storedEntry(in: fixture.store, at: 0)
-        #expect(stored.isCompleted == (target == 178))
-        #expect(stored.resumePosition == (target == 42 ? 42 : nil))
+        #expect(stored.isCompleted == completed)
+        #expect(stored.resumePosition == resume)
         #expect(await coordinator.prepareToTerminate())
 
         let engine = ProgressFakePlaybackEngine()
         let restored = PlaybackCoordinator(engine: engine, playlistStore: fixture.store)
         try await restored.restorePersistentState()
         #expect(restored.state == .paused)
-        #expect(restored.position == (target == 42 ? 42 : 0))
+        #expect(restored.position == (resume ?? 0))
         await restored.play()
-        #expect(await engine.commands.last == .seek(to: target == 42 ? 42 : 0))
+        #expect(await engine.commands.last == .seek(to: resume ?? 0))
+    }
+
+    @Test("重启后读取时长前快进不会越过有效续播位置，仍可回退")
+    func restoredEntryCannotSeekBeyondUnknownDuration() async throws {
+        let fixture = try await makePersistentFixture(entryCount: 1, resumePositions: [170])
+        let engine = ProgressFakePlaybackEngine()
+        let restored = PlaybackCoordinator(engine: engine, playlistStore: fixture.store)
+        try await restored.restorePersistentState()
+        #expect(restored.duration == 0)
+        #expect(!restored.canSkipForward)
+        await restored.skipForward()
+        await restored.skipForward()
+        #expect(restored.position == 170)
+        #expect(try await storedEntry(in: fixture.store, at: 0).resumePosition == 170)
+        await restored.skipBackward()
+        #expect(try await storedEntry(in: fixture.store, at: 0).resumePosition == 160)
+        #expect(await engine.commands.isEmpty)
+        await restored.play()
+        #expect(await engine.commands.last == .seek(to: 160))
+        await engine.sendTimeline(position: 160, duration: 180)
+        try await waitUntil { restored.duration == 180 }
+        #expect(restored.canSkipForward)
+        await restored.skipForward()
+        #expect(await engine.commands.last == .seek(to: 170))
     }
 
     @Test("播放中途失败会保存最后有效续播位置")
@@ -340,6 +361,14 @@ struct ResumeAndPlaybackSettingsTests {
         #expect(await engine.commands == [
             .setVolume(0.25), .setVolume(1), .setMuted(true), .setMuted(false),
         ])
+    }
+
+    private func makeCompletedFixture() async throws -> PersistentFixture {
+        let fixture = try await makePersistentFixture(entryCount: 1)
+        await fixture.engine.sendTimeline(position: 179.8, duration: 180)
+        await fixture.engine.finish()
+        try await waitUntil { fixture.coordinator.state == .stopped }
+        return fixture
     }
 
     private func makePersistentFixture(

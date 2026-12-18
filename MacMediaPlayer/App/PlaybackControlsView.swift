@@ -255,7 +255,7 @@ struct PlaybackControlsView: View {
                 else { await coordinator.skipBackward() }
             }
         }
-        .disabled(!canTogglePlayback)
+        .disabled(!canTogglePlayback || (forward && !coordinator.canSkipForward))
     }
 
     private var volumeSymbol: String {
@@ -295,7 +295,7 @@ struct PlaybackControlsView: View {
                 }.disabled(!canTogglePlayback)
                 Button(localization.format("playback.seekForward", localization.integer(Int(coordinator.seekStep)))) {
                     Task { await coordinator.skipForward() }
-                }.disabled(!canTogglePlayback)
+                }.disabled(!canTogglePlayback || !coordinator.canSkipForward)
                 audioTrackMenu
             }
             Divider()

@@ -1427,6 +1427,23 @@ struct PlaylistProgressionTests {
         #expect(await engine.commands == [.load, .load, .load])
     }
 
+    @Test("脱离期间改为随机时，尚未播放的后继不能提前计入历史")
+    func switchingToRandomWhileDetachedKeepsSuccessorUnplayed() async throws {
+        let engine = PlaylistFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine)
+        let list = try await coordinator.createPlaylist(named: "切换顺序")
+        let first = try await coordinator.add(bookmarkedMedia("first.mp4", 0xA1), to: list.id)
+        let second = try await coordinator.add(bookmarkedMedia("second.mp4", 0xA2), to: list.id)
+        try await coordinator.playEntry(first.id, in: list.id)
+        try await coordinator.removeEntry(first.id, from: list.id)
+        try await coordinator.setPlaybackOrder(.random, for: list.id)
+        #expect(coordinator.playlists.first?.randomRound?.playedEntryIDs == [])
+        await engine.sendPlaybackEnded()
+        try await waitUntil { coordinator.displayedEntryID == second.id }
+        #expect(coordinator.playlists.first?.randomRound?.playedEntryIDs == [second.id])
+        #expect(await engine.loadedMediaNames == ["first.mp4", "second.mp4"])
+    }
+
     @Test("随机轮次最后一项脱离后停止，不能回到已经播放过的后继")
     func detachedRandomEntryCannotReplayItsPlayedSuccessor() async throws {
         let engine = PlaylistFakePlaybackEngine()

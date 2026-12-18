@@ -175,6 +175,9 @@ public final class PlaybackCoordinator: ObservableObject {
     public var displayedMedia: LocalMedia? {
         (currentEntry ?? detachedNowPlayingEntry)?.media
     }
+    public var canSkipForward: Bool {
+        displayedMedia != nil && (pendingLoadPosition == nil || duration > 0)
+    }
     @Published public private(set) var persistenceNotice: PlaylistPersistenceNotice = .none
     @Published public private(set) var position: TimeInterval = 0
     @Published public private(set) var duration: TimeInterval = 0
@@ -1240,6 +1243,8 @@ public final class PlaybackCoordinator: ObservableObject {
     }
 
     public func seek(to requestedPosition: TimeInterval) async {
+        // 重启后尚未加载媒体时，只能确定上次保存的位置及其之前的时间有效。
+        if requestedPosition > position, !canSkipForward { return }
         let upperBound = duration > 0 ? duration : .greatestFiniteMagnitude
         position = min(max(0, requestedPosition), upperBound)
         if pendingLoadPosition != nil {
@@ -1760,7 +1765,9 @@ public final class PlaybackCoordinator: ObservableObject {
 
     private func makeRandomRound(for playlist: Playlist) -> RandomPlaybackRound {
         let entryIDs = playlist.entries.map(\.id)
-        guard let currentEntryID = playlist.currentEntryID,
+        // 当前项脱离后，列表预选的后继还没有播放过。
+        let playingID = playlist.id == activePlaylistID ? currentEntry?.id : playlist.currentEntryID
+        guard let currentEntryID = playingID,
               entryIDs.contains(currentEntryID) else {
             return RandomPlaybackRound(order: randomizer.shuffled(entryIDs))
         }
@@ -1878,7 +1885,7 @@ public final class PlaybackCoordinator: ObservableObject {
     }
 
     private var resumePosition: TimeInterval? {
-        guard position >= 10, !isAtCompletionThreshold else { return nil }
+        guard position > 10, !isAtCompletionThreshold else { return nil }
         return position
     }
 
