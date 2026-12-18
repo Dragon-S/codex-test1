@@ -45,6 +45,8 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild \
 `NSOpenGLView` 接入 render API。画布请求 OpenGL 3.2 Core，满足 libmpv 直接映射
 VideoToolbox 帧所需的矩形纹理条件。播放器使用 `videotoolbox`，省去复制路径的
 帧下载和再上传。视频硬解初始化失败仍由协调层发起一次软件解码重试。
+AppKit 在主线程通知画布的实际像素尺寸。独立的串行队列负责绘制与换帧，
+让文件选择面板打开和收起时视频仍能连续播放。绘制与字幕截图共用同一把上下文锁。
 该平台 API 已弃用，但在迁移到经资格验证的
 Metal/libplacebo 构建前，它是本切片与现有 LGPL 打包证明一致的静态装配路径。
 

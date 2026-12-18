@@ -624,6 +624,81 @@ struct LibMPVPlaybackEngineContractTests {
         #expect(!saved.contains { $0.hasSuffix(".png") })
     }
 
+    @Test("主线程被系统面板占用时，视频仍能向可见画布提交首帧")
+    func videoRendersWhileMainThreadIsBusy() async throws {
+        let (canvas, window) = makeVisiblePlaybackCanvas()
+        defer { window.orderOut(nil) }
+        // 等窗口完成首次显示。面板打开时，播放器已经拥有可用的双缓冲画布。
+        let deadline = ContinuousClock.now + .seconds(1)
+        while centerPixel(in: canvas, buffer: GLenum(GL_FRONT))[3] == 0, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(centerPixel(in: canvas, buffer: GLenum(GL_FRONT))[3] == 255)
+        try verifyFirstFrameWithoutMainLoop(in: canvas)
+    }
+
+    private func verifyFirstFrameWithoutMainLoop(in canvas: PlaybackCanvasView) throws {
+        let url = try makeRedMP4()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let client = MPVClient(videoView: canvas)
+        defer { client.shutdown() }
+        let firstFrame = DispatchSemaphore(value: 0)
+        client.qualificationEventHandler = { @Sendable event in
+            if event.loadID == 95, event.kind == .firstFrameRendered {
+                firstFrame.signal()
+            }
+        }
+        client.load(url, loadID: 95)
+        // 刻意不让主线程处理事件，模拟面板接管窗口的时间段。
+        try #require(firstFrame.wait(timeout: .now() + 1) == .success)
+        let pixel = centerPixel(in: canvas, buffer: GLenum(GL_FRONT))
+        #expect(pixel[0] > 180 && pixel[1] < 80 && pixel[2] < 80, "首帧中央像素 \(pixel)")
+    }
+
+    @Test("暂停时切换两条已开始的内嵌字幕，画布须立即呈现新轨且保持暂停")
+    func switchingPausedSubtitleTracksRepaintsCurrentFrame() async throws {
+        let (canvas, window) = makeVisiblePlaybackCanvas()
+        defer { window.orderOut(nil) }
+        let engine = LibMPVPlaybackEngine(videoView: canvas)
+        let recorder = ContractEventRecorder(events: engine.events)
+        let url = try makeTwoSubtitleTracks()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let id = PlaybackLoadID(rawValue: 94)
+        await engine.load(LocalMedia(url: url), loadID: id)
+        try await recorder.waitForState(.playing, loadID: id)
+        let tracks = try await recorder.waitForTrackCatalog(loadID: id).embeddedSubtitleTracks
+        try #require(tracks.count == 2)
+        await engine.pause()
+        try await recorder.waitForState(.paused, loadID: id)
+        let paused = recorder.eventMark()
+        await engine.seek(to: 2)
+        try await recorder.waitForPosition(2, loadID: id, after: paused, tolerance: 0.05)
+        // 片源为纯黑，第一轨为黄色，第二轨为白色。字幕从 0.5 秒开始，跨过定位点。
+        for _ in 0..<3 {
+            for (index, track) in tracks.enumerated() {
+                try #require(await engine.selectSubtitle(.embedded(track.id)))
+                try await Task.sleep(for: .milliseconds(400))
+                let count = pixelCount(in: canvas) { red, green, blue in
+                    index == 0 ? red > 180 && green > 180 && blue < 80 : isBrightNeutral(red, green, blue)
+                }
+                #expect(count > 100)
+                let position = try #require(recorder.latestPosition(loadID: id))
+                #expect(abs(position - 2) < 1.0 / 24)
+            }
+        }
+        // 在没有字幕的时间点选轨，再立即定位。补读不能把用户送回旧位置。
+        let before = recorder.eventMark()
+        await engine.seek(to: 0.25)
+        try await recorder.waitForPosition(0.25, loadID: id, after: before, tolerance: 1.0 / 24)
+        try #require(await engine.selectSubtitle(.embedded(tracks[0].id)))
+        await engine.seek(to: 3)
+        try await recorder.waitForPosition(3, loadID: id, after: before, tolerance: 1.0 / 24)
+        try await Task.sleep(for: .milliseconds(400))
+        let finalPosition = try #require(recorder.latestPosition(loadID: id))
+        #expect(abs(finalPosition - 3) < 1.0 / 24)
+        #expect(!recorder.hasState(.playing, loadID: id, after: paused))
+    }
+
     @Test("已选择的内嵌 SSA 字幕同时出现在画布和启用的资格截图中", arguments: [false, true])
     func realAdapterRendersSelectedEmbeddedSSASubtitleToAppKitCanvas(recording: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory
@@ -649,7 +724,6 @@ struct LibMPVPlaybackEngineContractTests {
         await engine.seek(to: 1)
         await engine.pause()
         try await recorder.waitForState(.paused, loadID: loadID)
-        videoView.openGLContext?.makeCurrentContext()
         let brightPixelBaseline = brightNeutralPixelCount(in: videoView)
 
         #expect(await engine.selectSubtitle(.embedded(subtitleTrack.id)))
@@ -837,7 +911,6 @@ struct LibMPVPlaybackEngineContractTests {
     ) async throws {
         let deadline = ContinuousClock.now + .seconds(2)
         while ContinuousClock.now < deadline {
-            videoView.openGLContext?.makeCurrentContext()
             let brightPixelCount = brightNeutralPixelCount(in: videoView)
             if brightPixelCount > baseline + 100 {
                 return
@@ -852,34 +925,43 @@ struct LibMPVPlaybackEngineContractTests {
     }
 
     private func brightNeutralPixelCount(in view: PlaybackCanvasView) -> Int {
-        glReadBuffer(GLenum(GL_FRONT))
+        pixelCount(in: view, matching: isBrightNeutral)
+    }
+
+    private func pixelCount(
+        in view: PlaybackCanvasView, matching matches: (UInt8, UInt8, UInt8) -> Bool
+    ) -> Int {
         let backingBounds = view.convertToBacking(view.bounds)
         let width = Int(backingBounds.width)
         let height = Int(backingBounds.height)
         var pixels = [UInt8](repeating: 0, count: width * height * 4)
-        glReadPixels(
-            0,
-            0,
-            GLsizei(width),
-            GLsizei(height),
-            GLenum(GL_RGBA),
-            GLenum(GL_UNSIGNED_BYTE),
-            &pixels
-        )
+        PlaybackWithCurrentContext(view.openGLContext) {
+            glReadBuffer(GLenum(GL_FRONT))
+            glReadPixels(
+                0,
+                0,
+                GLsizei(width),
+                GLsizei(height),
+                GLenum(GL_RGBA),
+                GLenum(GL_UNSIGNED_BYTE),
+                &pixels
+            )
+        }
         return stride(from: 0, to: pixels.count, by: 4).count { index in
-            isBrightNeutral(pixels[index], pixels[index + 1], pixels[index + 2])
+            matches(pixels[index], pixels[index + 1], pixels[index + 2])
         }
     }
 
     private func centerPixel(in view: PlaybackCanvasView, buffer: GLenum) -> [UInt8] {
-        view.openGLContext?.makeCurrentContext()
         let size = view.convertToBacking(view.bounds).size
-        glReadBuffer(buffer)
         var pixel: [UInt8] = [0, 0, 0, 0]
-        glReadPixels(
-            GLint(size.width / 2), GLint(size.height / 2), 1, 1,
-            GLenum(GL_RGBA), GLenum(GL_UNSIGNED_BYTE), &pixel
-        )
+        PlaybackWithCurrentContext(view.openGLContext) {
+            glReadBuffer(buffer)
+            glReadPixels(
+                GLint(size.width / 2), GLint(size.height / 2), 1, 1,
+                GLenum(GL_RGBA), GLenum(GL_UNSIGNED_BYTE), &pixel
+            )
+        }
         return pixel
     }
 
@@ -1013,6 +1095,48 @@ struct LibMPVPlaybackEngineContractTests {
         let data = try #require(Data(base64Encoded: base64, options: .ignoreUnknownCharacters))
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("playback-frame-\(UUID().uuidString).mp4")
+        try data.write(to: url, options: .atomic)
+        return url
+    }
+
+    // 4 秒、12 帧每秒的 H.264 黑色视频，封装两条同一时段的 ASS 和 SSA 字幕。
+    private func makeTwoSubtitleTracks() throws -> URL {
+        let base64 = """
+        GkXfo6NChoEBQveBAULygQRC84EIQoKIbWF0cm9za2FCh4EEQoWBAhhTgGcBAAAAAAAKQRFNm3TAv4S5HjOMTbuLU6uEFUmpZlOsgaFNu4tTq4QW
+        VK5rU6yBzE27jFOrhBJUw2dTrIIFmU27jFOrhBxTu2tTrIIJ/+wBAAAAAAAAUwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFUmpZqa/hMaz2foq17GDD0JATYCETGF2ZldBhExhdmZEiYhAr0AA
+        AAAAABZUrmtEx7+Ey4dPIK4BAAAAAAAAgteBAXPFiAAAAAAAAAABnIEAIrWcg3VuZIiBAIaPVl9NUEVHNC9JU08vQVZDg4EBI+ODhAT3kNXgkLCB
+        oLqBWpqBAlWwhFW5gQFV7oEA7AEAAAAAAAACAABjoqcBQsAK/+EAGGdCwAraCjfkwEQAAAMABAAAAwBgPEiagAEABGjOD8iuAQAAAAAAAi7XgQJz
+        xYgAAAAAAAAAApyBACK1nIN1bmSIgQCGilNfVEVYVC9BU1ODgRFV7oEAY6JB/FtTY3JpcHQgSW5mb10KU2NyaXB0VHlwZTogdjQuMDArClBsYXlS
+        ZXNYOiA2NDAKUGxheVJlc1k6IDM2MApbVjQrIFN0eWxlc10KRm9ybWF0OiBOYW1lLCBGb250bmFtZSwgRm9udHNpemUsIFByaW1hcnlDb2xvdXIs
+        IFNlY29uZGFyeUNvbG91ciwgT3V0bGluZUNvbG91ciwgQmFja0NvbG91ciwgQm9sZCwgSXRhbGljLCBVbmRlcmxpbmUsIFN0cmlrZU91dCwgU2Nh
+        bGVYLCBTY2FsZVksIFNwYWNpbmcsIEFuZ2xlLCBCb3JkZXJTdHlsZSwgT3V0bGluZSwgU2hhZG93LCBBbGlnbm1lbnQsIE1hcmdpbkwsIE1hcmdp
+        blIsIE1hcmdpblYsIEVuY29kaW5nClN0eWxlOiBEZWZhdWx0LEFyaWFsLDQ4LCZIMDAwMEZGRkYsJkgwMDAwRkZGRiwmSDAwMDAwMDAwLCZIMDAw
+        MDAwMDAsMCwwLDAsMCwxMDAsMTAwLDAsMCwxLDIsMSwyLDEwLDEwLDIwLDEKW0V2ZW50c10KRm9ybWF0OiBMYXllciwgU3RhcnQsIEVuZCwgU3R5
+        bGUsIE5hbWUsIE1hcmdpbkwsIE1hcmdpblIsIE1hcmdpblYsIEVmZmVjdCwgVGV4dAquAQAAAAAAAfbXgQNzxYgAAAAAAAAAA5yBACK1nIN1bmSI
+        gQCGilNfVEVYVC9BU1ODgRFV7oEAY6JBxFtTY3JpcHQgSW5mb10KU2NyaXB0VHlwZTogdjQuMDAKUGxheVJlc1g6IDY0MApQbGF5UmVzWTogMzYw
+        CltWNCBTdHlsZXNdCkZvcm1hdDogTmFtZSwgRm9udG5hbWUsIEZvbnRzaXplLCBQcmltYXJ5Q29sb3VyLCBTZWNvbmRhcnlDb2xvdXIsIFRlcnRp
+        YXJ5Q29sb3VyLCBCYWNrQ29sb3VyLCBCb2xkLCBJdGFsaWMsIEJvcmRlclN0eWxlLCBPdXRsaW5lLCBTaGFkb3csIEFsaWdubWVudCwgTWFyZ2lu
+        TCwgTWFyZ2luUiwgTWFyZ2luViwgQWxwaGFMZXZlbCwgRW5jb2RpbmcKU3R5bGU6IERlZmF1bHQsQXJpYWwsNDgsJkgwMEZGRkZGRiwmSDAwMDBG
+        RkZGLCZIMDAwMDAwMDAsJkgwMDAwMDAwMCwwLDAsMSwyLDEsMiwxMCwxMCwyMCwwLDEKW0V2ZW50c10KRm9ybWF0OiBNYXJrZWQsIFN0YXJ0LCBF
+        bmQsIFN0eWxlLCBOYW1lLCBNYXJnaW5MLCBNYXJnaW5SLCBNYXJnaW5WLCBFZmZlY3QsIFRleHQKElTDZ0DBv4SNLbB/c3POY8CLY8WIAAAAAAAA
+        AAFnyJlFo4dFTkNPREVSRIeMTGF2YyBsaWJ4MjY0Z8ihRaOIRFVSQVRJT05Eh5MwMDowMDowNC4wMDAwMDAwMDAAc3OyY8CLY8WIAAAAAAAAAAJn
+        yKFFo4hEVVJBVElPTkSHkzAwOjAwOjAzLjkwMDAwMDAwMABzc7JjwItjxYgAAAAAAAAAA2fIoUWjiERVUkFUSU9ORIeTMDA6MDA6MDMuOTAwMDAw
+        MDAwAB9DtnVDmb+E9SFZueeBAKPAgQAAgAAAADhliIQ6JigACQLJycnJycnJycnXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+        XqOOgQBTAAAAAAZBmiA6geyjjoEApwAAAAAGQZpAPoHso46BAPoAAAAABkGaYD6B7KOOgQFNAAAAAAZBmoA+geyjjoEBoQAAAAAGQZqgPoHso46B
+        AfQAAAAABkGawD6B7KCtoaeCAfQAMCwwLERlZmF1bHQsLDAsMCwwLCznrKzkuIDovajlrZfluZWbgg1IoK2hp4MB9AAwLDAsRGVmYXVsdCwsMCww
+        LDAsLOesrOS6jOi9qOWtl+W5lZuCDUijjoECRwAAAAAGQZrgPoHso46BApsAAAAABkGbAD6B7KOOgQLuAAAAAAZBmyA+geyjjoEDQQAAAAAGQZtA
+        PoHso46BA5UAAAAABkGbYD6B7KOOgQPoAAAAAAZBm4A+geyjjoEEOwAAAAAGQZugPoHso46BBI8AAAAABkGbwD6B7KOOgQTiAAAAAAZBm+A+geyj
+        joEFNQAAAAAGQZoAPoHso46BBYkAAAAABkGaID6B7KOOgQXcAAAAAAZBmkA+geyjjoEGLwAAAAAGQZpgPoHso46BBoMAAAAABkGagD6B7KOOgQbW
+        AAAAAAZBmqA+geyjjoEHKQAAAAAGQZrAPoHso46BB30AAAAABkGa4D6B7KOOgQfQAAAAAAZBmwA+geyjjoEIIwAAAAAGQZsgPoHso46BCHcAAAAA
+        BkGbQD6B7KOOgQjKAAAAAAZBm2A+geyjjoEJHQAAAAAGQZuAPoHso46BCXEAAAAABkGboD6B7KOOgQnEAAAAAAZBm8A+geyjjoEKFwAAAAAGQZvg
+        PoHso46BCmsAAAAABkGaAD6B7KOOgQq+AAAAAAZBmiA+geyjjoELEQAAAAAGQZpAPoHso46BC2UAAAAABkGaYD6B7KOOgQu4AAAAAAZBmoA+geyj
+        joEMCwAAAAAGQZqgPoHso46BDF8AAAAABkGawD6B7KOOgQyyAAAAAAZBmuA+geyjjoENBQAAAAAGQZsAPoHso46BDVkAAAAABkGbID6B7KOOgQ2s
+        AAAAAAZBm0A+geyjjoEN/wAAAAAGQZtgPoHso46BDlMAAAAABkGbgD6B7KOOgQ6mAAAAAAZBm6A+geyjjoEO+QAAAAAGQZvAPoHso46BD00AAAAA
+        BkGb4D6B7BxTu2u9v4RHJ/d1u4+zgQC3iveBAfGCBmDwgQm7pLOCAfS3jveBAvGCBmDwgauygg1It473gQPxggZg8IHasoINSA==
+        """
+        let data = try #require(Data(base64Encoded: base64, options: .ignoreUnknownCharacters))
+        let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).mkv")
         try data.write(to: url, options: .atomic)
         return url
     }

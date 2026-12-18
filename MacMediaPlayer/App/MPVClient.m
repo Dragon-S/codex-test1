@@ -3,16 +3,9 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #import "MPVClient.h"
 #import "PlaybackCanvasView.h"
-#import <mpv/client.h>
-#import <mpv/render_gl.h>
-#import <dlfcn.h>
+#import "MPVVideoRenderer.h"
 #import <stdatomic.h>
 
-static void *MPVGetOpenGLProcAddress(void *context, const char *name) {
-    return dlsym(RTLD_DEFAULT, name);
-}
-
-static void MPVRenderUpdate(void *context);
 static NSString * const MPVHardwareDecoder = @"videotoolbox";
 
 typedef struct {
@@ -153,7 +146,7 @@ static BOOL MPVFileIsReadable(NSURL *url) {
     NSMutableDictionary<NSUUID *, NSNumber *> *_subtitleTrackIDs;
     NSMutableDictionary<NSNumber *, NSUUID *> *_audioIdentifiers;
     NSMutableDictionary<NSNumber *, NSUUID *> *_subtitleIdentifiers;
-    mpv_render_context *_renderContext;
+    MPVVideoRenderer *_videoRenderer;
     __weak NSOpenGLView *_videoView;
     double _position;
     double _duration;
@@ -206,7 +199,7 @@ static BOOL MPVFileIsReadable(NSURL *url) {
     mpv_set_option_string(_handle, "hwdec-software-fallback", "no");
     mpv_set_option_string(_handle, "keep-open", "yes");
     mpv_set_option_string(_handle, "vo", "libmpv");
-    // 画布在主线程绘制。由引擎等到目标帧时刻再通知画布，避免提前绘制时阻塞键盘和控件。
+    // 由引擎控制目标帧的呈现时刻，避免提前绘制时阻塞后续更新。
     mpv_set_option_string(_handle, "video-timing-offset", "0");
     mpv_set_option_string(_handle, "audio-display", "embedded-first");
 
@@ -217,7 +210,11 @@ static BOOL MPVFileIsReadable(NSURL *url) {
         return self;
     }
 
-    if (![self createRenderContext]) {
+    __weak MPVClient *weakSelf = self;
+    _videoRenderer = [[MPVVideoRenderer alloc] initWithHandle:_handle view:_videoView didPresentAt:^(double time) {
+        [weakSelf didPresentFrameAt:time];
+    }];
+    if (!_videoRenderer) {
         mpv_terminate_destroy(_handle);
         _handle = NULL;
         return self;
@@ -233,11 +230,6 @@ static BOOL MPVFileIsReadable(NSURL *url) {
     _playerVolume = 1;
     _muted = NO;
     [self startEventTimer];
-    _videoView.postsFrameChangedNotifications = YES;
-    [[NSNotificationCenter defaultCenter] addObserver:self
-                                             selector:@selector(videoViewFrameDidChange:)
-                                                 name:NSViewFrameDidChangeNotification
-                                               object:_videoView];
     return self;
 }
 
@@ -317,7 +309,30 @@ static BOOL MPVFileIsReadable(NSURL *url) {
         NSNumber *rawID = self->_subtitleTrackIDs[identifier];
         BOOL success = rawID != nil && [self setTrackProperty:@"sid" rawID:rawID];
         self->_subtitleSelectionTime = NSProcessInfo.processInfo.systemUptime;
+        if (success && [self flagProperty:@"pause"]) {
+            [self refreshMissingPausedSubtitle];
+        }
         completion(success);
+    });
+}
+
+- (void)refreshMissingPausedSubtitle {
+    // 切换内嵌轨时，libmpv 会先回读数据，暂停画面有时会漏掉之前就已开始的字幕。
+    // 等引擎完成首轮读取，避免立刻定位与切轨争用。仅补读一次，用户的后续操作优先。
+    uint64_t revision = _subtitleRevision;
+    uint64_t loadID = _eventLoadID;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 80 * NSEC_PER_MSEC), _queue, ^{
+        if (atomic_load_explicit(&self->_shuttingDown, memory_order_acquire)
+            || self->_handle == NULL || !self->_hasLoadedFile || self->_subtitleRevision != revision
+            || self->_eventLoadID != loadID || self->_requestedLoadID != loadID
+            || ![self flagProperty:@"pause"] || [self flagProperty:@"seeking"]
+            || [self flagProperty:@"eof-reached"] || ![self flagProperty:@"seekable"]
+            || ![self hasSelectedVideo] || [self flagProperty:@"current-tracks/video/image"]
+            || [self flagProperty:@"current-tracks/sub/external"]
+            || isfinite([self doubleProperty:@"sub-start" fallback:NAN])) {
+            return;
+        }
+        [self executeCommand:@[ @"seek", @"0", @"relative+exact" ]];
     });
 }
 
@@ -327,7 +342,7 @@ static BOOL MPVFileIsReadable(NSURL *url) {
     dispatch_async(_queue, ^{
         uint64_t loadID = self->_eventLoadID;
         uint64_t revision = self->_subtitleRevision;
-        // 仅在内部验收时调用。等待选轨后的重绘，再在绘制线程读出画布。
+        // 仅在内部验收时调用。等待选轨后的重绘，再锁定画布读取当前帧。
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 300 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
             PlaybackCanvasView *canvas = (PlaybackCanvasView *)self->_videoView;
             double readTime = NSProcessInfo.processInfo.systemUptime;
@@ -400,12 +415,8 @@ static BOOL MPVFileIsReadable(NSURL *url) {
     if (_handle == NULL && _eventTimer == nil) {
         return;
     }
-    [[NSNotificationCenter defaultCenter] removeObserver:self];
-    if (_renderContext != NULL) {
-        mpv_render_context_set_update_callback(_renderContext, NULL, NULL);
-        mpv_render_context_free(_renderContext);
-        _renderContext = NULL;
-    }
+    [_videoRenderer shutdown];
+    _videoRenderer = nil;
     dispatch_sync(_queue, ^{
         if (self->_eventTimer != nil) {
             dispatch_source_set_event_handler(self->_eventTimer, ^{});
@@ -419,73 +430,15 @@ static BOOL MPVFileIsReadable(NSURL *url) {
     });
 }
 
-- (BOOL)createRenderContext {
-    NSOpenGLContext *openGLContext = _videoView.openGLContext;
-    if (openGLContext == nil) {
-        return NO;
-    }
-    [openGLContext makeCurrentContext];
-
-    mpv_opengl_init_params openGLParameters = {
-        .get_proc_address = MPVGetOpenGLProcAddress,
-        .get_proc_address_ctx = NULL,
-    };
-    mpv_render_param parameters[] = {
-        { MPV_RENDER_PARAM_API_TYPE, (void *)MPV_RENDER_API_TYPE_OPENGL },
-        { MPV_RENDER_PARAM_OPENGL_INIT_PARAMS, &openGLParameters },
-        { MPV_RENDER_PARAM_INVALID, NULL },
-    };
-    int result = mpv_render_context_create(&_renderContext, _handle, parameters);
-    if (result < 0) {
-        _renderContext = NULL;
-        return NO;
-    }
-    mpv_render_context_set_update_callback(_renderContext, MPVRenderUpdate, (__bridge void *)self);
-    return YES;
-}
-
-- (void)videoViewFrameDidChange:(NSNotification *)notification {
-    [self renderFrame];
-}
-
-- (void)renderFrame {
-    NSOpenGLView *videoView = _videoView;
-    if (_renderContext == NULL || videoView == nil) {
-        return;
-    }
-
-    NSOpenGLContext *openGLContext = videoView.openGLContext;
-    [openGLContext makeCurrentContext];
-    [openGLContext update];
-    uint64_t updateFlags = mpv_render_context_update(_renderContext);
-    NSSize backingSize = [videoView convertSizeToBacking:videoView.bounds.size];
-    mpv_opengl_fbo framebuffer = {
-        .fbo = 0,
-        .w = (int)backingSize.width,
-        .h = (int)backingSize.height,
-        .internal_format = 0,
-    };
-    int flipY = 1;
-    mpv_render_param parameters[] = {
-        { MPV_RENDER_PARAM_OPENGL_FBO, &framebuffer },
-        { MPV_RENDER_PARAM_FLIP_Y, &flipY },
-        { MPV_RENDER_PARAM_INVALID, NULL },
-    };
-    int result = mpv_render_context_render(_renderContext, parameters);
-    [openGLContext flushBuffer];
-    mpv_render_context_report_swap(_renderContext);
-    if (result >= 0 && (updateFlags & MPV_RENDER_UPDATE_FRAME) != 0) {
-        double swapTime = NSProcessInfo.processInfo.systemUptime;
-        dispatch_async(_queue, ^{
-            self->_lastSwapTime = swapTime;
-            if (self->_hasLoadedFile
-                && self->_qualificationFirstFrameLoadID == self->_eventLoadID) {
-                self->_qualificationFirstFrameLoadID = 0;
-                [self reportQualificationEvent:MPVClientQualificationEventKindFirstFrameRendered
-                                        loadID:self->_eventLoadID];
-            }
-        });
-    }
+- (void)didPresentFrameAt:(double)swapTime {
+    dispatch_async(_queue, ^{
+        self->_lastSwapTime = swapTime;
+        if (self->_hasLoadedFile && self->_qualificationFirstFrameLoadID == self->_eventLoadID) {
+            self->_qualificationFirstFrameLoadID = 0;
+            [self reportQualificationEvent:MPVClientQualificationEventKindFirstFrameRendered
+                                    loadID:self->_eventLoadID];
+        }
+    });
 }
 
 - (void)performLoadURL:(NSURL *)url
@@ -1016,12 +969,5 @@ static BOOL MPVFileIsReadable(NSURL *url) {
 }
 
 @end
-
-static void MPVRenderUpdate(void *context) {
-    MPVClient *client = (__bridge MPVClient *)context;
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [client renderFrame];
-    });
-}
 
 #pragma clang diagnostic pop

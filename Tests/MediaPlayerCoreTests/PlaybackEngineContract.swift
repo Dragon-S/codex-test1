@@ -299,6 +299,15 @@ final class ContractEventRecorder: @unchecked Sendable {
         ContractEventMark(index: eventSnapshot().count)
     }
 
+    func latestPosition(loadID: PlaybackLoadID) -> TimeInterval? {
+        for event in eventSnapshot().reversed() {
+            if case let .timelineChanged(position, _, id) = event, id == loadID {
+                return position
+            }
+        }
+        return nil
+    }
+
     func waitForPlaybackProgress(past position: TimeInterval, loadID: PlaybackLoadID) async throws {
         if try await waitUntilTestCondition(
             for: .seconds(5),

@@ -3,6 +3,25 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #import "PlaybackCanvasView.h"
 #import <OpenGL/gl3.h>
+#import <OpenGL/OpenGL.h>
+
+void PlaybackWithCurrentContext(NSOpenGLContext *context, void (NS_NOESCAPE ^work)(void)) {
+    CGLContextObj gl = context.CGLContextObj;
+    if (!gl || CGLLockContext(gl) != kCGLNoError) {
+        return;
+    }
+    NSOpenGLContext *previous = NSOpenGLContext.currentContext;
+    [context makeCurrentContext];
+    if (NSOpenGLContext.currentContext == context) {
+        work();
+    }
+    if (previous != nil) {
+        [previous makeCurrentContext];
+    } else {
+        [NSOpenGLContext clearCurrentContext];
+    }
+    CGLUnlockContext(gl);
+}
 
 // 读取前确认 CPU 缓冲区的行布局，避免把渲染器的像素偏移或行跨度带入截图。
 static BOOL ReadFrontBuffer(NSBitmapImageRep *frame) {
@@ -59,14 +78,16 @@ static BOOL ReadFrontBuffer(NSBitmapImageRep *frame) {
 
 - (void)prepareOpenGL {
     [super prepareOpenGL];
-    [self.openGLContext makeCurrentContext];
-    glClearColor(0, 0, 0, 1);
-    glClear(GL_COLOR_BUFFER_BIT);
-    [self.openGLContext flushBuffer];
+    NSOpenGLContext *context = self.openGLContext;
+    PlaybackWithCurrentContext(context, ^{
+        glClearColor(0, 0, 0, 1);
+        glClear(GL_COLOR_BUFFER_BIT);
+        [context flushBuffer];
+    });
 }
 
 - (NSBitmapImageRep *)presentedFrameForQualification {
-    NSAssert(NSThread.isMainThread, @"必须在画布绘制线程读取前缓冲区");
+    NSAssert(NSThread.isMainThread, @"必须在主线程检查画布的可见性和尺寸");
     NSOpenGLContext *context = self.openGLContext;
     NSSize size = [self convertSizeToBacking:self.bounds.size];
     GLsizei width = (GLsizei)size.width;
@@ -83,14 +104,10 @@ static BOOL ReadFrontBuffer(NSBitmapImageRep *frame) {
     }
 
     // 只读取当前画布已经显示的像素，包含 libmpv 合成的字幕，不含上层控制条。
-    NSOpenGLContext *previous = NSOpenGLContext.currentContext;
-    [context makeCurrentContext];
-    BOOL read = NSOpenGLContext.currentContext == context && ReadFrontBuffer(frame);
-    if (previous) {
-        [previous makeCurrentContext];
-    } else {
-        [NSOpenGLContext clearCurrentContext];
-    }
+    __block BOOL read = NO;
+    PlaybackWithCurrentContext(context, ^{
+        read = ReadFrontBuffer(frame);
+    });
     if (!read) {
         return nil;
     }
