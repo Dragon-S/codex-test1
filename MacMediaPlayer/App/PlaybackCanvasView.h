@@ -6,7 +6,7 @@
 void PlaybackWithCurrentContext(NSOpenGLContext * _Nullable context, void (NS_NOESCAPE ^ _Nonnull work)(void));
 
 @interface PlaybackCanvasView : NSOpenGLView
-- (nullable NSBitmapImageRep *)presentedFrameForQualification;
+- (nullable NSBitmapImageRep *)presentedFrameForQualificationAtRead:(void (NS_NOESCAPE ^ _Nonnull)(double))recordTime;
 @end
 
 #pragma clang diagnostic pop

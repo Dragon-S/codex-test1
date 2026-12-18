@@ -679,10 +679,24 @@ struct NowPlayingListView: View {
                 Spacer().frame(height: 12)
             }
             Divider()
-            if let playlist = browsedPlaylist {
-                playlistEditor(playlist)
-            } else {
-                temporaryEntries
+            GeometryReader { viewport in
+                ScrollViewReader { rows in
+                    Group {
+                        if let playlist = browsedPlaylist {
+                            playlistEditor(playlist)
+                        } else {
+                            temporaryEntries
+                        }
+                    }
+                    .onChange(of: viewport.size) { before, after in
+                        // 窗口变窄时标题可能折行，底部控制条也会占用更多高度。
+                        guard let selectedEntryID,
+                              after.height < before.height || after.width < before.width else { return }
+                        Task { @MainActor in
+                            rows.scrollTo(selectedEntryID)
+                        }
+                    }
+                }
             }
             Divider()
             if let removal = lastRemoval {

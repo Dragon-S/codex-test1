@@ -589,8 +589,8 @@ struct LibMPVPlaybackEngineContractTests {
         #expect(next != previous)
     }
 
-    @Test("选轨后立即定位或关闭字幕，不保存已失效的画面", arguments: [true, false])
-    func pendingSubtitleFrameIsInvalidated(seek: Bool) async throws {
+    @Test("播放或暂停选轨后立即定位或关闭字幕，不保存已失效的画面", arguments: [true, false], [true, false])
+    func pendingSubtitleFrameIsInvalidated(seek: Bool, paused: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory
             .appending(path: "subtitle-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
@@ -608,6 +608,10 @@ struct LibMPVPlaybackEngineContractTests {
         try await recorder.waitForState(.playing, loadID: id)
         let catalog = try await recorder.waitForTrackCatalog(loadID: id)
         let track = try #require(catalog.embeddedSubtitleTracks.first)
+        if paused {
+            await engine.pause()
+            try await recorder.waitForState(.paused, loadID: id)
+        }
         #expect(await engine.selectSubtitle(.embedded(track.id)))
         if seek {
             await engine.seek(to: 2)
@@ -624,7 +628,7 @@ struct LibMPVPlaybackEngineContractTests {
         #expect(!saved.contains { $0.hasSuffix(".png") })
     }
 
-    @Test("主线程被系统面板占用时，视频仍能向可见画布提交首帧")
+    @Test("主线程被系统面板占用时，视频仍能向可见画布提交首帧并继续换帧")
     func videoRendersWhileMainThreadIsBusy() async throws {
         let (canvas, window) = makeVisiblePlaybackCanvas()
         defer { window.orderOut(nil) }
@@ -634,32 +638,40 @@ struct LibMPVPlaybackEngineContractTests {
             try await Task.sleep(for: .milliseconds(10))
         }
         try #require(centerPixel(in: canvas, buffer: GLenum(GL_FRONT))[3] == 255)
-        try verifyFirstFrameWithoutMainLoop(in: canvas)
+        try verifyFramesWithoutMainLoop(in: canvas)
     }
 
-    private func verifyFirstFrameWithoutMainLoop(in canvas: PlaybackCanvasView) throws {
-        let url = try makeRedMP4()
+    private func verifyFramesWithoutMainLoop(in canvas: PlaybackCanvasView) throws {
+        let url = try makeSeekVideo()
         defer { try? FileManager.default.removeItem(at: url) }
         let client = MPVClient(videoView: canvas)
         defer { client.shutdown() }
-        let firstFrame = DispatchSemaphore(value: 0)
-        client.qualificationEventHandler = { @Sendable event in
-            if event.loadID == 95, event.kind == .firstFrameRendered {
-                firstFrame.signal()
-            }
-        }
+        client.setMuted(true)
         client.load(url, loadID: 95)
-        // 刻意不让主线程处理事件，模拟面板接管窗口的时间段。
-        try #require(firstFrame.wait(timeout: .now() + 1) == .success)
-        let pixel = centerPixel(in: canvas, buffer: GLenum(GL_FRONT))
-        #expect(pixel[0] > 180 && pixel[1] < 80 && pixel[2] < 80, "首帧中央像素 \(pixel)")
+        // 暂时不让主线程处理事件，模拟系统面板接管窗口。检查首帧和两秒后自然出现的蓝色画面。
+        let start = ContinuousClock.now
+        for (channel, timeout) in [(0, 1), (2, 3)] {
+            var pixel: [UInt8]
+            repeat {
+                Thread.sleep(forTimeInterval: 0.02)
+                pixel = centerPixel(in: canvas, buffer: GLenum(GL_FRONT))
+                if pixel[channel] > 160 { break }
+            } while ContinuousClock.now - start < .seconds(timeout)
+            try #require(pixel[channel] > 160 && pixel[(channel + 1) % 3] < 80 && pixel[(channel + 2) % 3] < 80,
+                         "未显示预期画面，中央像素为 \(pixel)")
+        }
     }
 
     @Test("暂停时切换两条已开始的内嵌字幕，画布须立即呈现新轨且保持暂停")
     func switchingPausedSubtitleTracksRepaintsCurrentFrame() async throws {
         let (canvas, window) = makeVisiblePlaybackCanvas()
         defer { window.orderOut(nil) }
-        let engine = LibMPVPlaybackEngine(videoView: canvas)
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let log = directory.appending(path: InternalQualificationRecorder.logName)
+        let evidence = try InternalQualificationRecorder(fileURL: log)
+        let engine = LibMPVPlaybackEngine(videoView: canvas, qualificationRecorder: evidence)
         let recorder = ContractEventRecorder(events: engine.events)
         let url = try makeTwoSubtitleTracks()
         defer { try? FileManager.default.removeItem(at: url) }
@@ -677,7 +689,7 @@ struct LibMPVPlaybackEngineContractTests {
         for _ in 0..<3 {
             for (index, track) in tracks.enumerated() {
                 try #require(await engine.selectSubtitle(.embedded(track.id)))
-                try await Task.sleep(for: .milliseconds(400))
+                await evidence.flush()
                 let count = pixelCount(in: canvas) { red, green, blue in
                     index == 0 ? red > 180 && green > 180 && blue < 80 : isBrightNeutral(red, green, blue)
                 }
@@ -686,6 +698,13 @@ struct LibMPVPlaybackEngineContractTests {
                 #expect(abs(position - 2) < 1.0 / 24)
             }
         }
+        let events = try QualificationEvent.read(String(contentsOf: log, encoding: .utf8))
+        let frames = events.filter { $0.kind == "subtitle_frame_captured" }
+        #expect(frames.count == 6)
+        for frame in frames {
+            #expect(frame.succeeded == true)
+            #expect(abs((frame.positionSeconds ?? 0) - 2) < 1.0 / 24)
+        }
         // 在没有字幕的时间点选轨，再立即定位。补读不能把用户送回旧位置。
         let before = recorder.eventMark()
         await engine.seek(to: 0.25)
@@ -693,7 +712,7 @@ struct LibMPVPlaybackEngineContractTests {
         try #require(await engine.selectSubtitle(.embedded(tracks[0].id)))
         await engine.seek(to: 3)
         try await recorder.waitForPosition(3, loadID: id, after: before, tolerance: 1.0 / 24)
-        try await Task.sleep(for: .milliseconds(400))
+        await evidence.flush()
         let finalPosition = try #require(recorder.latestPosition(loadID: id))
         #expect(abs(finalPosition - 3) < 1.0 / 24)
         #expect(!recorder.hasState(.playing, loadID: id, after: paused))
@@ -931,22 +950,7 @@ struct LibMPVPlaybackEngineContractTests {
     private func pixelCount(
         in view: PlaybackCanvasView, matching matches: (UInt8, UInt8, UInt8) -> Bool
     ) -> Int {
-        let backingBounds = view.convertToBacking(view.bounds)
-        let width = Int(backingBounds.width)
-        let height = Int(backingBounds.height)
-        var pixels = [UInt8](repeating: 0, count: width * height * 4)
-        PlaybackWithCurrentContext(view.openGLContext) {
-            glReadBuffer(GLenum(GL_FRONT))
-            glReadPixels(
-                0,
-                0,
-                GLsizei(width),
-                GLsizei(height),
-                GLenum(GL_RGBA),
-                GLenum(GL_UNSIGNED_BYTE),
-                &pixels
-            )
-        }
+        let pixels = readPixels(in: view, rect: view.convertToBacking(view.bounds), buffer: GLenum(GL_FRONT))
         return stride(from: 0, to: pixels.count, by: 4).count { index in
             matches(pixels[index], pixels[index + 1], pixels[index + 2])
         }
@@ -954,15 +958,22 @@ struct LibMPVPlaybackEngineContractTests {
 
     private func centerPixel(in view: PlaybackCanvasView, buffer: GLenum) -> [UInt8] {
         let size = view.convertToBacking(view.bounds).size
-        var pixel: [UInt8] = [0, 0, 0, 0]
+        let center = CGRect(x: size.width / 2, y: size.height / 2, width: 1, height: 1)
+        return readPixels(in: view, rect: center, buffer: buffer)
+    }
+
+    private func readPixels(in view: PlaybackCanvasView, rect: CGRect, buffer: GLenum) -> [UInt8] {
+        let width = Int(rect.width)
+        let height = Int(rect.height)
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
         PlaybackWithCurrentContext(view.openGLContext) {
             glReadBuffer(buffer)
             glReadPixels(
-                GLint(size.width / 2), GLint(size.height / 2), 1, 1,
-                GLenum(GL_RGBA), GLenum(GL_UNSIGNED_BYTE), &pixel
+                GLint(rect.minX), GLint(rect.minY), GLsizei(width), GLsizei(height),
+                GLenum(GL_RGBA), GLenum(GL_UNSIGNED_BYTE), &pixels
             )
         }
-        return pixel
+        return pixels
     }
 
     // 4 秒 8 kHz 单声道静音 FLAC，内嵌一张 128 × 128 的纯红 PNG 前封面。

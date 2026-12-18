@@ -24,7 +24,7 @@ void PlaybackWithCurrentContext(NSOpenGLContext *context, void (NS_NOESCAPE ^wor
 }
 
 // 读取前确认 CPU 缓冲区的行布局，避免把渲染器的像素偏移或行跨度带入截图。
-static BOOL ReadFrontBuffer(NSBitmapImageRep *frame) {
+static BOOL ReadFrontBuffer(NSBitmapImageRep *frame, void (NS_NOESCAPE ^recordTime)(double)) {
     const GLenum zeroState[] = {
         GL_READ_FRAMEBUFFER_BINDING, GL_PIXEL_PACK_BUFFER_BINDING,
         GL_PACK_ROW_LENGTH, GL_PACK_SKIP_PIXELS, GL_PACK_SKIP_ROWS,
@@ -41,6 +41,7 @@ static BOOL ReadFrontBuffer(NSBitmapImageRep *frame) {
     glGetIntegerv(GL_PACK_ALIGNMENT, &alignment);
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
     glReadBuffer(GL_FRONT);
+    recordTime(NSProcessInfo.processInfo.systemUptime);
     glReadPixels(0, 0, (GLsizei)frame.pixelsWide, (GLsizei)frame.pixelsHigh,
                  GL_RGBA, GL_UNSIGNED_BYTE, frame.bitmapData);
     GLenum error = glGetError();
@@ -86,7 +87,7 @@ static BOOL ReadFrontBuffer(NSBitmapImageRep *frame) {
     });
 }
 
-- (NSBitmapImageRep *)presentedFrameForQualification {
+- (NSBitmapImageRep *)presentedFrameForQualificationAtRead:(void (NS_NOESCAPE ^ _Nonnull)(double))recordTime {
     NSAssert(NSThread.isMainThread, @"必须在主线程检查画布的可见性和尺寸");
     NSOpenGLContext *context = self.openGLContext;
     NSSize size = [self convertSizeToBacking:self.bounds.size];
@@ -106,7 +107,7 @@ static BOOL ReadFrontBuffer(NSBitmapImageRep *frame) {
     // 只读取当前画布已经显示的像素，包含 libmpv 合成的字幕，不含上层控制条。
     __block BOOL read = NO;
     PlaybackWithCurrentContext(context, ^{
-        read = ReadFrontBuffer(frame);
+        read = ReadFrontBuffer(frame, recordTime);
     });
     if (!read) {
         return nil;

@@ -4,6 +4,7 @@
 #import "MPVVideoRenderer.h"
 #import "PlaybackCanvasView.h"
 #import <mpv/render_gl.h>
+#import <OpenGL/OpenGL.h>
 #import <dlfcn.h>
 
 static void *MPVGetOpenGLProcAddress(void *context, const char *name) {
@@ -110,14 +111,22 @@ static void MPVRenderUpdate(void *context) {
     [NSNotificationCenter.defaultCenter removeObserver:self];
     // 先让已排队的帧完成，再注销回调。最后到达的请求在队列上看到空指针后退出。
     dispatch_sync(_drawQueue, ^{
-        if (!self->_renderer) {
+        mpv_render_context *renderer = self->_renderer;
+        if (!renderer) {
             return;
         }
-        PlaybackWithCurrentContext(self->_gl, ^{
-            mpv_render_context_set_update_callback(self->_renderer, NULL, NULL);
-            mpv_render_context_free(self->_renderer);
-            self->_renderer = NULL;
-        });
+        self->_renderer = NULL;
+        // 结束播放时即使画布已经失效，也必须撤掉回调，并在销毁播放器之前释放渲染器。
+        CGLContextObj gl = self->_gl.CGLContextObj;
+        CGLContextObj previous = CGLGetCurrentContext();
+        BOOL locked = gl && CGLLockContext(gl) == kCGLNoError;
+        CGLSetCurrentContext(gl);
+        mpv_render_context_set_update_callback(renderer, NULL, NULL);
+        mpv_render_context_free(renderer);
+        CGLSetCurrentContext(previous);
+        if (locked) {
+            CGLUnlockContext(gl);
+        }
     });
 }
 

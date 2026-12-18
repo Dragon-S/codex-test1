@@ -412,6 +412,54 @@ struct PlaybackViewControllerTests {
         }
     }
 
+    @Test("缩小窗口后选中的长标题和状态仍在播放列表的可见范围内")
+    func resizingKeepsSelectedRowVisible() async throws {
+        let entries = (1...8).map { index in
+            PlaylistEntry(media: PersistentLocalMediaReference(
+                id: LocalMediaReferenceID(),
+                bookmark: Data("entry-\(index)".utf8),
+                lastKnownPath: index == 3 ? "/tmp/秋日沿途 · 第二天的海岸公路与落日_含环境原声_剪辑第三版.mov" : "/tmp/第\(index)首.mp4"
+            ))
+        }
+        let playlist = Playlist(name: "窗口测试", entries: entries, currentEntryID: entries[0].id)
+        let coordinator = PlaybackCoordinator(
+            engine: LayoutFakePlaybackEngine(),
+            playlistStore: InMemoryPlaylistStore(library: PlaylistLibrary(
+                playlists: [playlist], activePlaylistID: playlist.id
+            ))
+        )
+        let controller = makeController(coordinator: coordinator)
+        let large = NSSize(width: 1080, height: 680)
+        let window = host(controller, size: large)
+        window.makeKeyAndOrderFront(nil)
+        defer { window.orderOut(nil) }
+        try await coordinator.restorePersistentState()
+        controller.setPlaylistVisible(true)
+        layout(controller, in: window, size: large)
+        let sidebar = try #require(controller.view.subviews.first { $0.accessibilityLabel() == "播放列表侧栏" })
+        func entryTable() -> NSTableView? {
+            viewDescendants(of: sidebar).compactMap { $0 as? NSTableView }.first { $0.numberOfRows == entries.count }
+        }
+        for _ in 0..<50 where entryTable() == nil {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let table = try #require(entryTable())
+        table.selectRowIndexes(IndexSet(integer: 2), byExtendingSelection: false)
+        try await Task.sleep(for: .milliseconds(100))
+        try #require(table.visibleRect.contains(table.rect(ofRow: 2)))
+        let originalHeight = table.visibleRect.height
+        layout(controller, in: window, size: NSSize(width: 720, height: 460))
+        for _ in 0..<40 where table.visibleRect.height >= originalHeight || !table.visibleRect.contains(table.rect(ofRow: 2)) {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(table.selectedRow == 2)
+        let visible = table.visibleRect
+        let selected = table.rect(ofRow: 2)
+        #expect(visible.height < originalHeight)
+        #expect(visible.contains(selected), "可见范围 \(visible)，选中行 \(selected)")
+        #expect(coordinator.displayedEntryID == entries[0].id)
+    }
+
     @Test("重启恢复后 Playlist 条目列表保留至少一行可见高度")
     func restoredPlaylistEntryListKeepsVisibleHeight() async throws {
         let entry = PlaylistEntry(media: PersistentLocalMediaReference(
