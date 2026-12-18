@@ -55,11 +55,12 @@ struct AppLocalization: Sendable {
         return formatter.string(from: date)
     }
 
-    // 时间基换算会让整秒略小于整数。显示与旁白共用同一边界，不进位真实的小数秒。
+    // 定位后的音频位置可能比整秒少几个采样点。画面和旁白都以最近的毫秒判定整秒。
     func mediaSeconds(_ value: TimeInterval) -> Int {
         guard value.isFinite, value > 0, value < Double(Int.max) else { return 0 }
         let next = value.rounded(.up)
-        return Int(next - value <= 4 * value.ulp ? next : value)
+        let halfMillisecond: TimeInterval = 0.0005
+        return Int(next - value <= halfMillisecond ? next : value)
     }
 
     func mediaDuration(_ value: TimeInterval) -> String {
@@ -90,16 +91,20 @@ struct AppLocalization: Sendable {
         return fileName ?? "Mac Media Player"
     }
 
+    static func mediaTitle(_ title: String?, url: URL) -> String {
+        let trimmed = title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return trimmed.isEmpty ? url.deletingPathExtension().lastPathComponent : trimmed
+    }
+
     func audioSummary(
         _ media: PlaybackMediaPresentation, url: URL, duration: TimeInterval
     ) -> AudioSummary {
-        let title = media.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let credits = [media.artist, media.album].compactMap {
             $0?.trimmingCharacters(in: .whitespacesAndNewlines)
         }.filter { !$0.isEmpty }
         let details = [url.pathExtension.uppercased(), duration > 0 ? mediaDuration(duration) : ""]
         return AudioSummary(
-            title: title.isEmpty ? url.deletingPathExtension().lastPathComponent : title,
+            title: Self.mediaTitle(media.title, url: url),
             credits: credits.joined(separator: " · "),
             fileInfo: details.filter { !$0.isEmpty }.joined(separator: " · ")
         )

@@ -116,11 +116,17 @@ struct LocalizationTests {
         #expect(germany.mediaDuration(3_723) == "1:02:03")
     }
 
-    @Test("播放器只补偿整秒附近的浮点误差，不提前显示下一秒")
+    @Test("定位后画面与旁白按毫秒精度判定整秒，差一毫秒时仍显示上一秒")
     func timeAtTheSeekBoundary() {
         let english = AppLocalization(languageIdentifier: "en")
         #expect(english.mediaDuration(69.99999999999997) == "1:10")
         #expect(english.spokenDuration(69.99999999999997) == "1 min 10 sec")
+        // 实机 48 kHz 音频定位到 58 秒后，解码器返回的位置相差三个采样点。
+        #expect(english.mediaDuration(57.9999375) == "0:58")
+        #expect(english.spokenDuration(57.9999375) == "58 sec")
+        #expect(english.mediaDuration(59.9999375) == "1:00")
+        #expect(english.mediaDuration(59.9994) == "0:59")
+        #expect(english.spokenDuration(59.999) == "59 sec")
         #expect(english.spokenDuration(0) == "0 sec")
         #expect(english.mediaDuration(69.999) == "1:09")
         #expect(english.mediaDuration(3_600.0.nextDown) == "1:00:00")

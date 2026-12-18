@@ -121,7 +121,7 @@ final class SystemMediaKeyController {
             return
         }
         nowPlayingInfoCenter?.nowPlayingInfo = [
-            MPMediaItemPropertyTitle: presentation?.title ?? media.url.deletingPathExtension().lastPathComponent,
+            MPMediaItemPropertyTitle: AppLocalization.mediaTitle(presentation?.title, url: media.url),
         ]
         switch state {
         case .playing:

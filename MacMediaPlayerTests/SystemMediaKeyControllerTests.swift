@@ -6,7 +6,7 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct SystemMediaKeyControllerTests {
-    @Test("系统正在播放状态跟随播放、暂停与停止")
+    @Test("系统正在播放状态跟随播放、暂停与停止，缺少曲名时仍保留可读的文件名")
     func publishesPlaybackStateToSystem() async throws {
         let center = MPNowPlayingInfoCenter.default()
         let originalInfo = center.nowPlayingInfo
@@ -23,14 +23,19 @@ struct SystemMediaKeyControllerTests {
             nowPlayingInfoCenter: center
         )
         await coordinator.open(LocalMedia(url: URL(fileURLWithPath: "/tmp/media-key-state.wav")))
+        await engine.sendAudioTitle("")
         await engine.sendState(.playing)
         try await wait(for: .playing, coordinator: coordinator)
         #expect(center.playbackState == .playing)
+        #expect(coordinator.mediaPresentation?.title == "")
+        #expect(center.nowPlayingInfo?[MPMediaItemPropertyTitle] as? String == "media-key-state")
 
         await coordinator.pause()
+        await engine.sendAudioTitle("清晨.wav")
         await engine.sendState(.paused)
         try await wait(for: .paused, coordinator: coordinator)
         #expect(center.playbackState == .paused)
+        #expect(center.nowPlayingInfo?[MPMediaItemPropertyTitle] as? String == "清晨.wav")
 
         await coordinator.stop()
         await engine.sendState(.stopped)
@@ -216,5 +221,11 @@ private actor MediaKeyFakePlaybackEngine: PlaybackEngine {
     func sendState(_ state: PlaybackState) {
         guard let loadID else { return }
         continuation.yield(.playbackStateChanged(state, loadID: loadID))
+    }
+
+    func sendAudioTitle(_ title: String) {
+        guard let loadID else { return }
+        let info = PlaybackMediaPresentation(kind: .audio, title: title)
+        continuation.yield(.mediaPresentationChanged(info, loadID: loadID))
     }
 }
