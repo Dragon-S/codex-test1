@@ -358,6 +358,43 @@ struct NamedPlaylistCoordinatorTests {
         #expect(await engine.commands == [.load, .load])
     }
 
+    @Test("已经停止的条目移除后不可再次播放", arguments: [false, true], [false, true])
+    func removingStoppedEntryCannotResumeIt(named: Bool, endedNaturally: Bool) async throws {
+        let engine = PlaylistFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine)
+        let media = bookmarkedMedia("finished.mp4", 0x21)
+        if named {
+            let list = try await coordinator.createPlaylist(named: "播完移除")
+            let entry = try await coordinator.add(media, to: list.id)
+            try await coordinator.playEntry(entry.id, in: list.id)
+        } else {
+            await coordinator.open(media)
+        }
+        let id = try #require(coordinator.displayedEntryID)
+        await engine.sendAudioDetails()
+        try await waitUntil { coordinator.duration == 180 }
+        if endedNaturally {
+            await engine.sendPlaybackEnded()
+        } else {
+            await coordinator.stop()
+            await engine.sendState(.stopped)
+        }
+        try await waitUntil { coordinator.state == .stopped }
+        let removal = try await coordinator.removeFromSidebar(id, in: coordinator.activePlaylistID)
+        #expect(coordinator.detachedNowPlayingEntry == nil)
+        #expect(coordinator.displayedMedia == nil)
+        #expect(coordinator.mediaPresentation == nil)
+        #expect(coordinator.availableAudioTracks.isEmpty)
+        #expect(coordinator.position == 0)
+        #expect(coordinator.duration == 0)
+        await coordinator.stop()
+        await coordinator.togglePlayback()
+        #expect(await engine.loadedMediaNames == ["finished.mp4"])
+        try await coordinator.undoRemoval(removal)
+        #expect(coordinator.nowPlayingList.entries.map(\.id) == [id])
+        #expect(await engine.loadedMediaNames == ["finished.mp4"])
+    }
+
     @Test("移除当前条目后媒体脱离列表继续，结束后从原位置推进")
     func detachesRemovedCurrentEntryAndAdvancesFromItsFormerPosition() async throws {
         let engine = PlaylistFakePlaybackEngine()
@@ -398,6 +435,8 @@ struct NamedPlaylistCoordinatorTests {
         let current = try await coordinator.add(bookmarkedMedia("current.flac", 0x41), to: playlist.id)
         _ = try await coordinator.add(bookmarkedMedia("next.flac", 0x42), to: playlist.id)
         try await coordinator.playEntry(current.id, in: playlist.id)
+        await engine.sendAudioDetails()
+        try await waitUntil { coordinator.duration == 180 }
 
         do {
             try await coordinator.deletePlaylist(playlist.id, confirmed: false)
@@ -413,10 +452,15 @@ struct NamedPlaylistCoordinatorTests {
         #expect(coordinator.activePlaylistID == nil)
         #expect(coordinator.browsingPlaylistID == nil)
         #expect(coordinator.detachedNowPlayingEntry?.id == current.id)
+        #expect(coordinator.duration == 180)
+        #expect(coordinator.mediaPresentation?.kind == .audio)
         #expect(await engine.commands == [.load])
 
         await engine.sendPlaybackEnded()
         try await waitUntil { coordinator.state == .stopped }
+        #expect(coordinator.displayedMedia == nil)
+        #expect(coordinator.mediaPresentation == nil)
+        #expect(coordinator.duration == 0)
         #expect(await engine.commands == [.load])
 
         let restoredEngine = PlaylistFakePlaybackEngine()
@@ -656,8 +700,8 @@ struct NamedPlaylistCoordinatorTests {
         #expect(persisted.playlists[0].entries.allSatisfy { $0.media.availability == .missing })
     }
 
-    @Test("自动推进跳过缺失条目并加载下一项可播放媒体")
-    func automaticProgressionSkipsMissingEntries() async throws {
+    @Test("自动推进跳过缺失条目并加载下一项可播放媒体", arguments: [false, true])
+    func automaticProgressionSkipsMissingEntries(removingCurrent: Bool) async throws {
         let first = PlaylistEntry(media: PersistentLocalMediaReference(
             id: LocalMediaReferenceID(),
             bookmark: Data([0x71]),
@@ -687,16 +731,19 @@ struct NamedPlaylistCoordinatorTests {
         let coordinator = PlaybackCoordinator(engine: engine, playlistStore: store)
         try await coordinator.restorePersistentState()
         await coordinator.play()
+        if removingCurrent {
+            try await coordinator.removeEntry(first.id, from: playlist.id)
+        }
 
         await engine.sendPlaybackEnded()
-        try await waitUntil { coordinator.nowPlayingList.currentIndex == 2 }
+        try await waitUntil { coordinator.displayedEntryID == third.id }
 
         #expect(await engine.loadedMediaNames == ["first.mp4", "third.mp4"])
         #expect(coordinator.missingMediaNotice == .none)
     }
 
-    @Test("自动推进没有可播放条目时停止并显示缺失数量且不循环")
-    func automaticProgressionStopsAfterFiniteMissingScan() async throws {
+    @Test("自动推进没有可播放条目时停止并显示缺失数量且不循环", arguments: [false, true])
+    func automaticProgressionStopsAfterFiniteMissingScan(removingCurrent: Bool) async throws {
         let first = PlaylistEntry(media: PersistentLocalMediaReference(
             id: LocalMediaReferenceID(),
             bookmark: Data([0x74]),
@@ -723,12 +770,15 @@ struct NamedPlaylistCoordinatorTests {
         let coordinator = PlaybackCoordinator(engine: engine, playlistStore: store)
         try await coordinator.restorePersistentState()
         await coordinator.play()
+        if removingCurrent {
+            try await coordinator.removeEntry(first.id, from: playlist.id)
+        }
 
         await engine.sendPlaybackEnded()
         try await waitUntil { coordinator.state == .stopped }
 
         #expect(coordinator.missingMediaNotice == .noPlayableEntries(missingCount: 2))
-        #expect(coordinator.nowPlayingList.currentIndex == 0)
+        #expect(coordinator.nowPlayingList.currentIndex == (removingCurrent ? nil : 0))
         #expect(await engine.loadedMediaNames == ["only-playable.mp4"])
     }
 
@@ -1377,6 +1427,29 @@ struct PlaylistProgressionTests {
         #expect(await engine.commands == [.load, .load, .load])
     }
 
+    @Test("随机轮次最后一项脱离后停止，不能回到已经播放过的后继")
+    func detachedRandomEntryCannotReplayItsPlayedSuccessor() async throws {
+        let engine = PlaylistFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine, randomizer: ReversePlaylistRandomizer())
+        let list = try await coordinator.createPlaylist(named: "已播后继")
+        let first = try await coordinator.add(bookmarkedMedia("first.mp4", 0xA1), to: list.id)
+        let second = try await coordinator.add(bookmarkedMedia("second.mp4", 0xA2), to: list.id)
+        let third = try await coordinator.add(bookmarkedMedia("third.mp4", 0xA3), to: list.id)
+        try await coordinator.playEntry(first.id, in: list.id)
+        try await coordinator.setPlaybackOrder(.random, for: list.id)
+        await engine.sendPlaybackEnded()
+        try await waitUntil { coordinator.displayedEntryID == third.id }
+        await engine.sendPlaybackEnded()
+        try await waitUntil { coordinator.displayedEntryID == second.id }
+
+        try await coordinator.removeEntry(second.id, from: list.id)
+        await engine.sendPlaybackEnded()
+        try await waitUntil { coordinator.state == .stopped }
+        #expect(coordinator.displayedEntryID == nil)
+        #expect(await engine.loadedMediaNames == ["first.mp4", "third.mp4", "second.mp4"])
+        #expect(coordinator.playlists.first?.randomRound?.playedEntryIDs == [first.id, third.id])
+    }
+
     @Test("随机自动推进会有限跳过失败条目且不把它们算作已播放")
     func exhaustsFailedRandomEntriesWithoutCountingThemAsPlayed() async throws {
         let engine = PlaylistFakePlaybackEngine()
@@ -1636,6 +1709,15 @@ private actor PlaylistFakePlaybackEngine: PlaybackEngine {
     func setPlaybackRate(_ rate: Double) {}
     func setPlayerVolume(_ volume: Double) {}
     func setMuted(_ isMuted: Bool) {}
+
+    func sendAudioDetails() {
+        guard let loadID = loadIDs.last else { return }
+        let audio = AudioTrackOption(id: AudioTrackID(), languageCode: nil, title: nil, ordinal: 1, isDefault: true)
+        let catalog = TrackCatalog(audioTracks: [audio], embeddedSubtitleTracks: [])
+        continuation.yield(.mediaPresentationChanged(.init(kind: .audio, title: "测试音"), loadID: loadID))
+        continuation.yield(.trackCatalogChanged(catalog, loadID: loadID))
+        continuation.yield(.timelineChanged(position: 42, duration: 180, loadID: loadID))
+    }
 
     func sendPlaybackEnded() {
         guard let loadID = loadIDs.last else { return }

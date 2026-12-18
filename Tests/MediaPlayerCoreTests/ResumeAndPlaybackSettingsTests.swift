@@ -152,6 +152,49 @@ struct ResumeAndPlaybackSettingsTests {
         #expect(!commands.suffix(2).contains(.play))
     }
 
+    @Test("片尾继续快进或拖到最右端，重播仍从头开始", arguments: [false, true])
+    func seekingToEndKeepsReplayAtBeginning(skipForward: Bool) async throws {
+        let fixture = try await makePersistentFixture(entryCount: 1)
+        let coordinator = fixture.coordinator
+        await fixture.engine.sendTimeline(position: 179.8, duration: 180)
+        await fixture.engine.finish()
+        try await waitUntil { coordinator.state == .stopped }
+        if skipForward {
+            await coordinator.skipForward()
+        } else {
+            await coordinator.seek(to: 42)
+            await coordinator.seek(to: 180)
+        }
+        #expect(coordinator.position == 180)
+        #expect(try await storedEntry(in: fixture.store, at: 0).isCompleted)
+        await coordinator.play()
+        #expect(await fixture.engine.commands.last == .seek(to: 0))
+    }
+
+    @Test("片尾重新定位会立即更新条目，退出后从新位置恢复", arguments: [0.0, 42.0, 178.0])
+    func savesSeekAfterNaturalEnd(target: TimeInterval) async throws {
+        let fixture = try await makePersistentFixture(entryCount: 1)
+        let coordinator = fixture.coordinator
+        await fixture.engine.sendTimeline(position: 179.8, duration: 180)
+        await fixture.engine.finish()
+        try await waitUntil { coordinator.state == .stopped }
+        let before = await fixture.engine.commands
+        await coordinator.seek(to: target)
+        #expect(await fixture.engine.commands == before)
+        let stored = try await storedEntry(in: fixture.store, at: 0)
+        #expect(stored.isCompleted == (target == 178))
+        #expect(stored.resumePosition == (target == 42 ? 42 : nil))
+        #expect(await coordinator.prepareToTerminate())
+
+        let engine = ProgressFakePlaybackEngine()
+        let restored = PlaybackCoordinator(engine: engine, playlistStore: fixture.store)
+        try await restored.restorePersistentState()
+        #expect(restored.state == .paused)
+        #expect(restored.position == (target == 42 ? 42 : 0))
+        await restored.play()
+        #expect(await engine.commands.last == .seek(to: target == 42 ? 42 : 0))
+    }
+
     @Test("播放中途失败会保存最后有效续播位置")
     func playbackFailurePersistsLastConfirmedPosition() async throws {
         let fixture = try await makePersistentFixture(entryCount: 1)
