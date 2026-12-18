@@ -338,18 +338,19 @@ static BOOL MPVFileIsReadable(NSURL *url) {
         return;
     }
     NSString *codec = [self stringProperty:@"current-tracks/sub/codec"].lowercaseString;
-    BOOL onlyIfTextMissing = [codec isEqualToString:@"mov_text"];
-    if (!onlyIfTextMissing && ![codec isEqualToString:@"ass"] && ![codec isEqualToString:@"ssa"]) {
+    BOOL onlyIfMissing = [codec isEqualToString:@"mov_text"] || [codec isEqualToString:@"subrip"]
+        || [codec isEqualToString:@"hdmv_pgs_subtitle"];
+    if (!onlyIfMissing && ![codec isEqualToString:@"ass"] && ![codec isEqualToString:@"ssa"]) {
         return;
     }
     dispatch_group_enter(_subtitleSelection);
-    [self refreshPausedSubtitle:_subtitleSelection loadID:_eventLoadID onlyIfTextMissing:onlyIfTextMissing];
+    [self refreshPausedSubtitle:_subtitleSelection loadID:_eventLoadID onlyIfMissing:onlyIfMissing];
 }
 
 - (void)refreshPausedSubtitle:(dispatch_group_t)selection
                        loadID:(uint64_t)loadID
-            onlyIfTextMissing:(BOOL)onlyIfTextMissing {
-    // 先让 libmpv 完成切轨的首轮回读。mov_text 的同一条字幕来自一个包，读到文字就保留画面。
+                onlyIfMissing:(BOOL)onlyIfMissing {
+    // 先等首轮回读。文字和图形字幕均能报告当前字幕起点，PGS 没有可供检查的文字。
     // ASS 和 SSA 可能还有尚未载入的重叠层，需在原位补读。
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 80 * NSEC_PER_MSEC), _queue, ^{
         if (self->_subtitleSelection == selection && self->_eventLoadID == loadID
@@ -359,11 +360,11 @@ static BOOL MPVFileIsReadable(NSURL *url) {
             if ([self flagProperty:@"seeking"]) {
                 // 只等待早于选轨的定位。后续定位、关字幕或换片会立即使本次选轨失效。
                 if (NSProcessInfo.processInfo.systemUptime - self->_subtitleSelectionTime < 2) {
-                    [self refreshPausedSubtitle:selection loadID:loadID onlyIfTextMissing:onlyIfTextMissing];
+                    [self refreshPausedSubtitle:selection loadID:loadID onlyIfMissing:onlyIfMissing];
                     return;
                 }
                 self->_subtitleSelection = nil;
-            } else if (!onlyIfTextMissing || [self stringProperty:@"sub-text"].length == 0) {
+            } else if (!onlyIfMissing || !isfinite([self doubleProperty:@"sub-start" fallback:NAN])) {
                 self->_subtitleSelectionTime = NSProcessInfo.processInfo.systemUptime;
                 if ([self executeCommand:@[ @"seek", @"0", @"relative+exact" ]] < 0) {
                     self->_subtitleSelection = nil;

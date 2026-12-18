@@ -718,11 +718,17 @@ struct LibMPVPlaybackEngineContractTests {
         #expect(!recorder.hasState(.playing, loadID: id, after: paused))
     }
 
-    @Test("MP4 回拖并暂停在已开始的双行字幕内，打开内嵌字幕即可看到文字")
-    func pausedMP4ShowsActiveTextAfterBackwardSeek() async throws {
+    enum SubtitleExample: String, CaseIterable {
+        case mp4 = "MP4"
+        case bitmap = "PGS"
+        case text = "SRT"
+    }
+
+    @Test("回拖并暂停后，所选的内嵌字幕出现并保留在画布上", arguments: SubtitleExample.allCases)
+    func pausedSubtitleAfterBackwardSeek(example: SubtitleExample) async throws {
         let (canvas, window) = makeVisiblePlaybackCanvas()
         defer { window.orderOut(nil) }
-        let url = try makeTextMP4()
+        let url = try example == .mp4 ? makeTextMP4() : makeBitmapAndTextMKV()
         defer { try? FileManager.default.removeItem(at: url) }
         let engine = LibMPVPlaybackEngine(videoView: canvas)
         let recorder = ContractEventRecorder(events: engine.events)
@@ -730,38 +736,47 @@ struct LibMPVPlaybackEngineContractTests {
         await engine.load(LocalMedia(url: url), loadID: id)
         try await recorder.waitForState(.playing, loadID: id)
         let catalog = try await recorder.waitForTrackCatalog(loadID: id)
-        let track = try #require(catalog.embeddedSubtitleTracks.first)
+        let track = try #require(catalog.embeddedSubtitleTracks.first { example == .mp4 || $0.title == example.rawValue })
+        let target = example == .mp4 ? 1.541259 : 2.021
         await engine.pause()
         try await recorder.waitForState(.paused, loadID: id)
         let paused = recorder.eventMark()
         try #require(await engine.selectSubtitle(.off))
-        await engine.seek(to: 2.3)
-        try await recorder.waitForPosition(2.3, loadID: id, after: paused, tolerance: 1.0 / 24)
+        await engine.seek(to: 3.1)
+        try await recorder.waitForPosition(3.1, loadID: id, after: paused, tolerance: 1.0 / 24)
         let mark = recorder.eventMark()
         for step in 0...16 {
-            await engine.seek(to: 2.181259 - Double(step) * 0.04)
+            await engine.seek(to: target + Double(16 - step) * 0.04)
         }
-        try await recorder.waitForPosition(1.541259, loadID: id, after: mark, tolerance: 0.02)
-        // 关闭后重新定位到同一帧再选轨，检查两行字幕在暂停期间能否保留。
+        try await recorder.waitForPosition(target, loadID: id, after: mark, tolerance: 0.02)
+        // 两份自制黑片上只有 PGS 会出现红色矩形，文字轨应恰好显示两行白字。
+        func matchesSubtitle(visible: Bool) -> Bool {
+            if example == .bitmap {
+                let red = pixelCount(in: canvas) { $0 > 160 && $1 < 85 && $2 < 85 }
+                return visible ? red > 1_000 : red == 0
+            }
+            return whiteTextLineCount(in: canvas) == (visible ? 2 : 0)
+        }
+        // 关闭后重新定位到同一帧再选轨，区分旧帧残留和真正的重新显示。
         for attempt in 0..<4 {
             if attempt > 0 {
                 let before = recorder.eventMark()
-                await engine.seek(to: 1.541259)
-                try await recorder.waitForPosition(1.541259, loadID: id, after: before, tolerance: 0.02)
+                await engine.seek(to: target)
+                try await recorder.waitForPosition(target, loadID: id, after: before, tolerance: 0.02)
             }
             let hidden = try await waitUntilTestCondition(for: .milliseconds(500), pollingEvery: .milliseconds(20)) {
-                self.whiteTextLineCount(in: canvas) == 0
+                matchesSubtitle(visible: false)
             }
             try #require(hidden)
             try #require(await engine.selectSubtitle(.embedded(track.id)))
             let visible = try await waitUntilTestCondition(for: .milliseconds(500), pollingEvery: .milliseconds(20)) {
-                self.whiteTextLineCount(in: canvas) == 2
+                matchesSubtitle(visible: true)
             }
             try #require(visible)
             try await Task.sleep(for: .milliseconds(500))
-            #expect(whiteTextLineCount(in: canvas) == 2)
+            #expect(matchesSubtitle(visible: true))
             let position = try #require(recorder.latestPosition(loadID: id))
-            #expect(abs(position - 1.541259) < 1.0 / 24)
+            #expect(abs(position - target) < 1.0 / 24)
             try #require(await engine.selectSubtitle(.off))
         }
         #expect(!recorder.hasState(.playing, loadID: id, after: paused))
@@ -1214,10 +1229,50 @@ struct LibMPVPlaybackEngineContractTests {
         4Jt3v2/e/b559/vm3b/aZ/kzcfwbYzjmYzOa8fmLsalfmnQ8AZ2X7rsi0MTe3eebv7B3paj6duUY27n/2KobaytuNGPzz8ZnlGPDVtwQnLZpUEx9
         Zmq5/eE2dD+9NeH8fyuOuaU2mrEZzfiM0dj8XxXd0W8=
         """
+        return try writeCompressedMovie(base64, fileExtension: "mp4")
+    }
+
+    // 6.5 秒黑片，含两条内嵌字幕。PGS 在下方显示红色矩形，SRT 在下方显示两行文字。
+    private func makeBitmapAndTextMKV() throws -> URL {
+        let base64 = """
+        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
+        OpWnR6emHsCphj2Xy3rPPwE=
+        """
+        return try writeCompressedMovie(base64, fileExtension: "mkv")
+    }
+
+    private func writeCompressedMovie(_ base64: String, fileExtension: String) throws -> URL {
         let compressed = try #require(Data(base64Encoded: base64, options: .ignoreUnknownCharacters))
         let data = try (compressed as NSData).decompressed(using: .zlib) as Data
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("playback-text-\(UUID().uuidString).mp4")
+            .appendingPathComponent("playback-subtitles-\(UUID().uuidString).\(fileExtension)")
         try data.write(to: url, options: .atomic)
         return url
     }
