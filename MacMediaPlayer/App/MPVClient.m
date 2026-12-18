@@ -326,34 +326,31 @@ static BOOL MPVFileIsReadable(NSURL *url) {
         if (success) {
             self->_subtitleSelectionTime = NSProcessInfo.processInfo.systemUptime;
             self->_subtitleSelection = dispatch_group_create();
-            if ([self needsPausedSubtitleRefresh]) {
-                dispatch_group_enter(self->_subtitleSelection);
-                [self refreshPausedSubtitle:self->_subtitleSelection loadID:self->_eventLoadID];
-            }
+            [self schedulePausedSubtitleRefreshIfNeeded];
         }
         completion(success);
     });
 }
 
-- (BOOL)needsPausedSubtitleRefresh {
+- (void)schedulePausedSubtitleRefreshIfNeeded {
     if (![self flagProperty:@"pause"] || ![self hasSelectedVideo] || ![self flagProperty:@"seekable"]
         || [self flagProperty:@"current-tracks/video/image"] || [self flagProperty:@"current-tracks/sub/external"]) {
-        return NO;
+        return;
     }
     NSString *codec = [self stringProperty:@"current-tracks/sub/codec"].lowercaseString;
-    return [codec isEqualToString:@"ass"] || [codec isEqualToString:@"ssa"]
-        || [codec isEqualToString:@"mov_text"];
+    BOOL onlyIfTextMissing = [codec isEqualToString:@"mov_text"];
+    if (!onlyIfTextMissing && ![codec isEqualToString:@"ass"] && ![codec isEqualToString:@"ssa"]) {
+        return;
+    }
+    dispatch_group_enter(_subtitleSelection);
+    [self refreshPausedSubtitle:_subtitleSelection loadID:_eventLoadID onlyIfTextMissing:onlyIfTextMissing];
 }
 
-- (BOOL)hasCompleteMP4Subtitle {
-    // mov_text 的同一条字幕在一个包内，回拖后若已经读到文字就保留当前画面。
-    // ASS 和 SSA 可能还有未载入的重叠层，不能靠已有文字判断完整性。
-    return [[[self stringProperty:@"current-tracks/sub/codec"] lowercaseString] isEqualToString:@"mov_text"]
-        && [self stringProperty:@"sub-text"].length > 0;
-}
-
-- (void)refreshPausedSubtitle:(dispatch_group_t)selection loadID:(uint64_t)loadID {
-    // 先让 libmpv 完成切轨的首轮回读。
+- (void)refreshPausedSubtitle:(dispatch_group_t)selection
+                       loadID:(uint64_t)loadID
+            onlyIfTextMissing:(BOOL)onlyIfTextMissing {
+    // 先让 libmpv 完成切轨的首轮回读。mov_text 的同一条字幕来自一个包，读到文字就保留画面。
+    // ASS 和 SSA 可能还有尚未载入的重叠层，需在原位补读。
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 80 * NSEC_PER_MSEC), _queue, ^{
         if (self->_subtitleSelection == selection && self->_eventLoadID == loadID
             && self->_requestedLoadID == loadID && self->_handle && self->_hasLoadedFile
@@ -362,11 +359,11 @@ static BOOL MPVFileIsReadable(NSURL *url) {
             if ([self flagProperty:@"seeking"]) {
                 // 只等待早于选轨的定位。后续定位、关字幕或换片会立即使本次选轨失效。
                 if (NSProcessInfo.processInfo.systemUptime - self->_subtitleSelectionTime < 2) {
-                    [self refreshPausedSubtitle:selection loadID:loadID];
+                    [self refreshPausedSubtitle:selection loadID:loadID onlyIfTextMissing:onlyIfTextMissing];
                     return;
                 }
                 self->_subtitleSelection = nil;
-            } else if (![self hasCompleteMP4Subtitle]) {
+            } else if (!onlyIfTextMissing || [self stringProperty:@"sub-text"].length == 0) {
                 self->_subtitleSelectionTime = NSProcessInfo.processInfo.systemUptime;
                 if ([self executeCommand:@[ @"seek", @"0", @"relative+exact" ]] < 0) {
                     self->_subtitleSelection = nil;

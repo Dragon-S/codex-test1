@@ -742,11 +742,28 @@ struct LibMPVPlaybackEngineContractTests {
             await engine.seek(to: 2.181259 - Double(step) * 0.04)
         }
         try await recorder.waitForPosition(1.541259, loadID: id, after: mark, tolerance: 0.02)
-        let baseline = brightNeutralPixelCount(in: canvas)
-        try #require(await engine.selectSubtitle(.embedded(track.id)))
-        try await expectBrightSubtitlePixel(in: canvas, exceeding: baseline)
-        let position = try #require(recorder.latestPosition(loadID: id))
-        #expect(abs(position - 1.541259) < 1.0 / 24)
+        // 关闭后重新定位到同一帧再选轨，检查两行字幕在暂停期间能否保留。
+        for attempt in 0..<4 {
+            if attempt > 0 {
+                let before = recorder.eventMark()
+                await engine.seek(to: 1.541259)
+                try await recorder.waitForPosition(1.541259, loadID: id, after: before, tolerance: 0.02)
+            }
+            let hidden = try await waitUntilTestCondition(for: .milliseconds(500), pollingEvery: .milliseconds(20)) {
+                self.whiteTextLineCount(in: canvas) == 0
+            }
+            try #require(hidden)
+            try #require(await engine.selectSubtitle(.embedded(track.id)))
+            let visible = try await waitUntilTestCondition(for: .milliseconds(500), pollingEvery: .milliseconds(20)) {
+                self.whiteTextLineCount(in: canvas) == 2
+            }
+            try #require(visible)
+            try await Task.sleep(for: .milliseconds(500))
+            #expect(whiteTextLineCount(in: canvas) == 2)
+            let position = try #require(recorder.latestPosition(loadID: id))
+            #expect(abs(position - 1.541259) < 1.0 / 24)
+            try #require(await engine.selectSubtitle(.off))
+        }
         #expect(!recorder.hasState(.playing, loadID: id, after: paused))
     }
 
@@ -978,7 +995,26 @@ struct LibMPVPlaybackEngineContractTests {
             }
             try await Task.sleep(for: .milliseconds(50))
         }
-        Issue.record("已选择的字幕没有渲染到真实 AppKit 画布")
+        Issue.record("已选择的 SSA 字幕没有渲染到真实 AppKit 画布")
+    }
+
+    // 黑片中只有字幕含白色像素。按连续的亮行分组，避免只渲染了一行也通过检查。
+    private func whiteTextLineCount(in view: PlaybackCanvasView) -> Int {
+        let rect = view.convertToBacking(view.bounds)
+        let pixels = readPixels(in: view, rect: rect, buffer: GLenum(GL_FRONT))
+        let rowBytes = Int(rect.width) * 4
+        var lines = 0
+        var insideText = false
+        for row in stride(from: 0, to: pixels.count / 2, by: rowBytes) {
+            var i = row
+            while i < row + rowBytes && !isBrightNeutral(pixels[i], pixels[i + 1], pixels[i + 2]) {
+                i += 4
+            }
+            let hasText = i < row + rowBytes
+            if hasText && !insideText { lines += 1 }
+            insideText = hasText
+        }
+        return lines
     }
 
     private func isBrightNeutral(_ red: UInt8, _ green: UInt8, _ blue: UInt8) -> Bool {
@@ -1152,40 +1188,34 @@ struct LibMPVPlaybackEngineContractTests {
         return url
     }
 
-    // 自制 H.264 黑片，帧率 24000/1001，mov_text 双行字幕从 0.5 秒持续到 2 秒。
+    // 自制 6.5 秒 H.264 黑片，帧率 24000/1001，含静音 AAC，mov_text 双行字幕位于 0.5 至 2 秒。
     private func makeTextMP4() throws -> URL {
         let base64 = """
-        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
-        XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXgAAAAAABkGaIC6B7AAAAAZBmkAygewAAAAGQZpgMoHsAAAABkGagDaB7AAAAAZBmqA2gewAAAAGQZrA
-        NoHsAAAABkGa4DaB7AAAAAZBmwA2gewAAAAGQZsgNoHsAAAABkGbQDaB7AAAAAZBm2A2gewAJkZpcnN0IHZpc2libGUgbGluZQpTZWNvbmQgdmlz
-        aWJsZSBsaW5lAAAABkGbgDaB7AAAAAZBm6A2gewAAAAGQZvANoHsAAAABkGb4DaB7AAAAAZBmgA2gewAAAAGQZogNoHsAAAABkGaQDaB7AAAAAZB
-        mmA2gewAAAAGQZqANoHsAAAABkGaoDaB7AAAAAZBmsA2gewAAAAGQZrgNoHsAAAABkGbADaB7AAAAAZBmyA2gewAAAAGQZtANoHsAAAABkGbYDaB
-        7AAAAAZBm4A2gewAAAAGQZugNoHsAAAABkGbwDaB7AAAAAZBm+A2gewAAAAGQZoANoHsAAAABkGaIDaB7AAAAAZBmkA2gewAAAAGQZpgNoHsAAAA
-        BkGagDaB7AAAAAZBmqA2gewAAAAGQZrANoHsAAAABkGa4DaB7AAAAAZBmwA2gewAAAAGQZsgNoHsAAAABkGbQDaB7AAAAAZBm2A2gewAAAAGQZuA
-        NoHsAAAABkGboDaB7AAAAAZBm8A2gewAAAAGQZvgNoHsAAVMYXRlcgAAADlliIIBCiYoAAnvycnJycnJycnJ1111111111111111111111111111
-        11111111111111111111114AAAAGQZogMoHsAAAABkGaQDKB7AAAAAZBmmAygewAAAAGQZqANoHsAAAABkGaoDaB7AAAAAZBmsA2gewAAAAGQZrg
-        NoHsAAAABkGbADaB7AAAAAZBmyA2gewAAAAGQZtANoHsAAAABkGbYDaB7AAAAAZBm4A2gewAAAAGQZugNoHsAAA=
+        7ZcJiBtVGMdfttntulYzk0xmktkVU+mlePSytlpla2upWkWsraKtNulkt7HJ7pqZXbcqGrXIqlVUFMquxypFUcQDxANFVy3FG/FAEW/belC8EA8o
+        rr+ZJOYl09ZVcHXRR3558775ZvLm+977fxMhRKLNWd+VsTtzQtQJt4eZyZ41M3Jds2cIETo119nZI4TI5nrWWqKqjftCiPg6ERDup9KqBv5xq9hr
+        CwoxfraTT67jeKWzzvvNcdL50t3i63xXjuR3B+FsbzgpbTk2fUs6azuVK0r39a5tuD9nZZIcJHJW7bOvGhJ1yV3Lt3iDw9Za2Xz5TE/GSsueKxh3
+        Lkl2WNm069NwZi7T0caB1pPzbipPc5JVPNdi5dNtJZt7fkJ3PpsoHjcYtpPKcvyY7djlSbk+97hJk8bVbZDHXkK/pOwxYSn+iWwm1TtzzmyfOy02
+        PMz3YXgtDBw/1DT8idDb6d9rOmrb0CIWxmZR97WYv6S/EBDBta/Vu8+mdCXtLlH8eRct5eRLsW28sHxb2/HiLko+t5LeL+kTPE7ZHiydcx/Hjf+N
+        0ML5NdJ1EnUbOHeRqDTuKeZD0xjm2BH4/Jv5j82/rmA7azpFsbH+QlfAC/Ae7IRf2R4KHATsN2UxnAXnwyXwKOCv4K/gr+Cv4q/ir+Kv4q/ir+Kv
+        9sI1wO+oD8AQvAHb4Echwo1gwqFwHJwGKWAvhq+CTXAfPAWvwcfwvRARph4JwyTg+SM8Q+RmuBseh5fgffiarY2vhq+GrzYHEBYNZdWQJu1SuAHu
+        gkfgOXgLdsDPQkSJV7QFDodWOB2Qsih1JtoH/XA/PA2vw6fwgxB6A8TgEGB/66fCSuiAAtwEm4FY6sTS2A8OBHTEWAjLoR3Ww7VwGzwIz8KbsB1+
+        QqL2AQMOhmPgFDgPLoAr4Ra4B56Al+ED+Iba4dYPghifDEfBiXAOUFvjlwE6Fr8DHobn4W34HH4RwtwXDoAjYAEsA/JkkieTPJnkySRPJnlqRh+b
+        dZgGR8NSIeqX76Vm1hW7uFzDAl6NGEnNrLQ91UzLk2zv2uCre66ZTxZEcOvQ7mqm3dndIXsuY2xVamawt1QzFTtXddMR1Mvg/FK9vLSmXnbwgpOU
+        xuUjxe2YqtvmpG3LK0rjCoXCZOIYpDdao95JXgFE/Qf1WOrVvhXbRQNHATfUUtkr+givvP1e9vAJzChWOa984SO2SOUtJKpLXLB4jXccl+ymZD9C
+        sk+X7CdI9sWSfaVkXyXZ85Ldlux9kv1qyX67ZNekMuyuh5m49UmyiG8IaQixrUMsghCSFUKyQkiWgmQpPI+CZClIloJkKUiWQhwVJEsZAvwV/BX8
+        VfxV/FX8VfxV/FX8VfxVZEtFtlRkS0W2VGRLRbZUZAvFEmG+wshWGNkKI1thZCvMCgkztzCyFUa2wshWeCu8C1/BLmQP2YogWxFkK8JzRjYCzxR5
+        CJC4CBIXQeIiSJyGr4avhq/WCkicZrkvfUAsNSROQ+I0YqG9Ah/Ct8gccY2irdEpMBdOAnIVZXtEC4DERZG4KBIXReKilIso5SJKudBZuTrlQqdc
+        6ORap1zo7AqdcqFTLnTKhU650ImlUQ9InIHEGUicgcQZSJyBxBlInIHEGUicgcQZSJzBGjaQuBh5jiFxsYkwC1hfsTMhAxfDdYDExZC4GBIXQ+Ji
+        SFwMiYsjcXEkLs5ajS8AJC7Oq3KcV8M4ayo+APfCk/AqfATfscyRMpMtZ06FeXAykCeTPJnkySRPJnkyyZNJnpr3hwSw/pp5U21eQdJNu73L8hZ4
+        ZzZbXr/eG26LnWp3X1rLZwLFlevtTG0volo6dldaja2iJmJ349bq4R5EtXRf79rAxj2Kauj4VrHovkRJVKdXiWrKycquy7pTTsbJpiu6Gphd0tUJ
+        HRVdHYGmil0lTbVqNPUMp3dWuzQmxHwNC7mhsMPDXuTDbU4yxThQvyCfSbr3k5TT+5vmMl1SzuIfg/F3Jrxe/2y110+ZPCgqUd7LHwUxqeaPQllZ
+        KaRifOk4ISkW50PsbOV6djVq0ezO59huy3FzcWQu7fVumyjHnVzlk11dVbFvzBST29iWT7Pk992Rs5JOIJZwf3Ruum/D0VOmicbzXiy3d1Z1//Hn
+        3OL1pbs0LOhPHH75TndUsbTOrLWs9lkKc2otgz7LkM/yca1lQPgsCZ+l1WdZLVumLM7kbSfRk7EzqWyaP6cd6aZl6TWdHVaVrXilb94DvnkP+OY9
+        4Jt3v2/e/b559/vm3b/aZ/kzcfwbYzjmYzOa8fmLsalfmnQ8AZ2X7rsi0MTe3eebv7B3paj6duUY27n/2KobaytuNGPzz8ZnlGPDVtwQnLZpUEx9
+        Zmq5/eE2dD+9NeH8fyuOuaU2mrEZzfiM0dj8XxXd0W8=
         """
-        let data = try #require(Data(base64Encoded: base64, options: .ignoreUnknownCharacters))
+        let compressed = try #require(Data(base64Encoded: base64, options: .ignoreUnknownCharacters))
+        let data = try (compressed as NSData).decompressed(using: .zlib) as Data
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("playback-text-\(UUID().uuidString).mp4")
         try data.write(to: url, options: .atomic)
