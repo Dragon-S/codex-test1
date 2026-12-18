@@ -779,9 +779,14 @@ struct LibMPVPlaybackEngineContractTests {
         #expect(counts.suffix(from: mid).reduce(0, +) > counts.prefix(mid).reduce(0, +) + 100)
     }
 
-    @Test("默认硬解策略下，带 PNG 封面的音频正常推进并在画布显示封面")
-    func realAdapterDisplaysEmbeddedCover() async throws {
-        let (videoView, window) = makeVisiblePlaybackCanvas()
+    @Test("窗口先显示或稍后显示时，带 PNG 封面的音频均能推进并显示封面", arguments: [false, true])
+    func realAdapterDisplaysEmbeddedCover(delayedWindow: Bool) async throws {
+        let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
+        let window = NSWindow(contentRect: videoView.bounds, styleMask: [.borderless], backing: .buffered, defer: false)
+        if !delayedWindow {
+            window.contentView = videoView
+            window.orderFront(nil)
+        }
         defer { window.orderOut(nil) }
         let engine = LibMPVPlaybackEngine(videoView: videoView)
         let recorder = ContractEventRecorder(events: engine.events)
@@ -794,6 +799,11 @@ struct LibMPVPlaybackEngineContractTests {
         #expect(presentation.kind == .audio)
         #expect(presentation.hasArtwork)
         try await recorder.waitForPlaybackProgress(past: 0.3, loadID: id)
+        if delayedWindow {
+            // 封面只有一帧。窗口还没装入画布时已开始播放，挂接后也要呈现这一帧。
+            window.contentView = videoView
+            window.orderFront(nil)
+        }
         try await expectRedCenterPixel(in: videoView)
         try await recorder.expectNoFailure(loadID: id, during: .milliseconds(150))
     }

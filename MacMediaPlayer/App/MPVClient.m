@@ -8,6 +8,21 @@
 
 static NSString * const MPVHardwareDecoder = @"videotoolbox";
 
+static void MPVFinishShutdown(mpv_handle *handle, MPVVideoRenderer *renderer, BOOL firstAttempt) {
+    if (!renderer || [renderer shutdown]) {
+        mpv_terminate_destroy(handle);
+        return;
+    }
+    // 上下文暂时无法绑定时先停播。保留句柄和回调目标，直到能在原上下文中安全释放。
+    if (firstAttempt) {
+        const char *stop[] = { "stop", NULL };
+        mpv_command_async(handle, 0, stop);
+    }
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_global_queue(QOS_CLASS_BACKGROUND, 0), ^{
+        MPVFinishShutdown(handle, renderer, NO);
+    });
+}
+
 typedef struct {
     double position;
     uint64_t loadID;
@@ -444,8 +459,6 @@ static BOOL MPVFileIsReadable(NSURL *url) {
     if (_handle == NULL && _eventTimer == nil) {
         return;
     }
-    [_videoRenderer shutdown];
-    _videoRenderer = nil;
     dispatch_sync(_queue, ^{
         if (self->_eventTimer != nil) {
             dispatch_source_set_event_handler(self->_eventTimer, ^{});
@@ -453,7 +466,8 @@ static BOOL MPVFileIsReadable(NSURL *url) {
             self->_eventTimer = nil;
         }
         if (self->_handle != NULL) {
-            mpv_terminate_destroy(self->_handle);
+            MPVFinishShutdown(self->_handle, self->_videoRenderer, YES);
+            self->_videoRenderer = nil;
             self->_handle = NULL;
         }
     });

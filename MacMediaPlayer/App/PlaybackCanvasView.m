@@ -5,6 +5,8 @@
 #import <OpenGL/gl3.h>
 #import <OpenGL/OpenGL.h>
 
+NSNotificationName const PlaybackCanvasDidPrepareNotification = @"PlaybackCanvasDidPrepare";
+
 void PlaybackWithCurrentContext(NSOpenGLContext *context, void (NS_NOESCAPE ^work)(void)) {
     CGLContextObj gl = context.CGLContextObj;
     if (!gl || CGLLockContext(gl) != kCGLNoError) {
@@ -12,7 +14,7 @@ void PlaybackWithCurrentContext(NSOpenGLContext *context, void (NS_NOESCAPE ^wor
     }
     NSOpenGLContext *previous = NSOpenGLContext.currentContext;
     [context makeCurrentContext];
-    if (NSOpenGLContext.currentContext == context) {
+    if (NSOpenGLContext.currentContext == context && CGLGetCurrentContext() == gl) {
         work();
     }
     if (previous != nil) {
@@ -85,6 +87,8 @@ static BOOL ReadFrontBuffer(NSBitmapImageRep *frame, void (NS_NOESCAPE ^recordTi
         glClear(GL_COLOR_BUFFER_BIT);
         [context flushBuffer];
     });
+    // 首次挂接窗口可能晚于单帧封面或暂停帧的解码。初始化画布后需要重绘已缓存的帧。
+    [NSNotificationCenter.defaultCenter postNotificationName:PlaybackCanvasDidPrepareNotification object:self];
 }
 
 - (NSBitmapImageRep *)presentedFrameForQualificationAtRead:(void (NS_NOESCAPE ^ _Nonnull)(double))recordTime {

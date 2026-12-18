@@ -653,8 +653,13 @@ struct NowPlayingListView: View {
     }
 
     private var browsedPlaylist: Playlist? {
-        guard !showsTemporaryList, let id = coordinator.browsingPlaylistID else { return nil }
-        return coordinator.playlists.first(where: { $0.id == id })
+        // 恢复时当前播放列表可能先于浏览位置更新，选择器始终要指向已有的选项。
+        if !showsTemporaryList, let id = coordinator.browsingPlaylistID,
+           let playlist = coordinator.playlists.first(where: { $0.id == id }) {
+            return playlist
+        }
+        guard let activeID = coordinator.activePlaylistID else { return nil }
+        return coordinator.playlists.first(where: { $0.id == activeID })
     }
 
     var body: some View {

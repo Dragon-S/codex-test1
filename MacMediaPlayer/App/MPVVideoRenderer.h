@@ -9,7 +9,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (nullable instancetype)initWithHandle:(mpv_handle *)handle
                                   view:(NSOpenGLView *)view
                           didPresentAt:(void (^)(double))didPresentAt;
-- (void)shutdown;
+- (BOOL)shutdown;
 @end
 
 NS_ASSUME_NONNULL_END

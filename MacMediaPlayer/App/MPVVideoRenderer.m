@@ -4,7 +4,6 @@
 #import "MPVVideoRenderer.h"
 #import "PlaybackCanvasView.h"
 #import <mpv/render_gl.h>
-#import <OpenGL/OpenGL.h>
 #import <dlfcn.h>
 
 static void *MPVGetOpenGLProcAddress(void *context, const char *name) {
@@ -16,6 +15,7 @@ static void *MPVGetOpenGLProcAddress(void *context, const char *name) {
     __weak NSOpenGLView *_view;
     NSOpenGLContext *_gl;
     mpv_render_context *_renderer;
+    BOOL _stopping;
     NSSize _backingSize;
     void (^_didPresentAt)(double);
 }
@@ -59,6 +59,7 @@ static void MPVRenderUpdate(void *context) {
     }
     view.postsFrameChangedNotifications = YES;
     NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+    [center addObserver:self selector:@selector(resize:) name:PlaybackCanvasDidPrepareNotification object:view];
     [center addObserver:self selector:@selector(resize:) name:NSViewFrameDidChangeNotification object:view];
     [center addObserver:self selector:@selector(resize:) name:NSWindowDidChangeBackingPropertiesNotification object:nil];
     return self;
@@ -83,7 +84,7 @@ static void MPVRenderUpdate(void *context) {
 }
 
 - (void)drawFrame {
-    if (!_renderer || _backingSize.width <= 0 || _backingSize.height <= 0) {
+    if (_stopping || !_renderer || _backingSize.width <= 0 || _backingSize.height <= 0) {
         return;
     }
     PlaybackWithCurrentContext(_gl, ^{
@@ -107,27 +108,21 @@ static void MPVRenderUpdate(void *context) {
     });
 }
 
-- (void)shutdown {
+- (BOOL)shutdown {
     [NSNotificationCenter.defaultCenter removeObserver:self];
     // 先让已排队的帧完成，再注销回调。最后到达的请求在队列上看到空指针后退出。
     dispatch_sync(_drawQueue, ^{
-        mpv_render_context *renderer = self->_renderer;
-        if (!renderer) {
+        self->_stopping = YES;
+        if (!self->_renderer) {
             return;
         }
-        self->_renderer = NULL;
-        // 结束播放时即使画布已经失效，也必须撤掉回调，并在销毁播放器之前释放渲染器。
-        CGLContextObj gl = self->_gl.CGLContextObj;
-        CGLContextObj previous = CGLGetCurrentContext();
-        BOOL locked = gl && CGLLockContext(gl) == kCGLNoError;
-        CGLSetCurrentContext(gl);
-        mpv_render_context_set_update_callback(renderer, NULL, NULL);
-        mpv_render_context_free(renderer);
-        CGLSetCurrentContext(previous);
-        if (locked) {
-            CGLUnlockContext(gl);
-        }
+        PlaybackWithCurrentContext(self->_gl, ^{
+            mpv_render_context_set_update_callback(self->_renderer, NULL, NULL);
+            mpv_render_context_free(self->_renderer);
+            self->_renderer = NULL;
+        });
     });
+    return _renderer == NULL;
 }
 
 @end
