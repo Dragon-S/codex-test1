@@ -1,4 +1,5 @@
 import AppKit
+import AVFAudio
 import Foundation
 import OpenGL.GL3
 import Testing
@@ -14,7 +15,6 @@ struct LibMPVPlaybackEngineContractTests {
         let positionSeconds: Double?
         let seekTargetSeconds: Double?
         let videoToolboxActive: Bool?
-        let audioOutputUsesFloat: Bool?
         let fileName: String?
         let succeeded: Bool?
 
@@ -197,7 +197,7 @@ struct LibMPVPlaybackEngineContractTests {
         let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
         let engine = LibMPVPlaybackEngine(videoView: videoView)
         let recorder = ContractEventRecorder(events: engine.events)
-        let media = PermissionMediaFixture(url: try makeSilentWAV())
+        let media = PermissionMediaFixture(url: try makeWAV())
         defer { media.cleanup() }
         try media.revokeReadAccess()
         let loadID = PlaybackLoadID(rawValue: 16)
@@ -284,7 +284,7 @@ struct LibMPVPlaybackEngineContractTests {
         let recorder = ContractEventRecorder(events: engine.events)
         let video = try makeRedMP4()
         defer { try? FileManager.default.removeItem(at: video) }
-        let audio = try makeSilentWAV(sampleRate: 48_000, channels: 2)
+        let audio = try makeWAV(sampleRate: 48_000, channels: 2)
         defer { try? FileManager.default.removeItem(at: audio) }
 
         let videoID = PlaybackLoadID(rawValue: 36)
@@ -301,7 +301,7 @@ struct LibMPVPlaybackEngineContractTests {
         let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
         let engine = LibMPVPlaybackEngine(videoView: videoView)
         let recorder = ContractEventRecorder(events: engine.events)
-        let media = PermissionMediaFixture(url: try makeSilentWAV())
+        let media = PermissionMediaFixture(url: try makeWAV())
         defer { media.cleanup() }
         let initialLoadID = PlaybackLoadID(rawValue: 17)
         let revokedLoadID = PlaybackLoadID(rawValue: 18)
@@ -321,7 +321,7 @@ struct LibMPVPlaybackEngineContractTests {
         let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
         let engine = LibMPVPlaybackEngine(videoView: videoView)
         let recorder = ContractEventRecorder(events: engine.events)
-        let media = PermissionMediaFixture(url: try makeSilentWAV())
+        let media = PermissionMediaFixture(url: try makeWAV())
         defer { media.cleanup() }
         try media.revokeReadAccess()
         try media.grantCurrentUserReadACL()
@@ -340,7 +340,7 @@ struct LibMPVPlaybackEngineContractTests {
         let window = NSWindow(contentRect: videoView.bounds, styleMask: [.borderless], backing: .buffered, defer: false)
         window.contentView = videoView
         let engine = LibMPVPlaybackEngine(videoView: videoView)
-        let mediaURL = try makeSilentWAV()
+        let mediaURL = try makeWAV()
         defer { try? FileManager.default.removeItem(at: mediaURL) }
 
         try await verifyBasicPlaybackEngineContract(
@@ -382,28 +382,44 @@ struct LibMPVPlaybackEngineContractTests {
         #expect(retry.contains { $0.kind == "playback_restart" && $0.videoToolboxActive == false })
     }
 
-    @Test("小音量播放 16 位整数音频时使用浮点输出，避免增益被舍入为零")
-    func lowVolumePCMUsesFloatingPointOutput() async throws {
-        let url = try makeSilentWAV(durationSeconds: 4, sampleRate: 48_000, channels: 2)
-        let log = url.appendingPathExtension("jsonl")
+    @Test("低音量整数音频保留测试音，静音时输出为零", arguments: [
+        (0.015, false), (0.10, false), (0.125, false), (0.25, false), (0.10, true), (0.0, false)
+    ])
+    func lowVolumePCMOutput(volume: Double, muted: Bool) async throws {
+        let input = try makeWAV(sampleRate: 48_000, toneHz: 1_000)
+        let output = input.appendingPathExtension("out.wav")
+        let sampleCount = 12_000
         defer {
-            try? FileManager.default.removeItem(at: url)
-            try? FileManager.default.removeItem(at: log)
+            try? FileManager.default.removeItem(at: input)
+            try? FileManager.default.removeItem(at: output)
         }
-        let evidence = try InternalQualificationRecorder(fileURL: log)
         let canvas = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
-        let engine = LibMPVPlaybackEngine(videoView: canvas, qualificationRecorder: evidence)
-        let recorder = ContractEventRecorder(events: engine.events)
-        let loadID = PlaybackLoadID(rawValue: 22)
+        do {
+            let client = MPVClient(videoView: canvas, audioOutputFile: output)
+            defer { client.shutdown() }
+            client.setPlayerVolume(volume)
+            client.setMuted(muted)
+            client.load(input, loadID: 22)
+            let deadline = ContinuousClock.now + .seconds(3)
+            while ContinuousClock.now < deadline {
+                if let size = try? output.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+                   size >= sampleCount * MemoryLayout<Float>.size { break }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+        }
 
-        await engine.setPlayerVolume(0.10)
-        await engine.load(LocalMedia(url: url), loadID: loadID)
-        try await recorder.waitForPlaybackProgress(past: 0.5, loadID: loadID)
-        await evidence.flush()
-
-        let events = try QualificationEvent.read(String(contentsOf: log, encoding: .utf8))
-        let restart = try #require(events.first { $0.loadID == loadID.rawValue && $0.kind == "playback_restart" })
-        #expect(restart.audioOutputUsesFloat == true)
+        let file = try AVAudioFile(forReading: output)
+        let buffer = try #require(AVAudioPCMBuffer(
+            pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(sampleCount)
+        ))
+        try file.read(into: buffer)
+        try #require(buffer.frameLength == buffer.frameCapacity)
+        let samples = try #require(buffer.floatChannelData?[0])
+        let frames = UnsafeBufferPointer(start: samples, count: Int(buffer.frameLength))
+        let rms = sqrt(frames.reduce(0.0) { $0 + Double($1) * Double($1) } / Double(frames.count))
+        // 输入振幅为满量程的四分之一。对照音量曲线，同时排除底噪和未衰减的信号。
+        let expected = muted ? 0 : (0.25 / sqrt(2)) * pow(volume, 3)
+        #expect(abs(rms - expected) <= 0.03 * expected)
     }
 
     @Test("纯音频在 48 kHz 单声道和双声道下均能持续推进", arguments: [UInt16(1), UInt16(2)])
@@ -411,7 +427,7 @@ struct LibMPVPlaybackEngineContractTests {
         let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
         let engine = LibMPVPlaybackEngine(videoView: videoView)
         let recorder = ContractEventRecorder(events: engine.events)
-        let url = try makeSilentWAV(durationSeconds: 4, sampleRate: 48_000, channels: channels)
+        let url = try makeWAV(durationSeconds: 4, sampleRate: 48_000, channels: channels)
         defer { try? FileManager.default.removeItem(at: url) }
         let loadID = PlaybackLoadID(rawValue: 21)
 
@@ -427,7 +443,7 @@ struct LibMPVPlaybackEngineContractTests {
         let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
         let engine = LibMPVPlaybackEngine(videoView: videoView)
         let recorder = ContractEventRecorder(events: engine.events)
-        let mediaURL = try makeSilentWAV(durationSeconds: 60)
+        let mediaURL = try makeWAV(durationSeconds: 60)
         defer { try? FileManager.default.removeItem(at: mediaURL) }
         let loadID = PlaybackLoadID(rawValue: 20)
 
@@ -557,7 +573,7 @@ struct LibMPVPlaybackEngineContractTests {
     func realAdapterCancelsReplacedLoad() async throws {
         let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
         let engine = LibMPVPlaybackEngine(videoView: videoView)
-        let availableURL = try makeSilentWAV()
+        let availableURL = try makeWAV()
         defer { try? FileManager.default.removeItem(at: availableURL) }
 
         try await verifyLoadReplacementContract(
@@ -572,7 +588,7 @@ struct LibMPVPlaybackEngineContractTests {
         let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
         let engine = LibMPVPlaybackEngine(videoView: videoView)
         let recorder = ContractEventRecorder(events: engine.events)
-        let mediaURL = try makeSilentWAV()
+        let mediaURL = try makeWAV()
         let subtitleURL = FileManager.default.temporaryDirectory
             .appending(path: "external-subtitle-\(UUID().uuidString).srt")
         try "1\n00:00:00,000 --> 00:00:01,000\n测试字幕\n".write(
@@ -906,7 +922,7 @@ struct LibMPVPlaybackEngineContractTests {
         let videoView = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
         let engine = LibMPVPlaybackEngine(videoView: videoView)
         let recorder = ContractEventRecorder(events: engine.events)
-        let url = try makeSilentWAV()
+        let url = try makeWAV()
         defer { try? FileManager.default.removeItem(at: url) }
         let id = PlaybackLoadID(rawValue: 93)
         await engine.load(LocalMedia(url: url), loadID: id)
@@ -986,10 +1002,11 @@ struct LibMPVPlaybackEngineContractTests {
         return (videoView, window)
     }
 
-    private func makeSilentWAV(
+    private func makeWAV(
         durationSeconds: UInt32 = 2,
         sampleRate: UInt32 = 8_000,
-        channels: UInt16 = 1
+        channels: UInt16 = 1,
+        toneHz: Double? = nil
     ) throws -> URL {
         let blockAlign = channels * 2
         let byteRate = sampleRate * UInt32(blockAlign)
@@ -1007,7 +1024,14 @@ struct LibMPVPlaybackEngineContractTests {
         data.appendLittleEndian(UInt16(16))
         data.appendASCII("data")
         data.appendLittleEndian(dataSize)
-        data.append(Data(repeating: 0, count: Int(dataSize)))
+        if let toneHz {
+            for frame in 0..<(durationSeconds * sampleRate) {
+                let sample = Int16(8_192 * sin(2 * .pi * toneHz * Double(frame) / Double(sampleRate)))
+                for _ in 0..<channels { data.appendLittleEndian(sample) }
+            }
+        } else {
+            data.append(Data(repeating: 0, count: Int(dataSize)))
+        }
 
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("playback-contract-\(UUID().uuidString).wav")

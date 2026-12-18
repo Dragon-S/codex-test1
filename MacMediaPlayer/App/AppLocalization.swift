@@ -92,8 +92,10 @@ struct AppLocalization: Sendable {
     }
 
     static func mediaTitle(_ title: String?, url: URL) -> String {
-        let trimmed = title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return trimmed.isEmpty ? url.deletingPathExtension().lastPathComponent : trimmed
+        guard let title, !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return url.deletingPathExtension().lastPathComponent
+        }
+        return title
     }
 
     func audioSummary(

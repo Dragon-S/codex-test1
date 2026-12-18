@@ -148,6 +148,8 @@ struct LocalizationTests {
             url: file, duration: 180
         )
         #expect(sameName.title == "清晨.演奏版.wav")
+        #expect(AppLocalization.mediaTitle("  清晨.wav  ", url: file) == "  清晨.wav  ")
+        #expect(AppLocalization.mediaTitle("  \n", url: file) == "清晨.演奏版")
 
         let tagged = local.audioSummary(
             PlaybackMediaPresentation(kind: .audio, title: "夜空.wav", artist: " 云舟 ", album: "海岛"),

@@ -19,7 +19,6 @@ private struct InternalQualificationRecord: Encodable, Sendable {
     let positionSeconds: Double?
     let seekTargetSeconds: Double?
     let videoToolboxActive: Bool?
-    let audioOutputUsesFloat: Bool?
     let decoderDroppedFrames: Int64?
     let outputDroppedFrames: Int64?
     let mistimedFrames: Int64?
@@ -35,7 +34,6 @@ private struct InternalQualificationRecord: Encodable, Sendable {
         case positionSeconds
         case seekTargetSeconds
         case videoToolboxActive
-        case audioOutputUsesFloat
         case decoderDroppedFrames
         case outputDroppedFrames
         case mistimedFrames
@@ -52,7 +50,6 @@ private struct InternalQualificationRecord: Encodable, Sendable {
             positionSeconds: nil,
             seekTargetSeconds: nil,
             videoToolboxActive: nil,
-            audioOutputUsesFloat: nil,
             decoderDroppedFrames: nil,
             outputDroppedFrames: nil,
             mistimedFrames: nil,
@@ -70,7 +67,6 @@ private struct InternalQualificationRecord: Encodable, Sendable {
             positionSeconds: event.position,
             seekTargetSeconds: event.seekTargetSeconds?.doubleValue,
             videoToolboxActive: event.videoToolboxActive?.boolValue,
-            audioOutputUsesFloat: event.audioOutputUsesFloat?.boolValue,
             decoderDroppedFrames: event.decoderDroppedFrames,
             outputDroppedFrames: event.outputDroppedFrames,
             mistimedFrames: event.mistimedFrames,
@@ -94,7 +90,6 @@ private struct InternalQualificationRecord: Encodable, Sendable {
             positionSeconds: positionSeconds,
             seekTargetSeconds: nil,
             videoToolboxActive: nil,
-            audioOutputUsesFloat: nil,
             decoderDroppedFrames: nil,
             outputDroppedFrames: nil,
             mistimedFrames: nil,
@@ -123,7 +118,6 @@ private struct InternalQualificationRecord: Encodable, Sendable {
             try container.encode(positionSeconds, forKey: .positionSeconds)
             try container.encodeIfPresent(seekTargetSeconds, forKey: .seekTargetSeconds)
             try container.encodeIfPresent(videoToolboxActive, forKey: .videoToolboxActive)
-            try container.encodeIfPresent(audioOutputUsesFloat, forKey: .audioOutputUsesFloat)
             try container.encode(decoderDroppedFrames, forKey: .decoderDroppedFrames)
             try container.encode(outputDroppedFrames, forKey: .outputDroppedFrames)
             try container.encode(mistimedFrames, forKey: .mistimedFrames)

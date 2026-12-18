@@ -46,7 +46,6 @@ typedef NS_ENUM(NSInteger, MPVClientQualificationEventKind) {
 @property (nonatomic, readonly) double position;
 @property (nonatomic, readonly, nullable) NSNumber *seekTargetSeconds;
 @property (nonatomic, readonly, nullable) NSNumber *videoToolboxActive;
-@property (nonatomic, readonly, nullable) NSNumber *audioOutputUsesFloat;
 @property (nonatomic, readonly) int64_t decoderDroppedFrames;
 @property (nonatomic, readonly) int64_t outputDroppedFrames;
 @property (nonatomic, readonly) int64_t mistimedFrames;
@@ -119,6 +118,8 @@ typedef NS_ENUM(NSInteger, MPVClientQualificationEventKind) {
 @property (nonatomic, copy, nullable) void (^qualificationEventHandler)(MPVClientQualificationEvent *event);
 
 - (instancetype)initWithVideoView:(NSView *)videoView;
+/// 契约测试可把最终音频送到独立的 WAV 文件，默认仍使用系统输出。
+- (instancetype)initWithVideoView:(NSView *)videoView audioOutputFile:(nullable NSURL *)audioOutputFile;
 - (void)loadURL:(NSURL *)url loadID:(uint64_t)loadID;
 - (void)loadURLUsingSoftwareDecoding:(NSURL *)url loadID:(uint64_t)loadID;
 - (void)play;
