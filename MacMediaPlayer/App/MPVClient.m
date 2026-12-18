@@ -216,7 +216,8 @@ static BOOL MPVFileIsReadable(NSURL *url) {
     mpv_set_option_string(_handle, "terminal", "no");
     mpv_set_option_string(_handle, "hwdec", MPVHardwareDecoder.UTF8String);
     mpv_set_option_string(_handle, "hwdec-software-fallback", "no");
-    mpv_set_option_string(_handle, "keep-open", "yes");
+    // 自然结束必须送出结束事件，由播放协调层决定推进、重复或停止。
+    mpv_set_option_string(_handle, "keep-open", "no");
     mpv_set_option_string(_handle, "vo", "libmpv");
     // 由引擎控制目标帧的呈现时刻，避免提前绘制时阻塞后续更新。
     mpv_set_option_string(_handle, "video-timing-offset", "0");

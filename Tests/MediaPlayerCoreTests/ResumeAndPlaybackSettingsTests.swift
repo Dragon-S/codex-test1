@@ -102,6 +102,29 @@ struct ResumeAndPlaybackSettingsTests {
         #expect(fixture.coordinator.position == 48)
     }
 
+    @Test("自然结束后再停止不改变重播起点，重新定位则按选择播放", arguments: [false, true], [false, true])
+    func replayAtBoundaryHonorsSubsequentSeek(seekAfterEnd: Bool, stopAgain: Bool) async throws {
+        let engine = ProgressFakePlaybackEngine(failsSeekAfterStop: true)
+        let coordinator = PlaybackCoordinator(engine: engine)
+        await coordinator.open(LocalMedia(url: URL(fileURLWithPath: "/tmp/replay.m4a")))
+        await engine.sendTimeline(position: 86_399.714, duration: 86_400)
+        await engine.finish()
+        try await waitUntil { coordinator.state == .stopped }
+        #expect(coordinator.position == 86_400)
+        #expect(coordinator.nowPlayingList.entries.first?.isCompleted == true)
+        if seekAfterEnd {
+            await coordinator.seek(to: 42)
+            #expect(coordinator.position == 42)
+        }
+        if stopAgain {
+            await coordinator.stop()
+        }
+        await coordinator.play()
+        let commands = await engine.commands
+        #expect(commands.filter { $0 == .load }.count == 2)
+        #expect(commands.last == .seek(to: seekAfterEnd ? 42 : 0))
+    }
+
     @Test("停止后定位不会向已卸载引擎发送命令，恢复播放会重新加载媒体")
     func stoppedSeekWaitsForReloadInsteadOfFailingAsCorrupted() async throws {
         let engine = ProgressFakePlaybackEngine(failsSeekAfterStop: true)
@@ -423,6 +446,12 @@ private actor ProgressFakePlaybackEngine: PlaybackEngine {
     func sendTimeline(position: TimeInterval, duration: TimeInterval) {
         guard let loadID else { return }
         continuation.yield(.timelineChanged(position: position, duration: duration, loadID: loadID))
+    }
+
+    func finish() {
+        guard let loadID else { return }
+        isStopped = true
+        continuation.yield(.playbackEnded(loadID: loadID))
     }
 
     func sendState(_ state: PlaybackState) {

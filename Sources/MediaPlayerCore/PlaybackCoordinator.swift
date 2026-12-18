@@ -195,6 +195,11 @@ public final class PlaybackCoordinator: ObservableObject {
         nowPlayingList.entries.count(where: \.isMediaMissing)
     }
 
+    private enum PendingLoadPosition {
+        case current
+        case beginning
+    }
+
     private let engine: any PlaybackEngine
     private let playlistStore: any PlaylistStore
     private let persistentMediaAccess: any PersistentMediaAccess
@@ -205,7 +210,7 @@ public final class PlaybackCoordinator: ObservableObject {
     private let mediaReplacementAssessor: any MediaReplacementAssessing
     private let messages: any MediaPlayerMessageLocalizing
     private var eventTask: Task<Void, Never>?
-    private var isRestoredMediaPendingLoad = false
+    private var pendingLoadPosition: PendingLoadPosition?
     private var activeLoadID: PlaybackLoadID?
     private var nextLoadID: UInt64 = 0
     private var lastPersistedPosition: TimeInterval?
@@ -267,7 +272,7 @@ public final class PlaybackCoordinator: ObservableObject {
         detachedNowPlayingEntry = nil
         detachedSuccessorEntryIDs = []
         persistenceNotice = .none
-        isRestoredMediaPendingLoad = false
+        pendingLoadPosition = nil
         playbackFailureNotice = .none
         resetTimeline(for: first)
         await load(first.media)
@@ -638,7 +643,7 @@ public final class PlaybackCoordinator: ObservableObject {
         detachedNowPlayingEntry = currentEntry
         detachedSuccessorEntryIDs = []
         nowPlayingList = NowPlayingList()
-        isRestoredMediaPendingLoad = false
+        pendingLoadPosition = nil
     }
 
     public func playEntry(_ entryID: PlaylistEntryID, in playlistID: PlaylistID) async throws {
@@ -720,7 +725,7 @@ public final class PlaybackCoordinator: ObservableObject {
         detachedSuccessorEntryIDs = []
         nowPlayingList = NowPlayingList(entries: restoredEntries, currentIndex: currentIndex)
         resetTimeline(for: restoredEntries[currentIndex])
-        isRestoredMediaPendingLoad = false
+        pendingLoadPosition = nil
         if let failure = accessFailuresByReferenceID[selectedEntry.media.id] {
             state = .failed(failure)
             if let recovery = recovery(for: failure) {
@@ -815,7 +820,7 @@ public final class PlaybackCoordinator: ObservableObject {
         )
         missingMediaNotice = .none
         if let currentEntry, currentEntry.media.referenceID == referenceID {
-            isRestoredMediaPendingLoad = false
+            pendingLoadPosition = nil
             resetTimeline(for: currentEntry)
             await load(replacementMedia)
         }
@@ -1034,13 +1039,13 @@ public final class PlaybackCoordinator: ObservableObject {
                     resetTimeline(for: entry)
                     if let failure = accessFailuresByReferenceID[entry.media.referenceID] {
                         state = .failed(failure)
-                        isRestoredMediaPendingLoad = false
+                        pendingLoadPosition = nil
                         if let recovery = recovery(for: failure) {
                             playbackFailureNotice = .recovery(recovery)
                         }
                     } else {
                         state = .paused
-                        isRestoredMediaPendingLoad = true
+                        pendingLoadPosition = .current
                     }
                 }
             }
@@ -1064,8 +1069,11 @@ public final class PlaybackCoordinator: ObservableObject {
             )
             return
         }
-        if isRestoredMediaPendingLoad, let media = displayedMedia {
-            isRestoredMediaPendingLoad = false
+        if let pendingLoadPosition, let media = displayedMedia {
+            if pendingLoadPosition == .beginning {
+                position = 0
+                lastConfirmedPosition = 0
+            }
             await load(media)
             return
         }
@@ -1091,7 +1099,8 @@ public final class PlaybackCoordinator: ObservableObject {
 
     public func stop() async {
         await persistCurrentState(force: true)
-        isRestoredMediaPendingLoad = nowPlayingList.currentMedia != nil
+        if state == .stopped, pendingLoadPosition != nil { return }
+        pendingLoadPosition = nowPlayingList.currentMedia == nil ? nil : .current
         await engine.stop()
     }
 
@@ -1220,7 +1229,8 @@ public final class PlaybackCoordinator: ObservableObject {
     public func seek(to requestedPosition: TimeInterval) async {
         let upperBound = duration > 0 ? duration : .greatestFiniteMagnitude
         position = min(max(0, requestedPosition), upperBound)
-        if isRestoredMediaPendingLoad {
+        if pendingLoadPosition != nil {
+            pendingLoadPosition = .current
             pendingSeekTarget = nil
             return
         }
@@ -1509,6 +1519,7 @@ public final class PlaybackCoordinator: ObservableObject {
         nextLoadID &+= 1
         let loadID = PlaybackLoadID(rawValue: nextLoadID)
         activeLoadID = loadID
+        pendingLoadPosition = nil
         automaticLoadIDs.removeAll(keepingCapacity: true)
         softwareDecodingLoadIDs.removeAll(keepingCapacity: true)
         if automaticallySelected {
@@ -1595,7 +1606,7 @@ public final class PlaybackCoordinator: ObservableObject {
                 return
             }
             if state == .stopped {
-                isRestoredMediaPendingLoad = nowPlayingList.currentMedia != nil
+                pendingLoadPosition = nowPlayingList.currentMedia == nil ? nil : .current
                 detachedNowPlayingEntry = nil
                 detachedSuccessorEntryIDs = []
             }
@@ -1626,6 +1637,13 @@ public final class PlaybackCoordinator: ObservableObject {
             break
         case let .playbackEnded(loadID):
             guard loadID == activeLoadID else { return }
+            activeLoadID = nil
+            pendingSeekTarget = nil
+            // 最后一次进度回调可能早于片尾。自然结束后展示完整时长，重播由下一次加载决定。
+            if duration > 0 {
+                position = duration
+                lastConfirmedPosition = duration
+            }
             resetAutomaticFailureCycle()
             automaticLoadIDs.remove(loadID)
             if detachedNowPlayingEntry != nil {
@@ -1636,7 +1654,9 @@ public final class PlaybackCoordinator: ObservableObject {
                 detachedSuccessorEntryIDs = []
                 if let successorIndex {
                     let successor = nowPlayingList.entries[successorIndex]
-                    guard await recordRandomSelectionIfNeeded(successor.id) else {
+                    let recorded = await recordRandomSelectionIfNeeded(successor.id)
+                    guard activeLoadID == nil else { return }
+                    guard recorded else {
                         state = .stopped
                         return
                     }
@@ -1653,6 +1673,8 @@ public final class PlaybackCoordinator: ObservableObject {
             }
             updateCurrentEntryProgress(resumePosition: nil, isCompleted: true)
             await persistCurrentState(force: true)
+            guard activeLoadID == nil else { return }
+            pendingLoadPosition = .beginning
             guard let currentIndex = nowPlayingList.currentIndex else {
                 state = .stopped
                 return

@@ -382,6 +382,36 @@ struct LibMPVPlaybackEngineContractTests {
         #expect(retry.contains { $0.kind == "playback_restart" && $0.videoToolboxActive == false })
     }
 
+    @Test("真实音频自然结束会推进下一项，列表末尾停止后可原地重播")
+    func advancesAndReplaysAfterNaturalEnd() async throws {
+        let first = try makeWAV(durationSeconds: 1, sampleRate: 48_000)
+        let second = try makeWAV(durationSeconds: 1, sampleRate: 48_000)
+        defer {
+            try? FileManager.default.removeItem(at: first)
+            try? FileManager.default.removeItem(at: second)
+        }
+        let canvas = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
+        let coordinator = PlaybackCoordinator(engine: LibMPVPlaybackEngine(videoView: canvas))
+        await coordinator.open([LocalMedia(url: first), LocalMedia(url: second)])
+        let advanced = try await waitUntilTestCondition(for: .seconds(4), pollingEvery: .milliseconds(20)) {
+            coordinator.nowPlayingList.currentIndex == 1 && coordinator.state == .playing && coordinator.position > 0.1
+        }
+        try #require(advanced)
+        let stopped = try await waitUntilTestCondition(for: .seconds(3), pollingEvery: .milliseconds(20)) {
+            coordinator.state == .stopped
+        }
+        try #require(stopped)
+        #expect(coordinator.position == coordinator.duration)
+        #expect(coordinator.nowPlayingList.entries.map(\.isCompleted) == [true, true])
+
+        await coordinator.togglePlayback()
+        let replayed = try await waitUntilTestCondition(for: .seconds(3), pollingEvery: .milliseconds(20)) {
+            coordinator.state == .playing && coordinator.position > 0.1 && coordinator.position < 0.9
+        }
+        #expect(replayed)
+        #expect(coordinator.nowPlayingList.currentIndex == 1)
+    }
+
     @Test("低音量整数音频保留测试音，静音时输出为零", arguments: [
         (0.015, false), (0.10, false), (0.125, false), (0.25, false), (0.10, true), (0.0, false)
     ])
