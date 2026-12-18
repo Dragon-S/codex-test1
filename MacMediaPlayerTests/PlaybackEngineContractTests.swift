@@ -14,6 +14,7 @@ struct LibMPVPlaybackEngineContractTests {
         let positionSeconds: Double?
         let seekTargetSeconds: Double?
         let videoToolboxActive: Bool?
+        let audioOutputUsesFloat: Bool?
         let fileName: String?
         let succeeded: Bool?
 
@@ -379,6 +380,30 @@ struct LibMPVPlaybackEngineContractTests {
         let retry = events.filter { $0.loadID == softwareID }
         #expect(retry.contains { $0.kind == "first_frame_rendered" })
         #expect(retry.contains { $0.kind == "playback_restart" && $0.videoToolboxActive == false })
+    }
+
+    @Test("小音量播放 16 位整数音频时使用浮点输出，避免增益被舍入为零")
+    func lowVolumePCMUsesFloatingPointOutput() async throws {
+        let url = try makeSilentWAV(durationSeconds: 4, sampleRate: 48_000, channels: 2)
+        let log = url.appendingPathExtension("jsonl")
+        defer {
+            try? FileManager.default.removeItem(at: url)
+            try? FileManager.default.removeItem(at: log)
+        }
+        let evidence = try InternalQualificationRecorder(fileURL: log)
+        let canvas = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
+        let engine = LibMPVPlaybackEngine(videoView: canvas, qualificationRecorder: evidence)
+        let recorder = ContractEventRecorder(events: engine.events)
+        let loadID = PlaybackLoadID(rawValue: 22)
+
+        await engine.setPlayerVolume(0.10)
+        await engine.load(LocalMedia(url: url), loadID: loadID)
+        try await recorder.waitForPlaybackProgress(past: 0.5, loadID: loadID)
+        await evidence.flush()
+
+        let events = try QualificationEvent.read(String(contentsOf: log, encoding: .utf8))
+        let restart = try #require(events.first { $0.loadID == loadID.rawValue && $0.kind == "playback_restart" })
+        #expect(restart.audioOutputUsesFloat == true)
     }
 
     @Test("纯音频在 48 kHz 单声道和双声道下均能持续推进", arguments: [UInt16(1), UInt16(2)])

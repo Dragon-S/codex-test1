@@ -107,6 +107,7 @@ static BOOL MPVFileIsReadable(NSURL *url) {
 
 @property (nonatomic, readwrite, nullable) NSNumber *seekTargetSeconds;
 @property (nonatomic, readwrite, nullable) NSNumber *videoToolboxActive;
+@property (nonatomic, readwrite, nullable) NSNumber *audioOutputUsesFloat;
 
 - (instancetype)initWithKind:(MPVClientQualificationEventKind)kind
                        loadID:(uint64_t)loadID
@@ -217,6 +218,8 @@ static BOOL MPVFileIsReadable(NSURL *url) {
     // 由引擎控制目标帧的呈现时刻，避免提前绘制时阻塞后续更新。
     mpv_set_option_string(_handle, "video-timing-offset", "0");
     mpv_set_option_string(_handle, "audio-display", "embedded-first");
+    // 整数输出会把 12.5% 及以下的音量增益舍入为零，改用浮点保留小信号。
+    mpv_set_option_string(_handle, "audio-format", "float");
 
     int result = mpv_initialize(_handle);
     if (result < 0) {
@@ -910,10 +913,16 @@ static BOOL MPVFileIsReadable(NSURL *url) {
         mistimedFrames:[self integerProperty:@"mistimed-frame-count" fallback:-1]
         avSyncSeconds:[self doubleProperty:@"avsync" fallback:NAN]];
     event.seekTargetSeconds = seekTarget;
-    if (kind == MPVClientQualificationEventKindPlaybackRestart && [self hasSelectedVideo]) {
-        NSString *decoder = [self stringProperty:@"hwdec-current"];
-        if (decoder.length > 0) {
-            event.videoToolboxActive = @([decoder isEqualToString:MPVHardwareDecoder]);
+    if (kind == MPVClientQualificationEventKindPlaybackRestart) {
+        NSString *format = [self stringProperty:@"audio-out-params/format"];
+        if (format.length > 0) {
+            event.audioOutputUsesFloat = @([format hasPrefix:@"float"] || [format hasPrefix:@"double"]);
+        }
+        if ([self hasSelectedVideo]) {
+            NSString *decoder = [self stringProperty:@"hwdec-current"];
+            if (decoder.length > 0) {
+                event.videoToolboxActive = @([decoder isEqualToString:MPVHardwareDecoder]);
+            }
         }
     }
     self.qualificationEventHandler(event);
