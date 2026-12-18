@@ -5,6 +5,31 @@ import Testing
 @MainActor
 @Suite("应用本地化与区域格式")
 struct LocalizationTests {
+    @Test("播放列表分别标注当前媒体、键盘选中项和续播位置")
+    func playlistRowStatus() {
+        let chinese = AppLocalization(languageIdentifier: "zh-Hans")
+        let paused = PlaylistEntryPresentation(
+            state: .paused, selected: false, missing: false, resumePosition: 75,
+            bookmarked: true, localization: chinese
+        )
+        #expect(paused.symbol == "pause.fill")
+        #expect(paused.detail(fileExtension: "m4a", index: 0) == "当前 · 已暂停 · M4A")
+        #expect(paused.accessibilityValue == chinese.list(["当前媒体", "已暂停"]))
+
+        let selected = PlaylistEntryPresentation(
+            state: nil, selected: true, missing: false, resumePosition: 75, localization: chinese
+        )
+        #expect(selected.detail(fileExtension: "mov", index: 1) == "02 · MOV · 上次停在 1:15")
+        #expect(selected.accessibilityValue == chinese.list(["已选中", "上次停在 1:15"]))
+
+        let missing = PlaylistEntryPresentation(
+            state: .stopped, selected: false, missing: true, resumePosition: 75,
+            localization: AppLocalization(languageIdentifier: "en")
+        )
+        #expect(missing.symbol == "exclamationmark.triangle.fill")
+        #expect(missing.detail(fileExtension: "", index: 4) == "Current · File missing")
+    }
+
     @Test("简体中文、英文和不支持语言从同一资源解析且回退英文")
     func resolvesSupportedLanguagesAndFallsBackToEnglish() {
         let chinese = AppLocalization(
@@ -99,6 +124,27 @@ struct LocalizationTests {
         #expect(english.spokenDuration(0) == "0 sec")
         #expect(english.mediaDuration(69.999) == "1:09")
         #expect(english.mediaDuration(3_600.0.nextDown) == "1:00:00")
+    }
+
+    @Test("本地音频用干净的曲名和实际文件信息展示无封面内容，保留真实标签")
+    func presentsLocalAudioMetadata() {
+        let local = AppLocalization(languageIdentifier: "zh-Hans")
+        let file = URL(fileURLWithPath: "/tmp/清晨.演奏版.wav")
+        let plain = local.audioSummary(
+            PlaybackMediaPresentation(kind: .audio, title: "清晨.演奏版.wav"),
+            url: file, duration: 180
+        )
+        #expect(plain.title == "清晨.演奏版")
+        #expect(plain.credits.isEmpty)
+        #expect(plain.fileInfo == "WAV · 3:00")
+
+        let tagged = local.audioSummary(
+            PlaybackMediaPresentation(kind: .audio, title: "夜空.wav", artist: " 云舟 ", album: "海岛"),
+            url: file, duration: 0
+        )
+        #expect(tagged.title == "夜空.wav")
+        #expect(tagged.credits == "云舟 · 海岛")
+        #expect(tagged.fileInfo == "WAV")
     }
 
     @Test("英文播放选项菜单提供完整的速度和跳转步长")

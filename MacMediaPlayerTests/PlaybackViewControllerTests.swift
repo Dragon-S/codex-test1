@@ -72,6 +72,35 @@ struct PlaybackViewControllerTests {
         #expect(englishController.view.accessibilityLabel() == "Player")
     }
 
+    @Test("音频标题栏去掉重复的文件名，画布仍提供原名，切回视频后恢复标题")
+    func audioHeaderPreservesAccessibleFileName() async throws {
+        let engine = LayoutFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine)
+        let controller = makeController(coordinator: coordinator)
+        controller.loadViewIfNeeded()
+        func headerContains(_ text: String) -> Bool {
+            controller.view.subviews.compactMap { $0 as? NSTextField }
+                .contains { !$0.isHidden && $0.stringValue == text }
+        }
+
+        await coordinator.open(LocalMedia(url: URL(fileURLWithPath: "/tmp/清晨.wav")))
+        await engine.sendPresentation(kind: .audio)
+        for _ in 0..<100 where !headerContains("本地音频") {
+            try await Task.sleep(for: .milliseconds(2))
+        }
+        #expect(headerContains("本地音频"))
+        #expect(!headerContains("清晨.wav"))
+        #expect(controller.videoView.accessibilityValue() as? String == "清晨.wav")
+
+        await coordinator.open(LocalMedia(url: URL(fileURLWithPath: "/tmp/山湖.mov")))
+        await engine.sendPresentation(kind: .video)
+        for _ in 0..<100 where !headerContains("山湖.mov") {
+            try await Task.sleep(for: .milliseconds(2))
+        }
+        #expect(headerContains("山湖.mov"))
+        #expect(controller.videoView.accessibilityValue() as? String == "山湖.mov")
+    }
+
     @Test("当前条目、播放状态与静音变化通过播放器元素通知 VoiceOver")
     func criticalPlaybackChangesUpdateAccessibleAnnouncement() async throws {
         let engine = LayoutFakePlaybackEngine()
@@ -315,7 +344,7 @@ struct PlaybackViewControllerTests {
         #expect(window.contentView === controller.view)
     }
 
-    @Test("中英文小窗口保留播放画面且侧栏不溢出")
+    @Test("中英文小窗口展开侧栏时没有画面被遮挡，底栏仍然可用")
     func compactWindowKeepsMediaAndPlaylistVisible() async throws {
         for language in ["en", "zh-Hans"] {
             let playlist = Playlist(name: "Interface Layout", entries: [])
@@ -333,9 +362,10 @@ struct PlaybackViewControllerTests {
             let sidebar = try #require(controller.view.subviews.first {
                 $0.accessibilityLabel() == (language == "en" ? "Playlist sidebar" : "播放列表侧栏")
             })
-            #expect(sidebar.frame.width <= size.width * 0.45)
+            #expect(sidebar.frame.width <= size.width * 0.37)
             #expect(sidebar.fittingSize.width <= sidebar.frame.width)
-            #expect(controller.videoView.frame.width >= 420)
+            #expect(controller.videoView.frame.width >= 456)
+            #expect(controller.videoView.frame.maxX == sidebar.frame.minX)
             #expect(sidebar.frame.height >= 260)
             let controls = try #require(controller.view.subviews.first { $0.accessibilityIdentifier() == "player.controls" })
             #expect(!controls.isHidden)
@@ -375,7 +405,7 @@ struct PlaybackViewControllerTests {
             #expect(!controls.frame.intersects(sidebar.frame))
             let stage = try #require(controller.view.subviews.first { $0.accessibilityIdentifier() == "player.stage" })
             #expect(!stage.frame.intersects(sidebar.frame))
-            #expect(controller.isCanvasUsingFullWidth == (width < 900))
+            #expect(controller.videoView.frame.maxX == sidebar.frame.minX)
             controller.setPlaylistVisible(false)
             window.layoutIfNeeded()
             #expect(stage.frame.width == controller.view.bounds.width)
@@ -465,6 +495,24 @@ struct PlaybackViewControllerTests {
         controller.setPlaylistVisible(false)
 
         #expect(window.firstResponder === toggleButton)
+    }
+
+    @Test("在画面按 P 查看列表后，收起时仍可直接用空格和方向键")
+    func playlistShortcutReturnsToPlaybackArea() async throws {
+        let controller = makeController()
+        let window = host(controller, size: NSSize(width: 1_000, height: 700))
+        let space = try keyEvent(keyCode: 49, characters: " ", windowNumber: window.windowNumber)
+        let right = try keyEvent(keyCode: 124, characters: "", windowNumber: window.windowNumber)
+        #expect(window.makeFirstResponder(controller.view))
+        await controller.performKeyboardShortcut(.togglePlaylist)
+        #expect(controller.isPlaylistVisible)
+        #expect(controller.handleEscapeKey() == .dismissedPlaylist)
+        #expect(window.firstResponder === controller.view)
+        #expect(window.performKeyEquivalent(with: right))
+        await controller.performKeyboardShortcut(.togglePlaylist)
+        await controller.performKeyboardShortcut(.togglePlaylist)
+        #expect(window.firstResponder === controller.view)
+        #expect(window.performKeyEquivalent(with: space))
     }
 
     @Test("关闭重定位面板后焦点返回原触发控件")
@@ -729,6 +777,35 @@ struct PlaybackViewControllerTests {
         #expect(controller.view.bounds.width >= 720)
     }
 
+    @Test("进度预览按滑块可用宽度换算，指针越界时钳制到起点和终点")
+    func timelinePreview() {
+        #expect(TimelinePreview.time(x: -8, width: 300, duration: 180) == 0)
+        #expect(TimelinePreview.time(x: 150, width: 300, duration: 180) == 90)
+        #expect(TimelinePreview.time(x: 308, width: 300, duration: 180) == 180)
+        #expect(TimelinePreview.time(x: 45, width: 0, duration: 180) == nil)
+        #expect(TimelinePreview.time(x: 45, width: 300, duration: 0) == nil)
+    }
+
+    @Test("拖动期间仅刷新本地预览，松手后只提交最终位置，换条目取消旧定位")
+    func timelineScrub() {
+        let chrome = PlaybackChromePresentation()
+        let first = PlaylistEntryID()
+        let second = PlaylistEntryID()
+        #expect(chrome.adjustTimeline(to: 25) == 25)
+        chrome.beginScrubbing(entryID: first)
+        for second in 26...70 {
+            #expect(chrome.adjustTimeline(to: Double(second)) == nil)
+        }
+        #expect(chrome.scrubPosition == 70)
+        #expect(chrome.endScrubbing(entryID: first) == 70)
+        #expect(chrome.endScrubbing(entryID: first) == nil)
+        #expect(chrome.scrubPosition == nil)
+        chrome.beginScrubbing(entryID: first)
+        #expect(chrome.adjustTimeline(to: 80) == nil)
+        #expect(chrome.endScrubbing(entryID: second) == nil)
+        #expect(chrome.adjustTimeline(to: 10) == 10)
+    }
+
     @Test("自动隐藏不会打断暂停、音频、侧栏或控制区焦点")
     func automaticHidingRespectsPlaybackAndInteraction() async throws {
         let engine = LayoutFakePlaybackEngine()
@@ -745,8 +822,16 @@ struct PlaybackViewControllerTests {
         try await expectPlaybackContext(state: .playing, position: 0, coordinator: coordinator)
         #expect(window.makeFirstResponder(controller.view))
         #expect(!controller.canAutomaticallyHideControls(pointerInControls: true))
+        layout(controller, in: window, size: NSSize(width: 1_080, height: 680))
+        let toolbarButtons = controller.view.subviews.compactMap { $0 as? NSButton }
+        #expect(toolbarButtons.count == 3)
+        for button in toolbarButtons {
+            let center = NSPoint(x: button.bounds.midX, y: button.bounds.midY)
+            #expect(!controller.canAutomaticallyHideControls(at: button.convert(center, to: nil)))
+        }
         if !NSWorkspace.shared.isVoiceOverEnabled {
             #expect(controller.canAutomaticallyHideControls(pointerInControls: false))
+            #expect(controller.canAutomaticallyHideControls(at: NSPoint(x: 540, y: 340)))
         }
         controller.setPlaylistVisible(true)
         #expect(!controller.canAutomaticallyHideControls(pointerInControls: false))

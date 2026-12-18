@@ -81,7 +81,7 @@
 "playlist.notSelected" = "Not selected";
 "playlist.selected" = "Selected";
 "playlist.currentItem" = "Current Playlist entry";
-"playlist.currentPlayback" = "Currently playing";
+"playlist.currentPlayback" = "Current media";
 "playlist.fileMissing" = "File missing";
 "playlist.unavailable" = "Unavailable";
 "missingMedia.title" = "File Missing";

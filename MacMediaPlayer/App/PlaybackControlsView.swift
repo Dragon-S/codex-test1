@@ -101,6 +101,28 @@ private struct PlayerMenuLabel: View {
 final class PlaybackChromePresentation: ObservableObject {
     @Published var isFloating = false
     @Published var autoHide = true
+    @Published private(set) var scrubbingEntryID: PlaylistEntryID?
+    @Published private(set) var scrubPosition: TimeInterval?
+
+    func beginScrubbing(entryID: PlaylistEntryID) {
+        scrubPosition = nil
+        scrubbingEntryID = entryID
+    }
+
+    // 键盘与旁白的单次调节立即生效。连续拖动只更新预览，避免反复重启解码。
+    func adjustTimeline(to value: TimeInterval) -> TimeInterval? {
+        guard scrubbingEntryID != nil else { return value }
+        scrubPosition = value
+        return nil
+    }
+
+    func endScrubbing(entryID: PlaylistEntryID?) -> TimeInterval? {
+        defer {
+            scrubbingEntryID = nil
+            scrubPosition = nil
+        }
+        return scrubbingEntryID == entryID ? scrubPosition : nil
+    }
 }
 
 struct PlaybackControlsView: View {
@@ -125,7 +147,10 @@ struct PlaybackControlsView: View {
         VStack(spacing: 8) {
             if chrome.isFloating {
                 HStack {
-                    Text(coordinator.displayedMedia?.url.lastPathComponent ?? "Mac Media Player")
+                    Text(localization.windowMediaTitle(
+                        fileName: coordinator.displayedMedia?.url.lastPathComponent,
+                        kind: coordinator.mediaPresentation?.kind
+                    ))
                         .lineLimit(1).truncationMode(.middle)
                     Spacer()
                     Text(PlaybackStatusText.status(for: coordinator.state, localization: localization))
@@ -135,7 +160,7 @@ struct PlaybackControlsView: View {
                 }
                 .font(.system(size: 12, weight: .medium))
             }
-            timeline
+            PlaybackTimeline(coordinator: coordinator, chrome: chrome, localization: localization)
             ViewThatFits(in: .horizontal) {
                 controls(compact: false)
                 controls(compact: true)
@@ -154,41 +179,6 @@ struct PlaybackControlsView: View {
         .padding(.vertical, 12)
         .background(.regularMaterial)
         .overlay(alignment: .top) { if !chrome.isFloating { Divider() } }
-    }
-
-    private var timeline: some View {
-        HStack(spacing: 12) {
-            Text(localization.mediaDuration(coordinator.position))
-                .frame(minWidth: 36, alignment: .trailing)
-            Slider(
-                value: Binding(
-                    get: { min(coordinator.position, max(coordinator.duration, 0)) },
-                    set: { value in Task { await coordinator.seek(to: value) } }
-                ),
-                in: 0...max(coordinator.duration, 1)
-            )
-            .controlSize(.small)
-            .disabled(coordinator.duration <= 0)
-            .accessibilityLabel(localization.text("播放位置"))
-            .accessibilityValue(positionDescription)
-            .accessibilityHint(localization.text("调高或调低以定位播放位置"))
-            Text(coordinator.duration > 0 ? localization.mediaDuration(coordinator.duration) : "–:––")
-                .frame(minWidth: 36, alignment: .leading)
-        }
-        .font(.system(size: 11, weight: .medium).monospacedDigit())
-        .foregroundStyle(.secondary)
-    }
-
-    private var positionDescription: String {
-        let position = localization.spokenDuration(coordinator.position)
-        guard coordinator.duration > 0 else {
-            return localization.format("ui.unknownDuration", position)
-        }
-        return localization.format(
-            "accessibility.positionAndDuration",
-            position,
-            localization.spokenDuration(coordinator.duration)
-        )
     }
 
     private func controls(compact: Bool) -> some View {
@@ -478,6 +468,7 @@ struct PlaybackControlsView: View {
 
 struct AudioNowPlayingView: View {
     @ObservedObject var coordinator: PlaybackCoordinator
+    @ObservedObject var chrome: PlaybackChromePresentation
     let localization: AppLocalization
     let openMedia: () -> Void
 
@@ -493,7 +484,7 @@ struct AudioNowPlayingView: View {
         case .none:
             if let media = coordinator.displayedMedia {
                 if let info = coordinator.mediaPresentation {
-                    if info.kind == .audio { audio(info) }
+                    if info.kind == .audio { audio(info, url: media.url) }
                 } else if coordinator.state == .loading {
                     ProgressView(localization.text("playback.loading"))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -534,19 +525,20 @@ struct AudioNowPlayingView: View {
     }
 
     @ViewBuilder
-    private func audio(_ info: PlaybackMediaPresentation) -> some View {
+    private func audio(_ info: PlaybackMediaPresentation, url: URL) -> some View {
+        let summary = localization.audioSummary(info, url: url, duration: coordinator.duration)
         if info.hasArtwork {
             // 封面由视频画布显示，文字靠下沿避开主体。
             VStack {
                 Spacer(minLength: 0)
                 VStack(spacing: 4) {
-                    Text(info.title).font(.title3.weight(.semibold))
-                    if let artist = info.artist { Text(artist).font(.callout) }
-                    if let album = info.album { Text(album).font(.caption) }
+                    Text(summary.title).font(.title3.weight(.semibold))
+                    if !summary.credits.isEmpty { Text(summary.credits).font(.callout) }
+                    if !summary.fileInfo.isEmpty { Text(summary.fileInfo).font(.caption) }
                 }
                 .lineLimit(1)
                 .padding(.horizontal, 24)
-                .padding(.bottom, 22)
+                .padding(.bottom, chrome.isFloating ? 174 : 22)
                 .padding(.top, 58)
                 .frame(maxWidth: .infinity)
                 .foregroundStyle(.white)
@@ -554,11 +546,7 @@ struct AudioNowPlayingView: View {
                                            startPoint: .top, endPoint: .bottom))
             }
         } else {
-            let credit = [info.artist, info.album].compactMap { $0 }.joined(separator: " · ")
-            stage(image: "waveform", title: info.title,
-                  detail: credit.isEmpty ? localization.text("ui.localAudio") : credit) {
-                EmptyView()
-            }
+            AudioPoster(summary: summary).equatable()
         }
     }
 
@@ -867,7 +855,7 @@ struct NowPlayingListView: View {
         .pickerStyle(.menu)
         .controlSize(.large)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .help(title)
+        .help(title + " · " + (browsedPlaylist?.name ?? sourceName))
         .accessibilityValue(localization.list([
             browsedPlaylist?.name ?? sourceName,
             localization.text(browsingOtherList ? "playlist.browsing" : "playlist.selected")
@@ -877,8 +865,19 @@ struct NowPlayingListView: View {
     private var sourceSummary: some View {
         HStack(spacing: 6) {
             if browsingOtherList, !coordinator.nowPlayingList.entries.isEmpty {
-                Text(localization.text("ui.activeSource"))
-                Text(sourceName).lineLimit(1).truncationMode(.middle)
+                Button { browse(coordinator.activePlaylistID) } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "arrow.uturn.backward")
+                        Text(localization.text("ui.jumpToPlaying")).fixedSize()
+                        Text(sourceName).lineLimit(1).truncationMode(.middle)
+                    }
+                    .frame(minHeight: 26)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(localization.text("ui.jumpToPlaying"))
+                .accessibilityValue(sourceName)
+                .help(localization.text("ui.jumpToPlaying") + " · " + sourceName)
             } else if let playlist = browsedPlaylist {
                 let order = playlist.playbackOrder == .random ? "随机" : "顺序"
                 let repeatText = switch playlist.repeatMode {
@@ -892,15 +891,6 @@ struct NowPlayingListView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
-            if browsingOtherList, !coordinator.nowPlayingList.entries.isEmpty {
-                Button { browse(coordinator.activePlaylistID) } label: {
-                    Image(systemName: "arrow.uturn.backward").frame(width: 24, height: 26)
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel(localization.text("ui.jumpToPlaying"))
-                .accessibilityValue(sourceName)
-                .help(localization.text("ui.jumpToPlaying") + " · " + sourceName)
-            }
             if let playlist = browsedPlaylist {
                 Menu {
                     Button(localization.text("添加…")) { addMediaToPlaylist(playlist.id) }
@@ -1035,8 +1025,7 @@ struct NowPlayingListView: View {
     private func mediaRow(url: URL, index: Int, presentation: PlaylistEntryPresentation) -> some View {
         let current = presentation.current
         let selected = presentation.selected
-        let detail = [url.pathExtension.uppercased(), presentation.detail].filter { !$0.isEmpty }.joined(separator: " · ")
-        return HStack(spacing: 9) {
+        return HStack(spacing: 8) {
             ZStack {
                 RoundedRectangle(cornerRadius: 7)
                     .fill(current ? Color.accentColor.opacity(0.14) : Color.primary.opacity(0.05))
@@ -1045,24 +1034,18 @@ struct NowPlayingListView: View {
                     .font(.system(size: 14))
                     .foregroundStyle(selected ? Color.primary : presentation.color)
             }
-            .frame(width: 33, height: 36).accessibilityHidden(true)
+            .frame(width: 32, height: 34).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(url.deletingPathExtension().lastPathComponent)
-                    .font(.system(size: 12, weight: current ? .semibold : .regular))
+                    .font(.system(size: 13, weight: current ? .semibold : .regular))
+                    .lineLimit(2).truncationMode(.middle)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(presentation.detail(fileExtension: url.pathExtension, index: index))
+                    .font(.system(size: 11, weight: current ? .medium : .regular).monospacedDigit())
+                    .foregroundStyle(current ? Color.primary : .secondary)
                     .lineLimit(1).truncationMode(.middle)
-                if !detail.isEmpty {
-                    Text(detail).font(.system(size: 11)).foregroundStyle(.secondary)
-                        .lineLimit(1).truncationMode(.middle)
-                }
             }
-            Spacer(minLength: 2)
-            if current {
-                Text(localization.text("当前")).font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(selected ? Color.primary : Color.accentColor)
-            } else {
-                Text(String(format: "%02d", index + 1))
-                    .font(.system(size: 10, design: .monospaced)).foregroundStyle(.secondary)
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 7)
         .padding(.horizontal, 5)
@@ -1165,15 +1148,6 @@ struct NowPlayingListView: View {
         }
     }
 
-    private struct PlaylistEntryPresentation {
-        let current: Bool
-        let selected: Bool
-        let symbol: String
-        let color: Color
-        let detail: String
-        let accessibilityValue: String
-    }
-
     private func entryPresentation(for entry: PlaylistEntry, in playlist: Playlist) -> PlaylistEntryPresentation {
         let queue = coordinator.nowPlayingList
         let current = coordinator.activePlaylistID == playlist.id && queue.currentIndex.map {
@@ -1190,29 +1164,10 @@ struct NowPlayingListView: View {
         id: PlaylistEntryID, current: Bool, missing: Bool, resumePosition: TimeInterval?,
         bookmarked: Bool = false, unavailable: Bool = false
     ) -> PlaylistEntryPresentation {
-        let selected = selectedEntryID == id
-        var statuses: [String] = []
-        if selected { statuses.append(localization.text("playlist.selected")) }
-        if bookmarked { statuses.append(localization.text("playlist.currentItem")) }
-        if current { statuses.append(localization.text("playlist.currentPlayback")) }
-        let appearance: (String, Color, String)
-        if missing {
-            appearance = ("exclamationmark.triangle.fill", .orange, localization.text("playlist.fileMissing"))
-        } else if current, case .failed = coordinator.state {
-            appearance = ("xmark.octagon.fill", .red, localization.text("playlist.unavailable"))
-        } else if unavailable && !current {
-            appearance = ("xmark.octagon.fill", .red, localization.text("playlist.unavailable"))
-        } else if current {
-            let status = PlaybackStatusText.status(for: coordinator.state, localization: localization)
-            appearance = (coordinator.state == .playing ? "waveform" : "play.fill", .accentColor, status)
-        } else {
-            let saved = resumePosition.flatMap { $0 > 0 ? localization.format("ui.savedPosition", localization.mediaDuration($0)) : nil }
-            appearance = (bookmarked ? "bookmark.fill" : "play.rectangle", .secondary, saved ?? "")
-        }
-        if !appearance.2.isEmpty { statuses.append(appearance.2) }
-        return PlaylistEntryPresentation(
-            current: current, selected: selected, symbol: appearance.0, color: appearance.1,
-            detail: appearance.2, accessibilityValue: localization.list(statuses)
+        PlaylistEntryPresentation(
+            state: current ? coordinator.state : nil, selected: selectedEntryID == id,
+            missing: missing, resumePosition: resumePosition, bookmarked: bookmarked,
+            unavailable: unavailable, localization: localization
         )
     }
 

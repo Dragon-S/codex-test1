@@ -81,7 +81,7 @@
 "playlist.notSelected" = "未选择";
 "playlist.selected" = "已选中";
 "playlist.currentItem" = "当前条目";
-"playlist.currentPlayback" = "当前播放";
+"playlist.currentPlayback" = "当前媒体";
 "playlist.fileMissing" = "文件缺失";
 "playlist.unavailable" = "不可用";
 "missingMedia.title" = "文件缺失";

@@ -85,6 +85,28 @@ struct AppLocalization: Sendable {
         }.joined(separator: " ")
     }
 
+    func windowMediaTitle(fileName: String?, kind: PlaybackMediaKind?) -> String {
+        if kind == .audio { return text("ui.localAudio") }
+        return fileName ?? "Mac Media Player"
+    }
+
+    func audioSummary(
+        _ media: PlaybackMediaPresentation, url: URL, duration: TimeInterval
+    ) -> AudioSummary {
+        let title = media.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        // 引擎会用文件名填补缺少的曲名。只移除这个回退值的后缀，保留标签里的点号。
+        let useFileName = title.isEmpty || title == url.lastPathComponent || title == url.path
+        let credits = [media.artist, media.album].compactMap {
+            $0?.trimmingCharacters(in: .whitespacesAndNewlines)
+        }.filter { !$0.isEmpty }
+        let details = [url.pathExtension.uppercased(), duration > 0 ? mediaDuration(duration) : ""]
+        return AudioSummary(
+            title: useFileName ? url.deletingPathExtension().lastPathComponent : title,
+            credits: credits.joined(separator: " · "),
+            fileInfo: details.filter { !$0.isEmpty }.joined(separator: " · ")
+        )
+    }
+
     func list(_ values: [String]) -> String {
         let formatter = ListFormatter()
         formatter.locale = formattingLocale

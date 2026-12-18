@@ -13,6 +13,9 @@
 		A10000000000000000000004 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000104 /* AppDelegate.swift */; };
 		A10000000000000000000005 /* PlaybackCanvasView.m in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000105 /* PlaybackCanvasView.m */; };
 		A10000000000000000000006 /* PlaybackControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000106 /* PlaybackControlsView.swift */; };
+		A1000000000000000000001C /* PlaybackTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000123 /* PlaybackTimeline.swift */; };
+		A1000000000000000000001B /* PlaylistEntryPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000122 /* PlaylistEntryPresentation.swift */; };
+		A1000000000000000000001A /* AudioPoster.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000121 /* AudioPoster.swift */; };
 		A10000000000000000000007 /* PlaybackViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000107 /* PlaybackViewController.swift */; };
 		A10000000000000000000008 /* LibMPVPlaybackEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000108 /* LibMPVPlaybackEngine.swift */; };
 		A10000000000000000000009 /* MPVClient.m in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000109 /* MPVClient.m */; };
@@ -52,6 +55,9 @@
 		A10000000000000000000105 /* PlaybackCanvasView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PlaybackCanvasView.m; sourceTree = "<group>"; };
 		A1000000000000000000010F /* PlaybackCanvasView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PlaybackCanvasView.h; sourceTree = "<group>"; };
 		A10000000000000000000106 /* PlaybackControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackControlsView.swift; sourceTree = "<group>"; };
+		A10000000000000000000123 /* PlaybackTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackTimeline.swift; sourceTree = "<group>"; };
+		A10000000000000000000122 /* PlaylistEntryPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistEntryPresentation.swift; sourceTree = "<group>"; };
+		A10000000000000000000121 /* AudioPoster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPoster.swift; sourceTree = "<group>"; };
 		A10000000000000000000107 /* PlaybackViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackViewController.swift; sourceTree = "<group>"; };
 		A10000000000000000000108 /* LibMPVPlaybackEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibMPVPlaybackEngine.swift; sourceTree = "<group>"; };
 		A10000000000000000000109 /* MPVClient.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MPVClient.m; sourceTree = "<group>"; };
@@ -103,6 +109,9 @@
 				A10000000000000000000105 /* PlaybackCanvasView.m */,
 				A1000000000000000000010F /* PlaybackCanvasView.h */,
 				A10000000000000000000106 /* PlaybackControlsView.swift */,
+				A10000000000000000000123 /* PlaybackTimeline.swift */,
+				A10000000000000000000122 /* PlaylistEntryPresentation.swift */,
+				A10000000000000000000121 /* AudioPoster.swift */,
 				A10000000000000000000107 /* PlaybackViewController.swift */,
 				A10000000000000000000108 /* LibMPVPlaybackEngine.swift */,
 				A10000000000000000000114 /* SecurityScopedMediaAccess.swift */,
@@ -186,7 +195,7 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		A10000000000000000000221 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000018, A10000000000000000000001, A10000000000000000000002, A10000000000000000000003, A10000000000000000000004, A10000000000000000000005, A10000000000000000000006, A10000000000000000000007, A10000000000000000000008, A10000000000000000000009, A1000000000000000000000C, A1000000000000000000000D, A1000000000000000000000E, A10000000000000000000010, A10000000000000000000012, A10000000000000000000014, A10000000000000000000016); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000221 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000018, A10000000000000000000001, A10000000000000000000002, A10000000000000000000003, A10000000000000000000004, A10000000000000000000005, A10000000000000000000006, A1000000000000000000001C, A1000000000000000000001B, A1000000000000000000001A, A10000000000000000000007, A10000000000000000000008, A10000000000000000000009, A1000000000000000000000C, A1000000000000000000000D, A1000000000000000000000E, A10000000000000000000010, A10000000000000000000012, A10000000000000000000014, A10000000000000000000016); runOnlyForDeploymentPostprocessing = 0; };
 		A10000000000000000000222 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A1000000000000000000000A, A1000000000000000000000B, A10000000000000000000011, A10000000000000000000013, A1000000000000000000000F, A10000000000000000000015); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 

@@ -112,8 +112,10 @@ final class PlaybackViewController: NSViewController {
     private var sidebarFullHeight: NSLayoutConstraint?
     private var sidebarAboveControls: NSLayoutConstraint?
     private var stageTrailing: NSLayoutConstraint?
-    private static let sidebarWidth: CGFloat = 300
+    private var sidebarWidth: NSLayoutConstraint?
+    private var dockedControlsTrailing: NSLayoutConstraint?
     private var isTrackingMenu = false
+    private var playlistOpenedFromCanvas = false
     private var canvasBesidePlaylistConstraint: NSLayoutConstraint?
     private var canvasFullWidthConstraint: NSLayoutConstraint?
     private var controlsAutoHideWorkItem: DispatchWorkItem?
@@ -156,6 +158,7 @@ final class PlaybackViewController: NSViewController {
             rootView: PlaybackHostingRoot(
                 content: AudioNowPlayingView(
                     coordinator: coordinator,
+                    chrome: chrome,
                     localization: localization,
                     openMedia: openMedia
                 ),
@@ -242,7 +245,7 @@ final class PlaybackViewController: NSViewController {
         container.addSubview(fullScreenButton)
         // 空状态切换为视频时，托管视图不能反向改变原生窗口的最小/最大尺寸。
         // 只有底栏按内容决定高度。侧栏中的列表和空状态必须跟随窗口，
-        // 否则从双栏缩到覆盖布局时，空列表的理想高度会把底栏撑高。
+        // 否则窗口变窄时，空列表的理想高度会把底栏撑高。
         controlsView.sizingOptions = [.intrinsicContentSize]
         controlsView.setContentHuggingPriority(.required, for: .vertical)
         controlsView.setContentCompressionResistancePriority(.required, for: .vertical)
@@ -255,13 +258,17 @@ final class PlaybackViewController: NSViewController {
         canvasFullWidthConstraint = videoView.trailingAnchor.constraint(equalTo: container.trailingAnchor)
         sidebarFullHeight = nowPlayingListView.bottomAnchor.constraint(equalTo: container.bottomAnchor)
         sidebarAboveControls = nowPlayingListView.bottomAnchor.constraint(equalTo: controlsView.topAnchor)
+        let width = nowPlayingListView.widthAnchor.constraint(equalToConstant: 300)
+        sidebarWidth = width
+        let trailing = controlsView.trailingAnchor.constraint(equalTo: container.trailingAnchor)
+        dockedControlsTrailing = trailing
         stageTrailing = audioNowPlayingView.trailingAnchor.constraint(equalTo: container.trailingAnchor)
         stageTrailing?.isActive = true
         dockedConstraints = [
             videoView.topAnchor.constraint(equalTo: headerView.bottomAnchor),
             videoView.bottomAnchor.constraint(equalTo: controlsView.topAnchor),
             controlsView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-            controlsView.trailingAnchor.constraint(equalTo: videoView.trailingAnchor),
+            trailing,
             controlsView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
         ]
         let preferredWidth = controlsView.widthAnchor.constraint(equalToConstant: 640)
@@ -297,7 +304,7 @@ final class PlaybackViewController: NSViewController {
             playlistToggleButton.centerYAnchor.constraint(equalTo: titleField.centerYAnchor),
             nowPlayingListView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
             nowPlayingListView.topAnchor.constraint(equalTo: headerView.bottomAnchor),
-            nowPlayingListView.widthAnchor.constraint(equalToConstant: Self.sidebarWidth),
+            width,
         ])
         view = container
         updateTheaterLayout()
@@ -359,15 +366,19 @@ final class PlaybackViewController: NSViewController {
         }
     }
 
-    func setPlaylistVisible(_ isVisible: Bool) {
+    func setPlaylistVisible(_ isVisible: Bool, fromCanvas: Bool = false) {
         guard isPlaylistVisible != isVisible else { return }
         isPlaylistVisible = isVisible
         if isFullScreen { setControlsVisible(true) }
         updateTheaterLayout()
         if isVisible {
+            playlistOpenedFromCanvas = fromCanvas
             view.window?.focusForAccessibility(nowPlayingListView)
         } else {
-            view.window?.focusForAccessibility(playlistToggleButton)
+            // 从画面按 P 临时查看列表后，下一次空格或方向键仍控制播放。
+            let target: NSView = playlistOpenedFromCanvas || fromCanvas ? view : playlistToggleButton
+            playlistOpenedFromCanvas = false
+            view.window?.focusForAccessibility(target)
         }
     }
 
@@ -411,11 +422,7 @@ final class PlaybackViewController: NSViewController {
         guard let window = view.window, window.attachedSheet == nil, coordinator.mediaPresentation != nil,
               case .none = coordinator.playbackFailureNotice,
               videoView.bounds.contains(videoView.convert(point, from: nil)) else { return }
-        let interactiveViews: [NSView] = [
-            controlsView, nowPlayingListView, playlistToggleButton, openButton, fullScreenButton,
-        ]
-        guard !interactiveViews.contains(where: { !$0.isHidden && $0.bounds.contains($0.convert(point, from: nil)) })
-        else { return }
+        guard !isPointOverControls(point) else { return }
         window.makeFirstResponder(view)
         handlePointerActivity()
     }
@@ -438,7 +445,7 @@ final class PlaybackViewController: NSViewController {
         case .toggleFullScreen:
             view.window?.toggleFullScreen(nil)
         case .togglePlaylist:
-            togglePlaylist()
+            setPlaylistVisible(!isPlaylistVisible, fromCanvas: view.window?.firstResponder === view)
         case .openMedia:
             openMedia()
         }
@@ -520,11 +527,20 @@ final class PlaybackViewController: NSViewController {
         fullScreenButton.isHidden = isFullScreen && !isVisible
     }
 
+    private func isPointOverControls(_ point: NSPoint) -> Bool {
+        let controls: [NSView] = [controlsView, nowPlayingListView, playlistToggleButton, openButton, fullScreenButton]
+        return controls.contains { !$0.isHidden && $0.bounds.contains($0.convert(point, from: nil)) }
+    }
+
+    func canAutomaticallyHideControls(at point: NSPoint) -> Bool {
+        canAutomaticallyHideControls(pointerInControls: isPointOverControls(point))
+    }
+
     // 自动隐藏只适用于闲置的视频观看；辅助技术或局部操作优先。
     func canAutomaticallyHideControls(pointerInControls: Bool) -> Bool {
         guard isFullScreen, isControlsVisible, chrome.autoHide, coordinator.state == .playing,
               coordinator.mediaPresentation?.kind == .video,
-              !isPlaylistVisible, !isTrackingMenu, !pointerInControls,
+              !isPlaylistVisible, !isTrackingMenu, !pointerInControls, chrome.scrubbingEntryID == nil,
               !NSWorkspace.shared.isVoiceOverEnabled, view.window?.attachedSheet == nil else { return false }
         if let focused = view.window?.firstResponder as? NSView,
            isFocusedInsideLocalControls(focused) || focused === playlistToggleButton
@@ -537,8 +553,7 @@ final class PlaybackViewController: NSViewController {
         guard isFullScreen, isControlsVisible else { return }
         let workItem = DispatchWorkItem { [weak self] in
             guard let self, let window = self.view.window else { return }
-            let point = self.controlsView.convert(window.mouseLocationOutsideOfEventStream, from: nil)
-            if self.canAutomaticallyHideControls(pointerInControls: self.controlsView.bounds.contains(point)) {
+            if self.canAutomaticallyHideControls(at: window.mouseLocationOutsideOfEventStream) {
                 self.setControlsVisible(false)
             }
         }
@@ -561,19 +576,21 @@ final class PlaybackViewController: NSViewController {
     }
 
     private func updateSidebarLayout() {
-        // 窄窗口用覆盖侧栏，控制条始终保留完整可操作宽度。
-        // 空状态和恢复按钮仍需完整可见，不能跟视频一起被侧栏遮住。
-        stageTrailing?.constant = isPlaylistVisible ? -Self.sidebarWidth : 0
+        // 普通窗口始终完整显示画面。宽度不足时把底栏延伸到侧栏下方。
+        let compact = view.bounds.width < 900
+        let width = isFullScreen ? 300 : min(300, max(260, (view.bounds.width / 3).rounded()))
+        sidebarWidth?.constant = width
+        stageTrailing?.constant = isPlaylistVisible ? -width : 0
+        dockedControlsTrailing?.constant = isPlaylistVisible && !compact ? -width : 0
         sidebarAboveControls?.constant = isFullScreen ? -12 : 0
-        let overlaysCanvas = isFullScreen || !isPlaylistVisible || view.bounds.width < 900
-        if overlaysCanvas {
+        if isFullScreen || !isPlaylistVisible {
             canvasBesidePlaylistConstraint?.isActive = false
             canvasFullWidthConstraint?.isActive = true
         } else {
             canvasFullWidthConstraint?.isActive = false
             canvasBesidePlaylistConstraint?.isActive = true
         }
-        let aboveControls = isFullScreen || view.bounds.width < 900
+        let aboveControls = isFullScreen || compact
         if aboveControls {
             sidebarFullHeight?.isActive = false
             sidebarAboveControls?.isActive = true
@@ -594,6 +611,10 @@ final class PlaybackViewController: NSViewController {
             .dropFirst()
             .sink { [weak self] _ in self?.handlePointerActivity() }
             .store(in: &accessibilityCancellables)
+        chrome.$scrubbingEntryID
+            .dropFirst()
+            .sink { [weak self] _ in self?.scheduleControlsAutoHide() }
+            .store(in: &accessibilityCancellables)
         coordinator.$state.combineLatest(coordinator.$mediaPresentation)
             .receive(on: RunLoop.main)
             .sink { [weak self] state, _ in
@@ -605,11 +626,13 @@ final class PlaybackViewController: NSViewController {
                 self.scheduleControlsAutoHide()
             }.store(in: &accessibilityCancellables)
         coordinator.$nowPlayingList
-            .combineLatest(coordinator.$detachedNowPlayingEntry)
-            .map { list, detached in (list.currentMedia ?? detached?.media)?.url.lastPathComponent }
-            .removeDuplicates()
-            .sink { [weak self] name in
-                self?.titleField.stringValue = name ?? "Mac Media Player"
+            .combineLatest(coordinator.$detachedNowPlayingEntry, coordinator.$mediaPresentation)
+            .map { list, detached, media in
+                ((list.currentMedia ?? detached?.media)?.url.lastPathComponent, media?.kind)
+            }
+            .removeDuplicates { $0 == $1 }
+            .sink { [weak self, localization] name, kind in
+                self?.titleField.stringValue = localization.windowMediaTitle(fileName: name, kind: kind)
                 self?.titleField.toolTip = name
                 self?.videoView.setAccessibilityValue(
                     name ?? self?.localization.text("accessibility.noCurrentMedia")
