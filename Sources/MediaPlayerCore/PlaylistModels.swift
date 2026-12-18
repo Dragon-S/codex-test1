@@ -235,6 +235,11 @@ public struct PlaylistEntry: Equatable, Codable, Sendable, Identifiable {
     public let isCompleted: Bool
     public let playbackPreferences: EntryPlaybackPreferences
 
+    static func validResumePosition(_ seconds: TimeInterval?, isCompleted: Bool) -> TimeInterval? {
+        guard !isCompleted, let seconds, seconds.isFinite, seconds > 10 else { return nil }
+        return seconds
+    }
+
     public init(
         id: PlaylistEntryID = PlaylistEntryID(),
         media: PersistentLocalMediaReference,

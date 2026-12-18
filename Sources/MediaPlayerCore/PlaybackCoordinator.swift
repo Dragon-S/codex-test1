@@ -1081,13 +1081,6 @@ public final class PlaybackCoordinator: ObservableObject {
             return
         }
         if let pendingLoadPosition, let media = displayedMedia {
-            // 重启后可能选中脱离项的后继。只有真正请求播放它时才计入历史。
-            if let playlist = activePlaylist, playlist.playbackOrder == .random,
-               let entryID = currentEntry?.id, let round = playlist.randomRound,
-               !round.playedEntryIDs.contains(entryID) {
-                guard await recordRandomSelection(entryID, in: round),
-                      currentEntry?.id == entryID else { return }
-            }
             if pendingLoadPosition == .beginning {
                 position = 0
             }
@@ -1534,6 +1527,14 @@ public final class PlaybackCoordinator: ObservableObject {
     }
 
     private func load(_ media: LocalMedia, automaticallySelected: Bool = false) async {
+        // 重启后，播放、重定位和重试都可能首次加载预选后继，此时才计入随机历史。
+        if let playlist = activePlaylist, playlist.playbackOrder == .random,
+           let entryID = currentEntry?.id,
+           playlist.randomRound?.playedEntryIDs.contains(entryID) != true {
+            let round = playlist.randomRound ?? makeRandomRound(for: playlist)
+            guard await recordRandomSelection(entryID, in: round),
+                  currentEntry?.id == entryID else { return }
+        }
         await startLoad(
             media,
             automaticallySelected: automaticallySelected,
@@ -1899,12 +1900,7 @@ public final class PlaybackCoordinator: ObservableObject {
     }
 
     private var resumePosition: TimeInterval? {
-        isAtCompletionThreshold ? nil : validResumePosition(position)
-    }
-
-    private func validResumePosition(_ seconds: TimeInterval?) -> TimeInterval? {
-        guard let seconds, seconds.isFinite, seconds > 10 else { return nil }
-        return seconds
+        PlaylistEntry.validResumePosition(position, isCompleted: isAtCompletionThreshold)
     }
 
     private var isAtCompletionThreshold: Bool {
@@ -1923,7 +1919,7 @@ public final class PlaybackCoordinator: ObservableObject {
 
     private func resetTimeline(for entry: NowPlayingEntry?) {
         if entry == nil { clearMediaDetails() }
-        let saved = entry?.isCompleted == true ? nil : validResumePosition(entry?.resumePosition)
+        let saved = entry.flatMap { PlaylistEntry.validResumePosition($0.resumePosition, isCompleted: $0.isCompleted) }
         position = saved ?? 0
         lastConfirmedPosition = position
         duration = 0

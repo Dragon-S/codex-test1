@@ -30,6 +30,23 @@ struct LocalizationTests {
         #expect(missing.detail(fileExtension: "", index: 4) == "Current · File missing")
     }
 
+    @Test("侧栏文字和旁白只提示有效的续播位置", arguments: ["zh-Hans", "en"])
+    func playlistRowOnlyOffersValidResume(language: String) {
+        let localization = AppLocalization(languageIdentifier: language)
+        func row(_ seconds: TimeInterval, completed: Bool = false) -> PlaylistEntryPresentation {
+            PlaylistEntryPresentation(
+                state: nil, selected: false, missing: false, resumePosition: seconds,
+                isCompleted: completed, localization: localization
+            )
+        }
+        #expect(row(10).detail(fileExtension: "wav", index: 1) == "02 · WAV")
+        #expect(row(10).accessibilityValue.isEmpty)
+        #expect(row(42, completed: true).detail(fileExtension: "wav", index: 1) == "02 · WAV")
+        #expect(row(42, completed: true).accessibilityValue.isEmpty)
+        #expect(row(10.001).detail(fileExtension: "wav", index: 1).contains("0:10"))
+        #expect(row(10.001).accessibilityValue.contains("0:10"))
+    }
+
     @Test("简体中文、英文和不支持语言从同一资源解析且回退英文")
     func resolvesSupportedLanguagesAndFallsBackToEnglish() {
         let chinese = AppLocalization(

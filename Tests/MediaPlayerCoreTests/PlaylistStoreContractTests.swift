@@ -1428,7 +1428,7 @@ struct PlaylistProgressionTests {
     }
 
     @Test("脱离期间改为随机时，原会话与重启后的后继都只播放一次", arguments: [false, true])
-    func switchingToRandomWhileDetachedKeepsSuccessorUnplayed(restart: Bool) async throws {
+    func switchingToRandomWhileDetachedPlaysSuccessorOnce(restart: Bool) async throws {
         let engine = PlaylistFakePlaybackEngine()
         let store = InMemoryPlaylistStore()
         let coordinator = PlaybackCoordinator(engine: engine, playlistStore: store)
@@ -1460,6 +1460,43 @@ struct PlaylistProgressionTests {
         await activeEngine.sendPlaybackEnded()
         try await waitUntil { active.state == .stopped }
         #expect(await activeEngine.loadedMediaNames == (restart ? ["second.mp4"] : ["first.mp4", "second.mp4"]))
+    }
+
+    @Test("随机后继在重定位或重试成功后只播放一次", arguments: [false, true])
+    func recoveredRandomSuccessorPlaysOnce(missing: Bool) async throws {
+        let reference = PersistentLocalMediaReference(
+            id: LocalMediaReferenceID(), bookmark: Data([0xA2]), lastKnownPath: "/tmp/second.mp4"
+        )
+        let entry = PlaylistEntry(media: reference)
+        let playlist = Playlist(
+            name: "恢复随机后继", entries: [entry], currentEntryID: entry.id,
+            playbackOrder: .random, randomRound: RandomPlaybackRound(order: [entry.id])
+        )
+        let store = InMemoryPlaylistStore(library: PlaylistLibrary(
+            playlists: [playlist], activePlaylistID: playlist.id
+        ))
+        let media = LocalMedia(
+            url: URL(fileURLWithPath: reference.lastKnownPath), referenceID: reference.id, bookmark: Data([0xA3])
+        )
+        let access: any PersistentMediaAccess = missing
+            ? MissingMediaAccess() : RecoveringMediaAccess(media: media, failuresBeforeSuccess: 1)
+        let engine = PlaylistFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine, playlistStore: store, persistentMediaAccess: access)
+        try await coordinator.restorePersistentState()
+        #expect(await engine.commands.isEmpty)
+        #expect(coordinator.playlists.first?.randomRound?.playedEntryIDs == [])
+        if missing {
+            await coordinator.play()
+            let result = try await coordinator.relocateMissingMedia(referenceID: reference.id, to: media)
+            #expect(result == .relocated)
+        } else {
+            #expect(coordinator.state == .failed(.unreadable))
+            await coordinator.retryPlaybackFailure()
+        }
+        #expect(await store.loadLibrary().playlists.first?.randomRound?.playedEntryIDs == [entry.id])
+        await engine.sendPlaybackEnded()
+        try await waitUntil { coordinator.state == .stopped }
+        #expect(await engine.loadedMediaNames == ["second.mp4"])
     }
 
     @Test("随机轮次最后一项脱离后停止，不能回到已经播放过的后继")

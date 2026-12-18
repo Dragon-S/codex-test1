@@ -13,7 +13,7 @@ struct PlaylistEntryPresentation {
 
     init(
         state: PlaybackState?, selected: Bool, missing: Bool, resumePosition: TimeInterval?,
-        bookmarked: Bool = false, unavailable: Bool = false, localization: AppLocalization
+        isCompleted: Bool = false, bookmarked: Bool = false, unavailable: Bool = false, localization: AppLocalization
     ) {
         self.selected = selected
         currentLabel = state == nil ? nil : localization.text("当前")
@@ -30,8 +30,8 @@ struct PlaylistEntryPresentation {
         } else {
             symbol = bookmarked ? "bookmark.fill" : "play.rectangle"
             color = .secondary
-            if let resumePosition, resumePosition > 0 {
-                status = localization.format("ui.savedPosition", localization.mediaDuration(resumePosition))
+            if let saved = PlaylistEntry.validResumePosition(resumePosition, isCompleted: isCompleted) {
+                status = localization.format("ui.savedPosition", localization.mediaDuration(saved))
             } else {
                 status = ""
             }

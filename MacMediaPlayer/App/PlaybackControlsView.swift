@@ -1006,7 +1006,7 @@ struct NowPlayingListView: View {
                         let presentation = PlaylistEntryPresentation(
                             state: coordinator.displayedEntryID == entry.id ? coordinator.state : nil,
                             selected: selectedEntryID == entry.id, missing: entry.isMediaMissing,
-                            resumePosition: entry.resumePosition, localization: localization
+                            resumePosition: entry.resumePosition, isCompleted: entry.isCompleted, localization: localization
                         )
                         mediaRow(url: entry.media.url, index: index, presentation: presentation)
                         Menu {
@@ -1181,7 +1181,8 @@ struct NowPlayingListView: View {
         return PlaylistEntryPresentation(
             state: current ? coordinator.state : nil, selected: selectedEntryID == entry.id,
             missing: entry.media.availability == .missing,
-            resumePosition: entry.resumePosition, bookmarked: playlist.currentEntryID == entry.id,
+            resumePosition: entry.resumePosition, isCompleted: entry.isCompleted,
+            bookmarked: playlist.currentEntryID == entry.id,
             unavailable: playlist.randomRound?.unavailableEntryIDs.contains(entry.id) == true,
             localization: localization
         )
