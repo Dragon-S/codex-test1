@@ -1,0 +1,86 @@
+diff --git a/demux/demux.c b/demux/demux.c
+index d1accba..c5ece46 100644
+--- a/demux/demux.c
++++ b/demux/demux.c
+@@ -2749,6 +2749,9 @@ static int dequeue_packet(struct demux_stream *ds, double min_pts,
+         in->d_user->filepos = pkt->pos;
+     in->d_user->filesize = in->stream_size;
+
++    // 视频可能早于音频结束。仅在本轨道已有后续画面时才允许跳过输出。
++    pkt->has_later_pts = ds->reader_head && ds->queue->tail->pts > pkt->pts;
++
+     pkt->pts = MP_ADD_PTS(pkt->pts, in->ts_offset);
+     pkt->dts = MP_ADD_PTS(pkt->dts, in->ts_offset);
+
+diff --git a/demux/packet.h b/demux/packet.h
+index ee2d3e3..ba492e7 100644
+--- a/demux/packet.h
++++ b/demux/packet.h
+@@ -45,6 +45,7 @@ typedef struct demux_packet {
+     int stream;         // source stream index (typically sh_stream.index)
+
+     bool keyframe;
++    bool has_later_pts : 1; // 同一轨道已缓冲时间戳更晚的包
+
+     // backward playback
+     bool back_restart : 1;  // restart point (reverse and return previous frames)
+diff --git a/filters/f_decoder_wrapper.c b/filters/f_decoder_wrapper.c
+index 5e2e8d7..3427569 100644
+--- a/filters/f_decoder_wrapper.c
++++ b/filters/f_decoder_wrapper.c
+@@ -928,7 +928,16 @@ static void feed_packet(struct priv *p)
+
+         if (start_pts != MP_NOPTS_VALUE && packet && p->play_dir > 0 &&
+             packet->pts < start_pts - .005 && !p->has_broken_packet_pts)
++        {
+             framedrop_type = 2;
++            // 仅针对可靠的正向定位。保留紧邻目标的帧，交给原有的精确选帧逻辑。
++            if (p->start_pts != MP_NOPTS_VALUE && isfinite(p->start_pts) &&
++                !p->codec->avi_dts && !packet->back_preroll &&
++                packet->has_later_pts && !packet->segmented &&
++                packet->pts != MP_NOPTS_VALUE && packet->duration > 0 &&
++                packet->pts + packet->duration < p->start_pts - .25)
++                framedrop_type = VD_FRAMEDROP_PREROLL;
++        }
+
+         p->decoder->control(p->decoder->f, VDCTRL_SET_FRAMEDROP, &framedrop_type);
+     }
+diff --git a/filters/f_decoder_wrapper.h b/filters/f_decoder_wrapper.h
+index a352dc0..e336d91 100644
+--- a/filters/f_decoder_wrapper.h
++++ b/filters/f_decoder_wrapper.h
+@@ -67,6 +67,9 @@ struct mp_decoder_list *audio_decoder_list(void);
+ // This is automatically unset if the target is reached, or on reset.
+ void mp_decoder_wrapper_set_start_pts(struct mp_decoder_wrapper *d, double pts);
+
++// 精确定位中可省略输出、仍须解码参考帧的预卷区间。
++enum { VD_FRAMEDROP_PREROLL = 3 };
++
+ enum dec_ctrl {
+     VDCTRL_FORCE_HWDEC_FALLBACK, // force software decoding fallback
+     VDCTRL_GET_HWDEC,
+diff --git a/video/decode/vd_lavc.c b/video/decode/vd_lavc.c
+index 399e1d5..0705da8 100644
+--- a/video/decode/vd_lavc.c
++++ b/video/decode/vd_lavc.c
+@@ -1136,7 +1136,7 @@ static void prepare_decoding(struct mp_filter *vd)
+     int drop = ctx->framedrop_flags;
+     if (drop == 1) {
+         avctx->skip_frame = opts->framedrop;    // normal framedrop
+-    } else if (drop == 2) {
++    } else if (drop == 2 || drop == VD_FRAMEDROP_PREROLL) {
+         avctx->skip_frame = AVDISCARD_NONREF;   // hr-seek framedrop
+         // Can be much more aggressive for true intra codecs.
+         if (ctx->intra_only)
+@@ -1184,6 +1184,11 @@ static int send_packet(struct mp_filter *vd, struct demux_packet *pkt)
+         return 0;
+
+     mp_set_av_packet(ctx->avpkt, pkt, &ctx->codec_timebase);
++    // 只标记本次送解码器的包，不修改缓存或软件回退会复用的原始包。
++    if (pkt && ctx->framedrop_flags == VD_FRAMEDROP_PREROLL &&
++        ctx->use_hwdec && !ctx->hw_probing && !ctx->num_requeue_packets &&
++        avctx->pix_fmt == AV_PIX_FMT_VIDEOTOOLBOX && avctx->codec_id == AV_CODEC_ID_H264)
++        ctx->avpkt->flags |= AV_PKT_FLAG_DISCARD;
+
+     int ret = avcodec_send_packet(avctx, pkt ? ctx->avpkt : NULL);
+     if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)

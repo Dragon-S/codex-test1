@@ -55,14 +55,61 @@ struct AppLocalization: Sendable {
         return formatter.string(from: date)
     }
 
+    // 定位后的音频位置可能比整秒少几个采样点。画面和旁白都以最近的毫秒判定整秒。
+    func mediaSeconds(_ value: TimeInterval) -> Int {
+        guard value.isFinite, value > 0, value < Double(Int.max) else { return 0 }
+        let next = value.rounded(.up)
+        let halfMillisecond: TimeInterval = 0.0005
+        return Int(next - value <= halfMillisecond ? next : value)
+    }
+
     func mediaDuration(_ value: TimeInterval) -> String {
-        let seconds = max(0, Int(value.rounded(.down)))
+        let seconds = mediaSeconds(value)
         let hours = seconds / 3_600
         let minutes = (seconds % 3_600) / 60
         if hours > 0 {
             return String(format: "%d:%02d:%02d", hours, minutes, seconds % 60)
         }
         return String(format: "%d:%02d", minutes, seconds % 60)
+    }
+
+    func spokenDuration(_ value: TimeInterval) -> String {
+        let seconds = mediaSeconds(value)
+        let components = [
+            ("duration.hours", seconds / 3_600),
+            ("duration.minutes", (seconds / 60) % 60),
+            ("duration.seconds", seconds % 60),
+        ]
+        return components.compactMap { key, component in
+            guard component > 0 || (seconds == 0 && key == "duration.seconds") else { return nil }
+            return format(key, integer(component))
+        }.joined(separator: " ")
+    }
+
+    func windowMediaTitle(fileName: String?, kind: PlaybackMediaKind?) -> String {
+        if kind == .audio { return text("ui.localAudio") }
+        return fileName ?? "Mac Media Player"
+    }
+
+    static func mediaTitle(_ title: String?, url: URL) -> String {
+        guard let title, !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return url.deletingPathExtension().lastPathComponent
+        }
+        return title
+    }
+
+    func audioSummary(
+        _ media: PlaybackMediaPresentation, url: URL, duration: TimeInterval
+    ) -> AudioSummary {
+        let credits = [media.artist, media.album].compactMap {
+            $0?.trimmingCharacters(in: .whitespacesAndNewlines)
+        }.filter { !$0.isEmpty }
+        let details = [url.pathExtension.uppercased(), duration > 0 ? mediaDuration(duration) : ""]
+        return AudioSummary(
+            title: Self.mediaTitle(media.title, url: url),
+            credits: credits.joined(separator: " · "),
+            fileInfo: details.filter { !$0.isEmpty }.joined(separator: " · ")
+        )
     }
 
     func list(_ values: [String]) -> String {

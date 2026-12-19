@@ -5,6 +5,112 @@ import Testing
 @MainActor
 @Suite("续播、已播完和基础播放设置")
 struct ResumeAndPlaybackSettingsTests {
+    @Test("侧栏直接播放时保存上一项的新位置，各条目只恢复自己的进度")
+    func directSelectionUsesPerEntryTimeline() async throws {
+        let fixture = try await makePersistentFixture(entryCount: 3, resumePositions: [25, nil, 67])
+        let coordinator = fixture.coordinator
+        let playlist = try #require(coordinator.playlists.first)
+        await fixture.engine.sendTimeline(position: 28, duration: 180)
+        try await waitUntil { coordinator.position == 28 }
+
+        try await coordinator.playEntry(playlist.entries[1].id, in: playlist.id)
+        #expect(try await storedEntry(in: fixture.store, at: 0).resumePosition == 28)
+        #expect(coordinator.position == 0)
+        #expect(coordinator.duration == 0)
+        #expect(await fixture.engine.commands.last == .seek(to: 0))
+
+        await coordinator.playNowPlayingEntry(playlist.entries[2].id)
+        #expect(coordinator.position == 67)
+        #expect(await fixture.engine.commands.last == .seek(to: 67))
+        try await coordinator.playEntry(playlist.entries[0].id, in: playlist.id)
+        #expect(coordinator.position == 28)
+        #expect(await fixture.engine.commands.last == .seek(to: 28))
+    }
+
+    enum EntryChange: CaseIterable {
+        case sidebar, next, previous, openFile, naturalEnd
+    }
+
+    @Test("切换前保存中断会保留条目和错误，重试后进度或完成状态生效", arguments: EntryChange.allCases)
+    func interruptedSaveKeepsCurrentEntry(change: EntryChange) async throws {
+        let entries = (0..<3).map { index in
+            PlaylistEntry(
+                media: PersistentLocalMediaReference(
+                    id: LocalMediaReferenceID(), bookmark: Data([UInt8(index)]),
+                    lastKnownPath: "/tmp/item-\(index).mp4"
+                ),
+                resumePosition: 25
+            )
+        }
+        let list = Playlist(name: "中途切换", entries: entries, currentEntryID: entries[1].id)
+        let store = InterruptedPlaylistStore(
+            interrupting: .snapshot, library: PlaylistLibrary(playlists: [list], activePlaylistID: list.id)
+        )
+        let engine = ProgressFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(
+            engine: engine, playlistStore: store, timeSource: MutablePlaybackTimeSource()
+        )
+        try await coordinator.restorePersistentState()
+        await coordinator.play()
+        await engine.sendState(.playing)
+        await engine.sendTimeline(position: 28, duration: 180)
+        try await waitUntil { coordinator.position == 28 }
+
+        func selectDestination(accepted: Bool) async throws {
+            switch change {
+            case .sidebar: try await coordinator.playEntry(entries[2].id, in: list.id)
+            case .next, .naturalEnd: await coordinator.next()
+            case .previous: await coordinator.previous()
+            case .openFile:
+                let opened = await coordinator.open([LocalMedia(url: URL(fileURLWithPath: "/tmp/open.mp4"))])
+                #expect(opened == accepted)
+            }
+        }
+        if change == .naturalEnd {
+            await engine.finish()
+            try await waitUntil { coordinator.state == .stopped || coordinator.displayedEntryID != entries[1].id }
+        } else {
+            try await selectDestination(accepted: false)
+        }
+        #expect(coordinator.persistenceNotice == .failed("快照写入中断"))
+        #expect(coordinator.displayedEntryID == entries[1].id)
+        #expect(await store.loadLibrary().playlists == [list])
+        #expect(await engine.commands.filter { $0 == .load }.count == 1)
+
+        try await selectDestination(accepted: true)
+        #expect(coordinator.persistenceNotice == .none)
+        #expect(coordinator.displayedEntryID != entries[1].id)
+        let saved = try #require(await store.loadLibrary().playlists.first?.entries[1])
+        #expect(saved.resumePosition == (change == .naturalEnd ? nil : 28))
+        #expect(saved.isCompleted == (change == .naturalEnd))
+    }
+
+    @Test("侧栏切换播放来源时应用各自的速度，切回后不会覆盖另一份列表的速度")
+    func sidebarSelectionUsesDestinationPlaybackRate() async throws {
+        let fixture = try await makePersistentFixture(entryCount: 1)
+        let coordinator = fixture.coordinator
+        let first = try #require(coordinator.playlists.first)
+        await coordinator.setPlaybackRate(1.5)
+        let second = try await coordinator.createPlaylist(named: "语音")
+        let other = try await coordinator.add(LocalMedia(
+            url: URL(fileURLWithPath: "/tmp/audio.m4a"), bookmark: Data([3])
+        ), to: second.id)
+        #expect(coordinator.playbackRate == 1.5)
+        try await coordinator.playEntry(other.id, in: second.id)
+        #expect(coordinator.playbackRate == 1)
+        await coordinator.setPlaybackRate(0.75)
+        try await coordinator.playEntry(first.entries[0].id, in: first.id)
+        #expect(coordinator.playbackRate == 1.5)
+        await coordinator.open(LocalMedia(url: URL(fileURLWithPath: "/tmp/temporary.mp4")))
+        #expect(coordinator.playbackRate == 1)
+        #expect(await fixture.store.loadLibrary().playlists.map(\.playbackRate) == [1.5, 0.75])
+        let rates = await fixture.engine.commands.compactMap { command -> Double? in
+            if case let .setRate(rate) = command { return rate }
+            return nil
+        }
+        #expect(rates == [1, 1.5, 1, 0.75, 1.5, 1])
+    }
+
     @Test("播放超过十秒后约每五秒保存，并在暂停前保存最后位置")
     func periodicallySavesValidResumePositionAndSavesBeforePause() async throws {
         let fixture = try await makePersistentFixture(entryCount: 1)
@@ -80,6 +186,29 @@ struct ResumeAndPlaybackSettingsTests {
         #expect(fixture.coordinator.position == 48)
     }
 
+    @Test("自然结束后再停止不改变重播起点，重新定位则按选择播放", arguments: [false, true], [false, true])
+    func replayAtBoundaryHonorsSubsequentSeek(seekAfterEnd: Bool, stopAgain: Bool) async throws {
+        let engine = ProgressFakePlaybackEngine(failsSeekAfterStop: true)
+        let coordinator = PlaybackCoordinator(engine: engine)
+        await coordinator.open(LocalMedia(url: URL(fileURLWithPath: "/tmp/replay.m4a")))
+        await engine.sendTimeline(position: 86_399.714, duration: 86_400)
+        await engine.finish()
+        try await waitUntil { coordinator.state == .stopped }
+        #expect(coordinator.position == 86_400)
+        #expect(coordinator.nowPlayingList.entries.first?.isCompleted == true)
+        if seekAfterEnd {
+            await coordinator.seek(to: 42)
+            #expect(coordinator.position == 42)
+        }
+        if stopAgain {
+            await coordinator.stop()
+        }
+        await coordinator.play()
+        let commands = await engine.commands
+        #expect(commands.filter { $0 == .load }.count == 2)
+        #expect(commands.last == .seek(to: seekAfterEnd ? 42 : 0))
+    }
+
     @Test("停止后定位不会向已卸载引擎发送命令，恢复播放会重新加载媒体")
     func stoppedSeekWaitsForReloadInsteadOfFailingAsCorrupted() async throws {
         let engine = ProgressFakePlaybackEngine(failsSeekAfterStop: true)
@@ -105,6 +234,86 @@ struct ResumeAndPlaybackSettingsTests {
         #expect(commands.filter { $0 == .load }.count == 2)
         #expect(commands.last == .seek(to: 49))
         #expect(!commands.suffix(2).contains(.play))
+    }
+
+    @Test("片尾继续快进或拖到最右端，重播仍从头开始", arguments: [false, true])
+    func seekingToEndKeepsReplayAtBeginning(skipForward: Bool) async throws {
+        let fixture = try await makeCompletedFixture()
+        let coordinator = fixture.coordinator
+        if skipForward {
+            await coordinator.skipForward()
+        } else {
+            await coordinator.seek(to: 42)
+            await coordinator.seek(to: 180)
+        }
+        #expect(coordinator.position == 180)
+        #expect(try await storedEntry(in: fixture.store, at: 0).isCompleted)
+        await coordinator.play()
+        #expect(await fixture.engine.commands.last == .seek(to: 0))
+    }
+
+    @Test("片尾重新定位仅在超过十秒且未到完成区间时续播", arguments: [
+        (0.0, nil, false), (10.0, nil, false), (10.001, 10.001, false),
+        (42.0, 42.0, false), (178.0, nil, true)
+    ] as [(TimeInterval, TimeInterval?, Bool)])
+    func savesSeekAfterNaturalEnd(target: TimeInterval, resume: TimeInterval?, completed: Bool) async throws {
+        let fixture = try await makeCompletedFixture()
+        let coordinator = fixture.coordinator
+        let before = await fixture.engine.commands
+        await coordinator.seek(to: target)
+        #expect(await fixture.engine.commands == before)
+        let stored = try await storedEntry(in: fixture.store, at: 0)
+        #expect(stored.isCompleted == completed)
+        #expect(stored.resumePosition == resume)
+        #expect(await coordinator.prepareToTerminate())
+
+        let engine = ProgressFakePlaybackEngine()
+        let restored = PlaybackCoordinator(engine: engine, playlistStore: fixture.store)
+        try await restored.restorePersistentState()
+        #expect(restored.state == .paused)
+        #expect(restored.position == (resume ?? 0))
+        await restored.play()
+        #expect(await engine.commands.last == .seek(to: resume ?? 0))
+    }
+
+    @Test("重启后读取时长前快进不会越过有效续播位置，仍可回退")
+    func restoredEntryCannotSeekBeyondUnknownDuration() async throws {
+        let fixture = try await makePersistentFixture(entryCount: 1, resumePositions: [170])
+        let engine = ProgressFakePlaybackEngine()
+        let restored = PlaybackCoordinator(engine: engine, playlistStore: fixture.store)
+        try await restored.restorePersistentState()
+        #expect(restored.duration == 0)
+        #expect(!restored.canSkipForward)
+        await restored.skipForward()
+        await restored.skipForward()
+        #expect(restored.position == 170)
+        #expect(try await storedEntry(in: fixture.store, at: 0).resumePosition == 170)
+        await restored.skipBackward()
+        #expect(try await storedEntry(in: fixture.store, at: 0).resumePosition == 160)
+        #expect(restored.canSkipForward)
+        await restored.skipForward()
+        #expect(restored.position == 170)
+        #expect(!restored.canSkipForward)
+        await restored.seek(to: 166)
+        await restored.skipForward()
+        #expect(restored.position == 170)
+        await restored.skipBackward()
+        #expect(await engine.commands.isEmpty)
+        await restored.play()
+        #expect(await engine.commands.last == .seek(to: 160))
+        await engine.sendTimeline(position: 160, duration: 180)
+        try await waitUntil { restored.duration == 180 }
+        #expect(restored.canSkipForward)
+        await restored.skipForward()
+        #expect(await engine.commands.last == .seek(to: 170))
+    }
+
+    @Test("恢复旧条目时忽略未超过十秒的历史进度", arguments: [9.9, 10.0, 10.001])
+    func ignoresLegacyResumeAtOrBelowMinimum(seconds: TimeInterval) async throws {
+        let fixture = try await makePersistentFixture(entryCount: 1, resumePositions: [seconds])
+        let expected = seconds > 10 ? seconds : 0
+        #expect(fixture.coordinator.position == expected)
+        #expect(await fixture.engine.commands.last == .seek(to: expected))
     }
 
     @Test("播放中途失败会保存最后有效续播位置")
@@ -156,8 +365,8 @@ struct ResumeAndPlaybackSettingsTests {
             resumePosition: 21
         )
         let playlist = Playlist(name: "退出保存", entries: [entry], currentEntryID: entry.id)
-        let store = FailingSnapshotStore(
-            library: PlaylistLibrary(playlists: [playlist], activePlaylistID: playlist.id)
+        let store = InterruptedPlaylistStore(
+            interrupting: .snapshot, library: PlaylistLibrary(playlists: [playlist], activePlaylistID: playlist.id)
         )
         let coordinator = PlaybackCoordinator(
             engine: ProgressFakePlaybackEngine(),
@@ -166,7 +375,9 @@ struct ResumeAndPlaybackSettingsTests {
         try await coordinator.restorePersistentState()
 
         #expect(!(await coordinator.prepareToTerminate()))
-        #expect(coordinator.persistenceNotice == .failed("退出保存失败"))
+        #expect(coordinator.persistenceNotice == .failed("快照写入中断"))
+        #expect(await coordinator.prepareToTerminate())
+        #expect(coordinator.persistenceNotice == .none)
     }
 
     @Test("同一本地媒体的不同条目保存互不影响")
@@ -254,6 +465,14 @@ struct ResumeAndPlaybackSettingsTests {
         ])
     }
 
+    private func makeCompletedFixture() async throws -> PersistentFixture {
+        let fixture = try await makePersistentFixture(entryCount: 1)
+        await fixture.engine.sendTimeline(position: 179.8, duration: 180)
+        await fixture.engine.finish()
+        try await waitUntil { fixture.coordinator.state == .stopped }
+        return fixture
+    }
+
     private func makePersistentFixture(
         entryCount: Int,
         resumePositions: [TimeInterval?] = [],
@@ -328,30 +547,6 @@ private final class MutablePlaybackTimeSource: PlaybackTimeSource, @unchecked Se
     }
 }
 
-private actor FailingSnapshotStore: PlaylistStore {
-    private let library: PlaylistLibrary
-
-    init(library: PlaylistLibrary) {
-        self.library = library
-    }
-
-    func create(_ playlist: Playlist) {}
-    func commit(_ library: PlaylistLibrary) {}
-    func loadLibrary() -> PlaylistLibrary { library }
-    func updateMediaReferences(_ references: [PersistentLocalMediaReference]) {}
-    func updateExternalSubtitleReferences(
-        _ references: [PersistentExternalSubtitleReference]
-    ) {}
-    func updateEntryPlaybackPreferences(
-        playlistID: PlaylistID,
-        entryID: PlaylistEntryID,
-        preferences: EntryPlaybackPreferences
-    ) {}
-    func savePlaybackSnapshot(_ snapshot: PlaybackPersistenceSnapshot) throws {
-        throw PlaylistStoreError.unavailable("退出保存失败")
-    }
-}
-
 private enum ProgressEngineCommand: Equatable, Sendable {
     case load
     case play
@@ -401,6 +596,12 @@ private actor ProgressFakePlaybackEngine: PlaybackEngine {
     func sendTimeline(position: TimeInterval, duration: TimeInterval) {
         guard let loadID else { return }
         continuation.yield(.timelineChanged(position: position, duration: duration, loadID: loadID))
+    }
+
+    func finish() {
+        guard let loadID else { return }
+        isStopped = true
+        continuation.yield(.playbackEnded(loadID: loadID))
     }
 
     func sendState(_ state: PlaybackState) {

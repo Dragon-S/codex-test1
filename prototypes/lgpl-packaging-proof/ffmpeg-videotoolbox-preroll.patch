@@ -1,0 +1,157 @@
+diff --git a/libavcodec/videotoolbox.c b/libavcodec/videotoolbox.c
+index 2cd22cb..0f3f248 100644
+--- a/libavcodec/videotoolbox.c
++++ b/libavcodec/videotoolbox.c
+@@ -514,6 +514,13 @@ static void videotoolbox_stop(AVCodecContext *avctx)
+     }
+
+     if (videotoolbox->session) {
++        // 定位被替换或取消时也须等回调结束，再销毁它引用的解码上下文。
++        VTContext *vtctx = avctx->internal->hwaccel_priv_data;
++        if (vtctx && vtctx->preroll_count) {
++            VTDecompressionSessionWaitForAsynchronousFrames(videotoolbox->session);
++            vtctx->preroll_count = 0;
++            atomic_store(&vtctx->preroll_error, noErr);
++        }
+         VTDecompressionSessionInvalidate(videotoolbox->session);
+         CFRelease(videotoolbox->session);
+         videotoolbox->session = NULL;
+@@ -672,7 +679,7 @@ static CFDataRef videotoolbox_esds_extradata_create(AVCodecContext *avctx)
+
+ static CMSampleBufferRef videotoolbox_sample_buffer_create(CMFormatDescriptionRef fmt_desc,
+                                                            void *buffer,
+-                                                           int size)
++                                                           int size, bool copy)
+ {
+     OSStatus status;
+     CMBlockBufferRef  block_buf;
+@@ -682,15 +689,19 @@ static CMSampleBufferRef videotoolbox_sample_buffer_create(CMFormatDescriptionRe
+     sample_buf = NULL;
+
+     status = CMBlockBufferCreateWithMemoryBlock(kCFAllocatorDefault,// structureAllocator
+-                                                buffer,             // memoryBlock
++                                                copy ? NULL : buffer,
+                                                 size,               // blockLength
+-                                                kCFAllocatorNull,   // blockAllocator
++                                                copy ? kCFAllocatorDefault : kCFAllocatorNull,
+                                                 NULL,               // customBlockSource
+                                                 0,                  // offsetToData
+                                                 size,               // dataLength
+-                                                0,                  // flags
++                                                copy ? kCMBlockBufferAssureMemoryNowFlag : 0,
+                                                 &block_buf);
+
++    // 异步帧须持有独立的压缩数据，解码线程会立即复用 bitstream。
++    if (!status && copy)
++        status = CMBlockBufferReplaceDataBytes(buffer, block_buf, 0, size);
++
+     if (!status) {
+         status = CMSampleBufferCreate(kCFAllocatorDefault,  // allocator
+                                       block_buf,            // dataBuffer
+@@ -722,6 +733,13 @@ static void videotoolbox_decoder_callback(void *opaque,
+ {
+     VTContext *vtctx = opaque;
+
++    // 预卷允许返回空图像。不能覆盖展示帧，也不能把正常的空图像当作重配请求。
++    if (sourceFrameRefCon == vtctx) {
++        if (status != noErr)
++            atomic_store(&vtctx->preroll_error, status);
++        return;
++    }
++
+     if (vtctx->frame) {
+         CVPixelBufferRelease(vtctx->frame);
+         vtctx->frame = NULL;
+@@ -741,7 +759,7 @@ static void videotoolbox_decoder_callback(void *opaque,
+     vtctx->frame = CVPixelBufferRetain(image_buffer);
+ }
+
+-static OSStatus videotoolbox_session_decode_frame(AVCodecContext *avctx)
++static OSStatus videotoolbox_session_decode_frame(AVCodecContext *avctx, bool preroll)
+ {
+     OSStatus status;
+     CMSampleBufferRef sample_buf;
+@@ -750,18 +768,23 @@ static OSStatus videotoolbox_session_decode_frame(AVCodecContext *avctx)
+
+     sample_buf = videotoolbox_sample_buffer_create(videotoolbox->cm_fmt_desc,
+                                                    vtctx->bitstream,
+-                                                   vtctx->bitstream_size);
++                                                   vtctx->bitstream_size, preroll);
+
+     if (!sample_buf)
+         return -1;
+
+-    status = VTDecompressionSessionDecodeFrame(videotoolbox->session,
+-                                               sample_buf,
+-                                               0,       // decodeFlags
+-                                               NULL,    // sourceFrameRefCon
+-                                               0);      // infoFlagsOut
+-    if (status == noErr)
+-        status = VTDecompressionSessionWaitForAsynchronousFrames(videotoolbox->session);
++    VTDecodeFrameFlags flags = preroll ? kVTDecodeFrame_EnableAsynchronousDecompression |
++                                         kVTDecodeFrame_DoNotOutputFrame : 0;
++    status = VTDecompressionSessionDecodeFrame(videotoolbox->session, sample_buf,
++                                               flags, preroll ? vtctx : NULL, NULL);
++    // 每批最多 16 个包。第一张展示帧和所有普通解码仍在返回前等待完成。
++    if (status != noErr || !preroll || ++vtctx->preroll_count >= 16) {
++        OSStatus wait_status = VTDecompressionSessionWaitForAsynchronousFrames(videotoolbox->session);
++        OSStatus async_error = atomic_exchange(&vtctx->preroll_error, noErr);
++        vtctx->preroll_count = 0;
++        if (status == noErr)
++            status = wait_status != noErr ? wait_status : async_error;
++    }
+
+     CFRelease(sample_buf);
+
+@@ -1063,7 +1086,11 @@ int ff_videotoolbox_common_end_frame(AVCodecContext *avctx, AVFrame *frame)
+     if (!videotoolbox->session || !vtctx->bitstream || !vtctx->bitstream_size)
+         return AVERROR_INVALIDDATA;
+
+-    status = videotoolbox_session_decode_frame(avctx);
++    // 仅接受内部会话的 H.264 定位预卷，限制在途副本总量不超过 16 MiB。
++    bool preroll = vtctx->vt_ctx && avctx->codec_id == AV_CODEC_ID_H264 &&
++                   avctx->skip_frame == AVDISCARD_NONREF && (frame->flags & AV_FRAME_FLAG_DISCARD) &&
++                   vtctx->bitstream_size <= 1024 * 1024;
++    status = videotoolbox_session_decode_frame(avctx, preroll);
+     if (status != noErr) {
+         if (status == kVTVideoDecoderMalfunctionErr || status == kVTInvalidSessionErr)
+             vtctx->reconfig_needed = true;
+@@ -1071,6 +1098,8 @@ int ff_videotoolbox_common_end_frame(AVCodecContext *avctx, AVFrame *frame)
+         return AVERROR_UNKNOWN;
+     }
+
++    if (preroll)
++        return 0;
+     if (!vtctx->frame)
+         return AVERROR_UNKNOWN;
+
+@@ -1256,6 +1285,7 @@ int ff_videotoolbox_common_init(AVCodecContext *avctx)
+     int err;
+     bool full_range;
+
++    atomic_init(&vtctx->preroll_error, noErr);
+     vtctx->logctx = avctx;
+
+     if (!avctx->hw_frames_ctx && !avctx->hw_device_ctx &&
+diff --git a/libavcodec/vt_internal.h b/libavcodec/vt_internal.h
+index b1eb073..9275d62 100644
+--- a/libavcodec/vt_internal.h
++++ b/libavcodec/vt_internal.h
+@@ -19,6 +19,7 @@
+ #ifndef AVCODEC_VT_INTERNAL_H
+ #define AVCODEC_VT_INTERNAL_H
+
++#include <stdatomic.h>
+ #include "avcodec.h"
+ #include "videotoolbox.h"
+
+@@ -46,5 +47,9 @@ typedef struct VTContext {
+     uint8_t                     sps[3];
+     bool                        reconfig_needed;
+
++    // 提交计数只在解码线程修改。回调仅报告预卷期间的异步错误。
++    unsigned int                preroll_count;
++    atomic_int                  preroll_error;
++
+     void *logctx;
+ } VTContext;

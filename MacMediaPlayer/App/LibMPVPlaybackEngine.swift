@@ -17,6 +17,8 @@ private struct InternalQualificationRecord: Encodable, Sendable {
     let monotonicMilliseconds: Double
     let loadID: UInt64?
     let positionSeconds: Double?
+    let seekTargetSeconds: Double?
+    let videoToolboxActive: Bool?
     let decoderDroppedFrames: Int64?
     let outputDroppedFrames: Int64?
     let mistimedFrames: Int64?
@@ -30,6 +32,8 @@ private struct InternalQualificationRecord: Encodable, Sendable {
         case monotonicMilliseconds
         case loadID
         case positionSeconds
+        case seekTargetSeconds
+        case videoToolboxActive
         case decoderDroppedFrames
         case outputDroppedFrames
         case mistimedFrames
@@ -44,6 +48,8 @@ private struct InternalQualificationRecord: Encodable, Sendable {
             monotonicMilliseconds: monotonicMilliseconds,
             loadID: nil,
             positionSeconds: nil,
+            seekTargetSeconds: nil,
+            videoToolboxActive: nil,
             decoderDroppedFrames: nil,
             outputDroppedFrames: nil,
             mistimedFrames: nil,
@@ -59,6 +65,8 @@ private struct InternalQualificationRecord: Encodable, Sendable {
             monotonicMilliseconds: event.monotonicMilliseconds,
             loadID: event.loadID,
             positionSeconds: event.position,
+            seekTargetSeconds: event.seekTargetSeconds?.doubleValue,
+            videoToolboxActive: event.videoToolboxActive?.boolValue,
             decoderDroppedFrames: event.decoderDroppedFrames,
             outputDroppedFrames: event.outputDroppedFrames,
             mistimedFrames: event.mistimedFrames,
@@ -80,6 +88,8 @@ private struct InternalQualificationRecord: Encodable, Sendable {
             monotonicMilliseconds: monotonicMilliseconds,
             loadID: loadID,
             positionSeconds: positionSeconds,
+            seekTargetSeconds: nil,
+            videoToolboxActive: nil,
             decoderDroppedFrames: nil,
             outputDroppedFrames: nil,
             mistimedFrames: nil,
@@ -106,6 +116,8 @@ private struct InternalQualificationRecord: Encodable, Sendable {
              .seekRequested, .steadyStateSample, .unknown:
             try container.encode(loadID, forKey: .loadID)
             try container.encode(positionSeconds, forKey: .positionSeconds)
+            try container.encodeIfPresent(seekTargetSeconds, forKey: .seekTargetSeconds)
+            try container.encodeIfPresent(videoToolboxActive, forKey: .videoToolboxActive)
             try container.encode(decoderDroppedFrames, forKey: .decoderDroppedFrames)
             try container.encode(outputDroppedFrames, forKey: .outputDroppedFrames)
             try container.encode(mistimedFrames, forKey: .mistimedFrames)
@@ -205,6 +217,7 @@ final class InternalQualificationRecorder: @unchecked Sendable {
     private let directory: URL
     private let writer: InternalQualificationLogWriter
     private let sequenceLock = NSLock()
+    private let pendingFrames = DispatchGroup()
     private var subtitleFrameSequence = 0
 
     static func enabledRecorder(
@@ -254,9 +267,22 @@ final class InternalQualificationRecorder: @unchecked Sendable {
     func nextSubtitleFrameURL() -> URL {
         sequenceLock.lock()
         defer { sequenceLock.unlock() }
-        subtitleFrameSequence += 1
-        let name = String(format: "%@-%04d.png", Self.subtitleFramePrefix, subtitleFrameSequence)
-        return directory.appending(path: name)
+        var url: URL
+        repeat {
+            subtitleFrameSequence += 1
+            let name = String(format: "%@-%04d.png", Self.subtitleFramePrefix, subtitleFrameSequence)
+            url = directory.appending(path: name)
+        } while FileManager.default.fileExists(atPath: url.path)
+        return url
+    }
+
+    func captureSubtitleFrame(client: MPVClient, track: UUID) {
+        let url = nextSubtitleFrameURL()
+        pendingFrames.enter()
+        client.captureScreenshot(to: url, forSubtitleTrack: track) { [self] capture in
+            recordSubtitleFrame(fileName: url.lastPathComponent, capture: capture)
+            pendingFrames.leave()
+        }
     }
 
     func recordSubtitleFrame(
@@ -268,11 +294,16 @@ final class InternalQualificationRecorder: @unchecked Sendable {
             succeeded: capture.succeeded,
             loadID: capture.loadID,
             positionSeconds: capture.position?.doubleValue,
-            monotonicMilliseconds: ProcessInfo.processInfo.systemUptime * 1_000
+            monotonicMilliseconds: capture.monotonicMilliseconds
         ))
     }
 
     func flush() async {
+        await withCheckedContinuation { continuation in
+            pendingFrames.notify(queue: .global(qos: .utility)) {
+                continuation.resume()
+            }
+        }
         await writer.flush()
     }
 }
@@ -443,14 +474,8 @@ final class LibMPVPlaybackEngine: PlaybackEngine, @unchecked Sendable {
                 continuation.resume(returning: success)
             }
         }
-        if success,
-           case .embedded = selection,
-           let screenshotURL = qualificationRecorder?.nextSubtitleFrameURL() {
-            let capture = await client.captureScreenshot(to: screenshotURL)
-            qualificationRecorder?.recordSubtitleFrame(
-                fileName: screenshotURL.lastPathComponent,
-                capture: capture
-            )
+        if success, let identifier {
+            qualificationRecorder?.captureSubtitleFrame(client: client, track: identifier)
         }
         return success
     }

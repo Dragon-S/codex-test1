@@ -42,7 +42,12 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild \
 依赖闭包及第三方声明，并使用与宿主相同的签名身份逐个签名 dylib。
 
 当前锁定的 libmpv 闭包只提供 OpenGL 渲染后端，因此产品画布使用
-`NSOpenGLView` 接入 render API。该平台 API 已弃用，但在迁移到经资格验证的
+`NSOpenGLView` 接入 render API。画布请求 OpenGL 3.2 Core，满足 libmpv 直接映射
+VideoToolbox 帧所需的矩形纹理条件。播放器使用 `videotoolbox`，省去复制路径的
+帧下载和再上传。视频硬解初始化失败仍由协调层发起一次软件解码重试。
+AppKit 在主线程通知画布的实际像素尺寸。独立的串行队列负责绘制与换帧，
+让文件选择面板打开和收起时视频仍能连续播放。绘制与字幕截图共用同一把上下文锁。
+该平台 API 已弃用，但在迁移到经资格验证的
 Metal/libplacebo 构建前，它是本切片与现有 LGPL 打包证明一致的静态装配路径。
 
 ## 离线内部 MVP 候选
@@ -68,8 +73,24 @@ scripts/build-internal-candidate.sh
 `PHYSICAL-ACCEPTANCE.md` 从独立模板生成，并绑定当前候选身份及 #34 的逐场景
 必需元数据；已完成候选的结果报告不会被当作下一候选的模板复用。自动化通过只表示
 `AUTOMATED_PASS_PHYSICAL_PENDING`，不代表公开发布或 App Store 资格。
-候选记录中的 mpv 与 FFmpeg 版本直接取自 `sources.lock`，该文件是版本、来源与
-修订的唯一数据源。
+候选记录中的 mpv 与 FFmpeg 上游版本、来源和修订来自 `sources.lock`。
+候选记录分别以 `build.coreAudioPatchSHA256`、`build.preciseSeekPatchSHA256`、
+`build.mediaErrorsPatchSHA256` 与 `build.videoToolboxPrerollPatchSHA256`
+绑定声道布局、定位、媒体错误和硬解预卷这四份本地补丁。
+复用旧闭包前必须与当前运行时锁逐项比对。若指定 `LOCKED_ENGINE_SOURCE_CACHE`，
+脚本也会查找其 `downloads/` 下的 Meson 与 Ninja 归档，校验不符时构建立即失败。
 动态库输入锁在计算哈希前会移除代码签名，并清零链接器生成的 `LC_UUID` 与 Swift
 模块时间戳符号；候选记录仍另外保存实际签名产物的闭包清单哈希，以绑定本次可执行
 构建。
+
+### 内部字幕帧记录
+
+仅在隔离的验收容器中放置 `EnableInternalQualificationEvidence` 标记。启用后，
+选择内嵌字幕会在画布重绘后读取 OpenGL 前缓冲区，按实际像素大小保存包含字幕的
+PNG。画布上方的控制条和其他窗口不会进入图片。重启后继续使用空闲的文件编号。
+只使用公开或生成的测试素材，验收完成后移除标记，截图保留在本机。
+
+截图在后台保存，选轨操作无需等待。复核时将 `subtitle_frame_captured` 事件的
+加载编号、播放位置和文件名与图片逐一对应。单调时间取自读取前缓冲区的时刻。
+未确认换帧、读取位置延迟超过 50 毫秒或期间发生定位、切轨、换片时，本次取证失败。
+布局检查使用暂停稳定帧。动态同步另需对照帧时间码和字幕的实际起止时间。

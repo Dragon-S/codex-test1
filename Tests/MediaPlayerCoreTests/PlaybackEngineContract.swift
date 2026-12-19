@@ -39,6 +39,29 @@ func fakeEngineFulfillsBasicPlaybackContract() async throws {
     )
 }
 
+@Test("假引擎在硬解不可用时只重新加载一次并恢复播放")
+func fakeEngineFulfillsSoftwareFallbackContract() async throws {
+    let media = LocalMedia(url: URL(fileURLWithPath: "/tmp/fallback.y4m"))
+    let engine = ContractFakePlaybackEngine(requiresSoftwareDecoding: true)
+    try await verifySoftwareFallbackContract(engine: engine, media: media)
+    #expect(await engine.loadAttempts == 2)
+}
+
+@MainActor
+func verifySoftwareFallbackContract(engine: some PlaybackEngine, media: LocalMedia) async throws {
+    let coordinator = PlaybackCoordinator(engine: engine)
+    await coordinator.open(media)
+    let recovered = try await waitUntilTestCondition(for: .seconds(4), pollingEvery: .milliseconds(20)) {
+        coordinator.state == .playing
+            && coordinator.playbackQualityNotice == .softwareDecodingFallbackRequiresFullQualityGate
+            && coordinator.position > 0.1
+    }
+    #expect(recovered, "硬解初始化失败后应以软件解码继续播放，并提示降级")
+    #expect(coordinator.nowPlayingList.currentMedia == media)
+    #expect(coordinator.playbackFailureNotice == .none)
+    await coordinator.stop()
+}
+
 @Test("共享契约拒绝已停止的旧加载继续发布事件")
 func replacementContractRejectsEventsAfterInterruptedLoadStops() async {
     let interruptedMedia = LocalMedia(url: URL(fileURLWithPath: "/tmp/interrupted-media.mp4"))
@@ -276,14 +299,44 @@ final class ContractEventRecorder: @unchecked Sendable {
         ContractEventMark(index: eventSnapshot().count)
     }
 
-    func waitForPosition(_ position: TimeInterval, loadID: PlaybackLoadID) async throws {
+    func latestPosition(loadID: PlaybackLoadID) -> TimeInterval? {
+        for event in eventSnapshot().reversed() {
+            if case let .timelineChanged(position, _, id) = event, id == loadID {
+                return position
+            }
+        }
+        return nil
+    }
+
+    func waitForPlaybackProgress(past position: TimeInterval, loadID: PlaybackLoadID) async throws {
         if try await waitUntilTestCondition(
             for: .seconds(5),
             pollingEvery: .milliseconds(20),
             condition: {
                 self.eventSnapshot().contains { event in
-                guard case let .timelineChanged(observed, _, eventLoadID) = event else { return false }
-                return eventLoadID == loadID && abs(observed - position) < 0.2
+                    guard case let .timelineChanged(observed, _, id) = event else { return false }
+                    return id == loadID && observed > position
+                }
+            }
+        ) {
+            return
+        }
+        throw ContractTimelineTimeout(expected: position, observed: eventSnapshot())
+    }
+
+    func waitForPosition(
+        _ position: TimeInterval,
+        loadID: PlaybackLoadID,
+        after mark: ContractEventMark = .beginning,
+        tolerance: TimeInterval = 0.2
+    ) async throws {
+        if try await waitUntilTestCondition(
+            for: .seconds(5),
+            pollingEvery: .milliseconds(20),
+            condition: {
+                self.eventSnapshot().dropFirst(mark.index).contains { event in
+                    guard case let .timelineChanged(observed, _, eventLoadID) = event else { return false }
+                    return eventLoadID == loadID && abs(observed - position) < tolerance
                 }
             }
         ) {
@@ -469,19 +522,25 @@ private actor ContractFakePlaybackEngine: PlaybackEngine {
     private let continuation: AsyncStream<PlaybackEngineEvent>.Continuation
     private let mediaHeldPending: LocalMedia?
     private let emitsLateEventForReplacedLoad: Bool
+    private let requiresSoftwareDecoding: Bool
+    private(set) var loadAttempts = 0
+    private var softwareLoadID: PlaybackLoadID?
     private var currentLoadID: PlaybackLoadID?
     private var settings = PlaybackSettings(rate: 1, volume: 1, isMuted: false)
 
     init(
         mediaHeldPending: LocalMedia? = nil,
-        emitsLateEventForReplacedLoad: Bool = false
+        emitsLateEventForReplacedLoad: Bool = false,
+        requiresSoftwareDecoding: Bool = false
     ) {
         (events, continuation) = AsyncStream.makeStream()
         self.mediaHeldPending = mediaHeldPending
         self.emitsLateEventForReplacedLoad = emitsLateEventForReplacedLoad
+        self.requiresSoftwareDecoding = requiresSoftwareDecoding
     }
 
     func load(_ media: LocalMedia, loadID: PlaybackLoadID) {
+        loadAttempts += 1
         if let currentLoadID {
             continuation.yield(.playbackStateChanged(.stopped, loadID: currentLoadID))
             if emitsLateEventForReplacedLoad {
@@ -490,9 +549,27 @@ private actor ContractFakePlaybackEngine: PlaybackEngine {
         }
         currentLoadID = loadID
         continuation.yield(.playbackStateChanged(.loading, loadID: loadID))
-        if media != mediaHeldPending {
+        if requiresSoftwareDecoding {
+            continuation.yield(.playbackStateChanged(.failed(.decoderInitializationFailed), loadID: loadID))
+        } else if media != mediaHeldPending {
             continuation.yield(.playbackStateChanged(.playing, loadID: loadID))
         }
+    }
+
+    func loadUsingSoftwareDecoding(_ media: LocalMedia, loadID: PlaybackLoadID) {
+        loadAttempts += 1
+        currentLoadID = loadID
+        softwareLoadID = loadID
+        continuation.yield(.playbackStateChanged(.loading, loadID: loadID))
+        continuation.yield(.mediaPresentationChanged(
+            PlaybackMediaPresentation(
+                kind: .video,
+                title: media.url.lastPathComponent,
+                videoDimensions: VideoDimensions(width: 16, height: 16)
+            ),
+            loadID: loadID
+        ))
+        continuation.yield(.playbackStateChanged(.playing, loadID: loadID))
     }
 
     func play() {
@@ -513,6 +590,9 @@ private actor ContractFakePlaybackEngine: PlaybackEngine {
     func seek(to position: TimeInterval) {
         guard let currentLoadID else { return }
         continuation.yield(.timelineChanged(position: position, duration: 2, loadID: currentLoadID))
+        if currentLoadID == softwareLoadID {
+            continuation.yield(.timelineChanged(position: position + 0.2, duration: 2, loadID: currentLoadID))
+        }
     }
 
     func setPlaybackRate(_ rate: Double) {

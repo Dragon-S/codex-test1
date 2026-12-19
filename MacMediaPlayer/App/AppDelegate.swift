@@ -147,9 +147,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let window = PlaybackWindow(contentViewController: viewController)
         viewController.installKeyboardHandling(on: window)
         window.title = "Mac Media Player"
-        window.setContentSize(NSSize(width: 960, height: 600))
-        window.minSize = NSSize(width: 640, height: 400)
-        window.styleMask.insert(.resizable)
+        window.styleMask.formUnion([.resizable, .fullSizeContentView])
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.titlebarSeparatorStyle = .none
+        window.setContentSize(NSSize(width: 1_080, height: 680))
+        window.contentMinSize = NSSize(width: 720, height: 460)
         window.center()
         window.delegate = self
         window.makeKeyAndOrderFront(nil)
@@ -282,18 +285,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         panel.beginSheetModal(for: window) { [weak self] response in
             guard response == .OK, !panel.urls.isEmpty else { return }
             Task { @MainActor [weak self] in
-                self?.play(panel.urls)
+                await self?.play(panel.urls)
             }
         }
     }
 
-    private func play(_ urls: [URL]) {
+    private func play(_ urls: [URL]) async {
+        guard let coordinator else { return }
         let newSecurityScopedURLs = urls.filter { $0.startAccessingSecurityScopedResource() }
         let media = urls.map(localMediaFactory.media(for:))
+        guard await coordinator.open(media) else {
+            // 旧条目保存失败时仍要继续播放，只释放这次选择的文件。
+            for url in newSecurityScopedURLs { url.stopAccessingSecurityScopedResource() }
+            return
+        }
         releaseSecurityScope()
         securityScopedURLs = newSecurityScopedURLs
-        guard let coordinator else { return }
-        Task { await coordinator.open(media) }
     }
 
     private func openExternalSubtitle(_ action: ExternalSubtitlePanelAction) {

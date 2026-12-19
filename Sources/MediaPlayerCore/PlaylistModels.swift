@@ -235,6 +235,17 @@ public struct PlaylistEntry: Equatable, Codable, Sendable, Identifiable {
     public let isCompleted: Bool
     public let playbackPreferences: EntryPlaybackPreferences
 
+    static func validResumePosition(_ seconds: TimeInterval?, isCompleted: Bool) -> TimeInterval? {
+        guard !isCompleted, let seconds, seconds.isFinite, seconds > 10 else { return nil }
+        return seconds
+    }
+
+    func replacingMedia(_ reference: PersistentLocalMediaReference, reset: Bool) -> Self {
+        if reset { return Self(id: id, media: reference) }
+        return Self(id: id, media: reference, resumePosition: resumePosition,
+                    isCompleted: isCompleted, playbackPreferences: playbackPreferences)
+    }
+
     public init(
         id: PlaylistEntryID = PlaylistEntryID(),
         media: PersistentLocalMediaReference,
@@ -290,6 +301,24 @@ public struct RandomPlaybackRound: Equatable, Codable, Sendable {
             order: order.filter { $0 != entryID },
             playedEntryIDs: playedEntryIDs.filter { $0 != entryID },
             unavailableEntryIDs: unavailableEntryIDs.filter { $0 != entryID }
+        )
+    }
+
+    func restoring(_ entryID: PlaylistEntryID, from original: RandomPlaybackRound) -> RandomPlaybackRound {
+        // 撤销时只放回被移除的条目，保留其后新产生的播放历史和不可用标记。
+        func inserting(_ current: [PlaylistEntryID], from previous: [PlaylistEntryID]) -> [PlaylistEntryID] {
+            guard let index = previous.firstIndex(of: entryID), !current.contains(entryID) else {
+                return current
+            }
+            let predecessors = Set(previous[..<index])
+            var result = current
+            result.insert(entryID, at: current.prefix(while: predecessors.contains).count)
+            return result
+        }
+        return RandomPlaybackRound(
+            order: inserting(order, from: original.order),
+            playedEntryIDs: inserting(playedEntryIDs, from: original.playedEntryIDs),
+            unavailableEntryIDs: inserting(unavailableEntryIDs, from: original.unavailableEntryIDs)
         )
     }
 
@@ -479,6 +508,12 @@ public struct NowPlayingEntry: Equatable, Sendable, Identifiable {
     public let playbackPreferences: EntryPlaybackPreferences
 
     public var isMediaMissing: Bool { media.availability == .missing }
+
+    func replacingMedia(_ media: LocalMedia, reset: Bool) -> Self {
+        if reset { return Self(id: id, media: media) }
+        return Self(id: id, media: media, resumePosition: resumePosition,
+                    isCompleted: isCompleted, playbackPreferences: playbackPreferences)
+    }
 
     public init(
         id: PlaylistEntryID = PlaylistEntryID(),
