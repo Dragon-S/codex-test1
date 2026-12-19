@@ -200,6 +200,11 @@ public final class PlaybackCoordinator: ObservableObject {
         nowPlayingList.entries.count(where: \.isMediaMissing)
     }
 
+    public func playbackState(for entryID: PlaylistEntryID, in playlistID: PlaylistID?) -> PlaybackState? {
+        guard activePlaylistID == playlistID, currentEntry?.id == entryID else { return nil }
+        return state
+    }
+
     private enum PendingLoadPosition {
         case current
         case beginning
@@ -218,6 +223,7 @@ public final class PlaybackCoordinator: ObservableObject {
     private var pendingLoadPosition: PendingLoadPosition?
     private var activeLoadID: PlaybackLoadID?
     private var nextLoadID: UInt64 = 0
+    private var latestOpenRequest: UUID?
     private var lastPersistedPosition: TimeInterval?
     private var lastProgressSaveTime: TimeInterval
     private var lastConfirmedPosition: TimeInterval = 0
@@ -275,6 +281,9 @@ public final class PlaybackCoordinator: ObservableObject {
     @discardableResult
     public func open(_ entries: [NowPlayingEntry]) async -> Bool {
         guard let first = entries.first, await saveBeforeChangingEntry() else { return false }
+        // 加载中允许移除或重排首项。只有下一次成功接管的打开请求才能替代这批文件。
+        let request = UUID()
+        latestOpenRequest = request
         resetAutomaticFailureCycle()
         nowPlayingList = NowPlayingList(entries: entries, currentIndex: 0)
         if activePlaylistID != nil { playbackRate = 1 }
@@ -287,7 +296,7 @@ public final class PlaybackCoordinator: ObservableObject {
         playbackFailureNotice = .none
         resetTimeline(for: first)
         await load(first.media)
-        return nowPlayingList.entries.first?.id == first.id
+        return latestOpenRequest == request
     }
 
     @discardableResult
@@ -1564,7 +1573,7 @@ public final class PlaybackCoordinator: ObservableObject {
             await engine.stop()
             return
         }
-        missingMediaNotice = .none
+        if case .noPlayableEntries = missingMediaNotice { missingMediaNotice = .none }
         detachedNowPlayingEntry = nil
         detachedSuccessorEntryIDs = []
         nowPlayingList = NowPlayingList(entries: nowPlayingList.entries, currentIndex: index)
@@ -1623,6 +1632,7 @@ public final class PlaybackCoordinator: ObservableObject {
             playbackQualityNotice = .softwareDecodingFallback
             await engine.loadUsingSoftwareDecoding(media, loadID: loadID)
         }
+        guard activeLoadID == loadID else { return }
         await engine.setPlaybackRate(playbackRate)
         await engine.setPlayerVolume(playerVolume)
         await engine.setMuted(isMuted)
@@ -1647,8 +1657,13 @@ public final class PlaybackCoordinator: ObservableObject {
             if case let .failed(failure) = state {
                 let wasAutomaticallySelected = automaticLoadIDs.remove(loadID) != nil
                 softwareDecodingLoadIDs.remove(loadID)
+                // 恢复操作属于报错时的条目。等待保存期间，用户可能已打开其他文件。
+                let recovery = recovery(for: failure)
+                if !wasAutomaticallySelected, let recovery {
+                    playbackFailureNotice = .recovery(recovery)
+                }
                 await persistCurrentState(force: true)
-                guard let recovery = recovery(for: failure) else { return }
+                guard let recovery, activeLoadID == loadID, currentEntry?.id == recovery.entryID else { return }
 
                 if failure == .unreadable,
                    let reference = activePlaylist?.entries.first(where: {
@@ -1657,9 +1672,10 @@ public final class PlaybackCoordinator: ObservableObject {
                     do {
                         try await markMediaReferenceMissing(reference)
                     } catch {
-                        self.state = .stopped
+                        if activeLoadID == loadID { self.state = .stopped }
                         return
                     }
+                    guard activeLoadID == loadID, currentEntry?.id == recovery.entryID else { return }
                     if !wasAutomaticallySelected {
                         missingMediaNotice = .recoveryRequired(
                             entryID: recovery.entryID,
@@ -1668,15 +1684,14 @@ public final class PlaybackCoordinator: ObservableObject {
                     }
                 }
 
-                guard wasAutomaticallySelected else {
-                    playbackFailureNotice = .recovery(recovery)
-                    return
-                }
+                guard wasAutomaticallySelected else { return }
                 if !automaticFailures.contains(where: { $0.entryID == recovery.entryID }) {
                     automaticFailures.append(recovery)
                 }
                 if activePlaylist?.playbackOrder == .random {
-                    guard await removeFailedRandomSelection(recovery.entryID) else {
+                    let removed = await removeFailedRandomSelection(recovery.entryID)
+                    guard activeLoadID == loadID, currentEntry?.id == recovery.entryID else { return }
+                    guard removed else {
                         self.state = .stopped
                         return
                     }
@@ -1932,9 +1947,14 @@ public final class PlaybackCoordinator: ObservableObject {
     }
 
     private func reportMissingProgressionBoundary() {
-        missingMediaNotice = missingMediaCount > 0
-            ? .noPlayableEntries(missingCount: missingMediaCount)
-            : .none
+        switch missingMediaNotice {
+        case .recoveryRequired, .replacementConfirmationRequired:
+            // 自动推进不能替用户关闭另一个文件的恢复或替换确认框。
+            return
+        case .none, .noPlayableEntries:
+            let count = missingMediaCount
+            missingMediaNotice = count > 0 ? .noPlayableEntries(missingCount: count) : .none
+        }
     }
 
     private func removeFailedRandomSelection(_ entryID: PlaylistEntryID) async -> Bool {

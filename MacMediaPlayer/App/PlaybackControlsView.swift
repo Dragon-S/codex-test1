@@ -1007,7 +1007,7 @@ struct NowPlayingListView: View {
             url: { $0.media.url },
             presentation: { entry in
                 PlaylistEntryPresentation(
-                    state: coordinator.displayedEntryID == entry.id ? coordinator.state : nil,
+                    state: coordinator.playbackState(for: entry.id, in: nil),
                     selected: selectedEntryID == entry.id, missing: entry.isMediaMissing,
                     resumePosition: entry.resumePosition, isCompleted: entry.isCompleted, localization: localization
                 )
@@ -1194,10 +1194,8 @@ struct NowPlayingListView: View {
     }
 
     private func entryPresentation(for entry: PlaylistEntry, in playlist: Playlist) -> PlaylistEntryPresentation {
-        let current = coordinator.activePlaylistID == playlist.id
-            && coordinator.detachedNowPlayingEntry == nil && coordinator.displayedEntryID == entry.id
-        return PlaylistEntryPresentation(
-            state: current ? coordinator.state : nil, selected: selectedEntryID == entry.id,
+        PlaylistEntryPresentation(
+            state: coordinator.playbackState(for: entry.id, in: playlist.id), selected: selectedEntryID == entry.id,
             missing: entry.media.availability == .missing,
             resumePosition: entry.resumePosition, isCompleted: entry.isCompleted,
             bookmarked: playlist.currentEntryID == entry.id,

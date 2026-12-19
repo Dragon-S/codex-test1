@@ -463,6 +463,7 @@ struct NamedPlaylistCoordinatorTests {
         #expect(coordinator.detachedNowPlayingEntry?.id == first.id)
         #expect(coordinator.displayedMedia?.url.lastPathComponent == "old.mp4")
         #expect(coordinator.nowPlayingList.currentIndex == nil)
+        #expect(coordinator.playbackState(for: first.id, in: list.id) == nil)
         await coordinator.pause()
         let saved = try #require(await store.loadLibrary().playlists.first)
         #expect(saved.entries.map(\.id) == [first.id, second.id])
@@ -471,6 +472,7 @@ struct NamedPlaylistCoordinatorTests {
         await engine.sendPlaybackEnded()
         try await waitUntilAsync { await engine.loadedMediaNames.count == 2 }
         #expect(coordinator.displayedEntryID == second.id)
+        #expect(coordinator.playbackState(for: second.id, in: list.id) == coordinator.state)
         #expect(await engine.loadedMediaNames == ["old.mp4", replaceAgain ? "last.mp4" : "new.mkv"])
     }
 
@@ -492,6 +494,60 @@ struct NamedPlaylistCoordinatorTests {
         #expect(coordinator.activePlaylistID == playing.id)
         #expect(coordinator.nowPlayingList.entries.map(\.id) == [first.id])
         #expect(await engine.commands == [.load])
+    }
+
+    @Test("加载期间移除首项仍需保留整批访问权，只有重新打开文件才替代这次请求", arguments: [false, true])
+    func openingFilesKeepsAccessWhenFirstEntryIsRemoved(openAnother: Bool) async throws {
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        defer { release.finish() }
+        let engine = PlaylistFakePlaybackEngine(firstLoadGate: gate)
+        let coordinator = PlaybackCoordinator(engine: engine)
+        let opening = Task {
+            await coordinator.open([bookmarkedMedia("one.mp4", 1), bookmarkedMedia("two.mp4", 2)])
+        }
+        try await waitUntilAsync { await engine.loadedMediaNames == ["one.mp4"] }
+        let first = try #require(coordinator.nowPlayingList.entries.first)
+        #expect(coordinator.playbackState(for: first.id, in: nil) == coordinator.state)
+        _ = try await coordinator.removeFromSidebar(first.id, in: nil)
+        #expect(coordinator.detachedNowPlayingEntry == first)
+        #expect(coordinator.playbackState(for: first.id, in: nil) == nil)
+        if openAnother {
+            let accepted = await coordinator.open(bookmarkedMedia("other.mp4", 3))
+            #expect(accepted)
+        }
+        release.finish()
+        let accepted = await opening.value
+        #expect(accepted == !openAnother)
+        if openAnother {
+            #expect(coordinator.displayedMedia?.url.lastPathComponent == "other.mp4")
+            #expect(await engine.seekPositions == [0])
+        } else {
+            await engine.sendPlaybackEnded()
+            try await waitUntilAsync { await engine.loadedMediaNames == ["one.mp4", "two.mp4"] }
+        }
+    }
+
+    @Test("旧文件报错后等待进度保存，期间打开其他文件不会继承旧错误")
+    func openingOtherMediaDuringFailureSaveIgnoresOldRecovery() async throws {
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        defer { release.finish() }
+        let store = InterruptedPlaylistStore(interrupting: .delayedSnapshot(gate), library: PlaylistLibrary())
+        let engine = PlaylistFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine, playlistStore: store)
+        await coordinator.open(bookmarkedMedia("unsupported.mp4", 1))
+        await engine.sendState(.failed(.unsupported))
+        try await waitUntil { coordinator.state == .failed(.unsupported) }
+        if case let .recovery(recovery) = coordinator.playbackFailureNotice {
+            #expect(recovery.mediaURL.lastPathComponent == "unsupported.mp4")
+        } else {
+            Issue.record("等待进度写入期间仍需提供旧文件的恢复操作")
+        }
+        await coordinator.open(bookmarkedMedia("available.mp4", 2))
+        release.finish()
+        await engine.sendState(.loading)
+        try await waitUntil { coordinator.state == .loading }
+        #expect(coordinator.displayedMedia?.url.lastPathComponent == "available.mp4")
+        #expect(coordinator.playbackFailureNotice == .none)
     }
 
     @Test("正在播放列表移除和撤销不切换当前项，打开新媒体后旧操作失效")
@@ -1031,6 +1087,42 @@ struct NamedPlaylistCoordinatorTests {
         ])
         #expect(coordinator.nowPlayingList.currentIndex == 0)
         #expect(coordinator.missingMediaCount == 1)
+    }
+
+    @Test("播放结束或单条循环时保留其他条目的文件恢复选择", arguments: [false, true], [false, true])
+    func automaticEndKeepsPendingRecovery(repeating: Bool, replacing: Bool) async throws {
+        let first = PlaylistEntry(media: PersistentLocalMediaReference(
+            id: LocalMediaReferenceID(), bookmark: Data([1]), lastKnownPath: "/tmp/playing.mp4"
+        ))
+        let missing = PlaylistEntry(media: PersistentLocalMediaReference(
+            id: LocalMediaReferenceID(), bookmark: Data([2]), lastKnownPath: "/tmp/missing.mp4", availability: .missing
+        ))
+        let list = Playlist(
+            name: "保留恢复提示", entries: [first, missing], currentEntryID: first.id,
+            repeatMode: repeating ? .entry : .none
+        )
+        let store = InMemoryPlaylistStore(library: PlaylistLibrary(playlists: [list], activePlaylistID: list.id))
+        let engine = PlaylistFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine, playlistStore: store)
+        try await coordinator.restorePersistentState()
+        await coordinator.play()
+        try await coordinator.playEntry(missing.id, in: list.id)
+        if replacing {
+            try await coordinator.relocateMissingMedia(
+                referenceID: missing.media.id, to: bookmarkedMedia("new.mkv", 3)
+            )
+        }
+        let prompt = coordinator.missingMediaNotice
+        #expect(prompt != .none)
+        await engine.sendPlaybackEnded()
+        if repeating {
+            try await waitUntilAsync { await engine.loadedMediaNames.count == 2 }
+        } else {
+            try await waitUntil { coordinator.state == .stopped }
+        }
+        #expect(coordinator.missingMediaNotice == prompt)
+        coordinator.cancelMissingMediaRecovery()
+        #expect(coordinator.missingMediaNotice == .none)
     }
 
     @Test("手动选择缺失条目提供恢复流程且取消不改变数据")
@@ -1954,9 +2046,9 @@ private enum PlaylistEngineCommand: Equatable, Sendable {
     case stop
 }
 
-/// 仅中断选定的第一次写入，重试及其他操作通过真实的内存存储执行。
+/// 仅中断或延迟选定的第一次写入，重试及其他操作通过真实的内存存储执行。
 actor InterruptedPlaylistStore: PlaylistStore {
-    enum Write { case snapshot, randomHistory }
+    enum Write { case snapshot, randomHistory, delayedSnapshot(AsyncStream<Void>) }
 
     private let base: InMemoryPlaylistStore
     private let interruptedWrite: Write
@@ -1968,7 +2060,7 @@ actor InterruptedPlaylistStore: PlaylistStore {
     }
 
     func commit(_ library: PlaylistLibrary) async throws {
-        if interruptedWrite == .randomHistory, !interrupted,
+        if case .randomHistory = interruptedWrite, !interrupted,
            library.playlists.contains(where: { $0.randomRound?.playedEntryIDs.isEmpty == false }) {
             interrupted = true
             throw PlaylistStoreError.unavailable("写入历史中断")
@@ -1982,9 +2074,13 @@ actor InterruptedPlaylistStore: PlaylistStore {
         await base.updateMediaReferences(references)
     }
     func savePlaybackSnapshot(_ snapshot: PlaybackPersistenceSnapshot) async throws {
-        if interruptedWrite == .snapshot, !interrupted {
+        if case .snapshot = interruptedWrite, !interrupted {
             interrupted = true
             throw PlaylistStoreError.unavailable("快照写入中断")
+        }
+        if case let .delayedSnapshot(gate) = interruptedWrite, !interrupted {
+            interrupted = true
+            for await _ in gate { break }
         }
         await base.savePlaybackSnapshot(snapshot)
     }
@@ -2005,15 +2101,20 @@ private actor PlaylistFakePlaybackEngine: PlaybackEngine {
     nonisolated let events: AsyncStream<PlaybackEngineEvent>
     private let continuation: AsyncStream<PlaybackEngineEvent>.Continuation
     private var loadIDs: [PlaybackLoadID] = []
+    private let firstLoadGate: AsyncStream<Void>?
 
-    init() {
+    init(firstLoadGate: AsyncStream<Void>? = nil) {
+        self.firstLoadGate = firstLoadGate
         (events, continuation) = AsyncStream.makeStream()
     }
 
-    func load(_ media: LocalMedia, loadID: PlaybackLoadID) {
+    func load(_ media: LocalMedia, loadID: PlaybackLoadID) async {
         commands.append(.load)
         loadedMediaNames.append(media.url.lastPathComponent)
         loadIDs.append(loadID)
+        if loadIDs.count == 1, let firstLoadGate {
+            for await _ in firstLoadGate { break }
+        }
     }
     func play() { commands.append(.play) }
     func pause() { commands.append(.pause) }
