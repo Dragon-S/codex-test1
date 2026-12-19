@@ -570,6 +570,25 @@ struct LibMPVPlaybackEngineContractTests {
         }
     }
 
+    @Test("首次定时刷新前暂停也要报告已经播过的位置")
+    func earlyPausePublishesFinalPosition() async throws {
+        let canvas = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
+        let engine = LibMPVPlaybackEngine(videoView: canvas)
+        let recorder = ContractEventRecorder(events: engine.events)
+        let url = try makeRedMP4()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let id = PlaybackLoadID(rawValue: 64)
+        await engine.loadUsingSoftwareDecoding(LocalMedia(url: url), loadID: id)
+        try await recorder.waitForPosition(0, loadID: id)
+
+        // 30 fps 的片段已播过约四帧，仍在普通进度报告的 250 毫秒间隔内。
+        try await Task.sleep(for: .milliseconds(135))
+        await engine.pause()
+        try await recorder.waitForState(.paused, loadID: id)
+        let position = try #require(recorder.latestPosition(loadID: id))
+        #expect(position >= 0.1)
+    }
+
     @Test("暂停期间快速连续拖动后，时间轴最终报告最后一次定位的位置")
     func pausedScrubReportsFinalPosition() async throws {
         let (videoView, window) = makeVisiblePlaybackCanvas()

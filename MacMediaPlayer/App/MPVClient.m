@@ -1027,6 +1027,12 @@ static BOOL MPVFileIsReadable(NSURL *url) {
 
 - (void)reportState:(MPVClientPlaybackState)state loadID:(uint64_t)loadID {
     if (loadID == _eventLoadID) {
+        // 暂停后没有下一次时钟推进来补发被节流的进度。定位中的位置仍由定位回报确认。
+        if (state == MPVClientPlaybackStatePaused && !_paused && _hasLoadedFile
+            && loadID == _requestedLoadID && ![self flagProperty:@"seeking"]) {
+            _position = [self doubleProperty:@"time-pos" fallback:_position];
+            [self reportTimelineIfNeeded:YES];
+        }
         _paused = state == MPVClientPlaybackStatePaused;
     }
     if (self.stateHandler != nil) {
