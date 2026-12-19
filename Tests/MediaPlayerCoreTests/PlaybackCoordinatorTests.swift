@@ -411,6 +411,8 @@ struct PlaybackCoordinatorTests {
         #expect(removeCoordinator.nowPlayingList.currentIndex == 0)
         #expect(removeCoordinator.state == .stopped)
         #expect(await removeEngine.commands == [.load(removeMedia[0]), .stop])
+        await removeCoordinator.togglePlayback()
+        #expect(await removeEngine.commands == [.load(removeMedia[0]), .stop, .load(removeMedia[1])])
     }
 
     private func wait(for expected: PlaybackState, coordinator: PlaybackCoordinator) async throws {

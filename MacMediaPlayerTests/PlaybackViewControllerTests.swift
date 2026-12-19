@@ -205,6 +205,47 @@ struct PlaybackViewControllerTests {
         try await expectAccessibilityAnnouncement("存储失败：持久化离线", from: unavailableController)
     }
 
+    @Test("收起列表时底栏仍显示缺失数量或保存失败，全屏下也会唤回控制", arguments: [false, true])
+    func blockingNoticeRemainsVisibleWithCollapsedSidebar(storageFailure: Bool) async throws {
+        let entry = PlaylistEntry(media: PersistentLocalMediaReference(
+            id: LocalMediaReferenceID(), bookmark: Data([1]), lastKnownPath: "/tmp/正常.mp4"
+        ))
+        let missing = PlaylistEntry(media: PersistentLocalMediaReference(
+            id: LocalMediaReferenceID(), bookmark: Data([2]), lastKnownPath: "/tmp/缺失.mp4", availability: .missing
+        ))
+        let playlist = Playlist(name: "检查提示", entries: [entry, missing], currentEntryID: entry.id)
+        let store: any PlaylistStore = storageFailure ? UnavailablePlaylistStore(message: "持久化离线")
+            : InMemoryPlaylistStore(library: PlaylistLibrary(playlists: [playlist], activePlaylistID: playlist.id))
+        let coordinator = PlaybackCoordinator(engine: LayoutFakePlaybackEngine(), playlistStore: store)
+        if !storageFailure { try await coordinator.restorePersistentState() }
+        let controller = makeController(coordinator: coordinator)
+        let size = NSSize(width: 720, height: 460)
+        let window = host(controller, size: size)
+        window.orderFront(nil)
+        defer { window.orderOut(nil) }
+        let controls = try #require(controller.view.subviews.first { $0.accessibilityIdentifier() == "player.controls" })
+        controller.setFullScreenMode(true)
+        try await Task.sleep(for: .milliseconds(60))
+        layout(controller, in: window, size: size)
+        let ordinaryHeight = controls.frame.height
+        #expect(controller.handleEscapeKey() == .dismissedControls)
+        #expect(controls.isHidden)
+        if storageFailure {
+            await coordinator.setPlayerVolume(0.5)
+        } else {
+            await coordinator.next()
+        }
+        let message = storageFailure ? "存储失败：持久化离线" : "没有可播放条目；已跳过 1 个文件缺失条目"
+        try await expectAccessibilityAnnouncement(message, from: controller)
+        for _ in 0..<50 where controls.isHidden || controls.frame.height <= ordinaryHeight {
+            try await Task.sleep(for: .milliseconds(10))
+            layout(controller, in: window, size: size)
+        }
+        #expect(!controller.isPlaylistVisible)
+        #expect(!controls.isHidden && controls.frame.height > ordinaryHeight)
+        #expect(controller.view.bounds.contains(controls.frame))
+    }
+
     @Test("核心播放键只匹配规定按键与修饰组合")
     func matchesCorePlaybackShortcutsExactly() throws {
         #expect(PlaybackKeyboardShortcut(event: try keyEvent(keyCode: 49, characters: " ")) == .togglePlayback)

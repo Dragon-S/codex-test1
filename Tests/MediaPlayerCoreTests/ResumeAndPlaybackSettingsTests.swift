@@ -27,6 +27,88 @@ struct ResumeAndPlaybackSettingsTests {
         #expect(await fixture.engine.commands.last == .seek(to: 28))
     }
 
+    enum EntryChange: CaseIterable {
+        case sidebar, next, previous, openFile, naturalEnd
+    }
+
+    @Test("切换前保存中断会保留条目和错误，重试后进度或完成状态生效", arguments: EntryChange.allCases)
+    func interruptedSaveKeepsCurrentEntry(change: EntryChange) async throws {
+        let entries = (0..<3).map { index in
+            PlaylistEntry(
+                media: PersistentLocalMediaReference(
+                    id: LocalMediaReferenceID(), bookmark: Data([UInt8(index)]),
+                    lastKnownPath: "/tmp/item-\(index).mp4"
+                ),
+                resumePosition: 25
+            )
+        }
+        let list = Playlist(name: "中途切换", entries: entries, currentEntryID: entries[1].id)
+        let store = InterruptedPlaylistStore(
+            interrupting: .snapshot, library: PlaylistLibrary(playlists: [list], activePlaylistID: list.id)
+        )
+        let engine = ProgressFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(
+            engine: engine, playlistStore: store, timeSource: MutablePlaybackTimeSource()
+        )
+        try await coordinator.restorePersistentState()
+        await coordinator.play()
+        await engine.sendState(.playing)
+        await engine.sendTimeline(position: 28, duration: 180)
+        try await waitUntil { coordinator.position == 28 }
+
+        func selectDestination() async throws {
+            switch change {
+            case .sidebar: try await coordinator.playEntry(entries[2].id, in: list.id)
+            case .next, .naturalEnd: await coordinator.next()
+            case .previous: await coordinator.previous()
+            case .openFile: await coordinator.open(LocalMedia(url: URL(fileURLWithPath: "/tmp/open.mp4")))
+            }
+        }
+        if change == .naturalEnd {
+            await engine.finish()
+            try await waitUntil { coordinator.state == .stopped || coordinator.displayedEntryID != entries[1].id }
+        } else {
+            try await selectDestination()
+        }
+        #expect(coordinator.persistenceNotice == .failed("快照写入中断"))
+        #expect(coordinator.displayedEntryID == entries[1].id)
+        #expect(await store.loadLibrary().playlists == [list])
+        #expect(await engine.commands.filter { $0 == .load }.count == 1)
+
+        try await selectDestination()
+        #expect(coordinator.persistenceNotice == .none)
+        #expect(coordinator.displayedEntryID != entries[1].id)
+        let saved = try #require(await store.loadLibrary().playlists.first?.entries[1])
+        #expect(saved.resumePosition == (change == .naturalEnd ? nil : 28))
+        #expect(saved.isCompleted == (change == .naturalEnd))
+    }
+
+    @Test("侧栏切换播放来源时应用各自的速度，切回后不会覆盖另一份列表的速度")
+    func sidebarSelectionUsesDestinationPlaybackRate() async throws {
+        let fixture = try await makePersistentFixture(entryCount: 1)
+        let coordinator = fixture.coordinator
+        let first = try #require(coordinator.playlists.first)
+        await coordinator.setPlaybackRate(1.5)
+        let second = try await coordinator.createPlaylist(named: "语音")
+        let other = try await coordinator.add(LocalMedia(
+            url: URL(fileURLWithPath: "/tmp/audio.m4a"), bookmark: Data([3])
+        ), to: second.id)
+        #expect(coordinator.playbackRate == 1.5)
+        try await coordinator.playEntry(other.id, in: second.id)
+        #expect(coordinator.playbackRate == 1)
+        await coordinator.setPlaybackRate(0.75)
+        try await coordinator.playEntry(first.entries[0].id, in: first.id)
+        #expect(coordinator.playbackRate == 1.5)
+        await coordinator.open(LocalMedia(url: URL(fileURLWithPath: "/tmp/temporary.mp4")))
+        #expect(coordinator.playbackRate == 1)
+        #expect(await fixture.store.loadLibrary().playlists.map(\.playbackRate) == [1.5, 0.75])
+        let rates = await fixture.engine.commands.compactMap { command -> Double? in
+            if case let .setRate(rate) = command { return rate }
+            return nil
+        }
+        #expect(rates == [1, 1.5, 1, 0.75, 1.5, 1])
+    }
+
     @Test("播放超过十秒后约每五秒保存，并在暂停前保存最后位置")
     func periodicallySavesValidResumePositionAndSavesBeforePause() async throws {
         let fixture = try await makePersistentFixture(entryCount: 1)
@@ -281,8 +363,8 @@ struct ResumeAndPlaybackSettingsTests {
             resumePosition: 21
         )
         let playlist = Playlist(name: "退出保存", entries: [entry], currentEntryID: entry.id)
-        let store = FailingSnapshotStore(
-            library: PlaylistLibrary(playlists: [playlist], activePlaylistID: playlist.id)
+        let store = InterruptedPlaylistStore(
+            interrupting: .snapshot, library: PlaylistLibrary(playlists: [playlist], activePlaylistID: playlist.id)
         )
         let coordinator = PlaybackCoordinator(
             engine: ProgressFakePlaybackEngine(),
@@ -291,7 +373,9 @@ struct ResumeAndPlaybackSettingsTests {
         try await coordinator.restorePersistentState()
 
         #expect(!(await coordinator.prepareToTerminate()))
-        #expect(coordinator.persistenceNotice == .failed("退出保存失败"))
+        #expect(coordinator.persistenceNotice == .failed("快照写入中断"))
+        #expect(await coordinator.prepareToTerminate())
+        #expect(coordinator.persistenceNotice == .none)
     }
 
     @Test("同一本地媒体的不同条目保存互不影响")
@@ -458,30 +542,6 @@ private final class MutablePlaybackTimeSource: PlaybackTimeSource, @unchecked Se
 
     func advance(by interval: TimeInterval) {
         now += interval
-    }
-}
-
-private actor FailingSnapshotStore: PlaylistStore {
-    private let library: PlaylistLibrary
-
-    init(library: PlaylistLibrary) {
-        self.library = library
-    }
-
-    func create(_ playlist: Playlist) {}
-    func commit(_ library: PlaylistLibrary) {}
-    func loadLibrary() -> PlaylistLibrary { library }
-    func updateMediaReferences(_ references: [PersistentLocalMediaReference]) {}
-    func updateExternalSubtitleReferences(
-        _ references: [PersistentExternalSubtitleReference]
-    ) {}
-    func updateEntryPlaybackPreferences(
-        playlistID: PlaylistID,
-        entryID: PlaylistEntryID,
-        preferences: EntryPlaybackPreferences
-    ) {}
-    func savePlaybackSnapshot(_ snapshot: PlaybackPersistenceSnapshot) throws {
-        throw PlaylistStoreError.unavailable("退出保存失败")
     }
 }
 

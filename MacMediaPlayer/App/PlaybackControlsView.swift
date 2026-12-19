@@ -4,6 +4,15 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum PlaybackStatusText {
+    static func storageFailure(_ notice: PlaylistPersistenceNotice, localization: AppLocalization) -> String? {
+        guard case let .failed(message) = notice else { return nil }
+        return localization.format("accessibility.storageFailed", message)
+    }
+
+    static func noPlayableEntries(_ count: Int, localization: AppLocalization) -> String {
+        localization.format("accessibility.noPlayableEntries", localization.integer(count))
+    }
+
     static func trackNotice(_ notice: TrackNotice, localization: AppLocalization) -> String? {
         switch notice {
         case .none:
@@ -169,6 +178,13 @@ struct PlaybackControlsView: View {
                 controls(compact: false)
                 controls(compact: true)
             }
+            if let message = PlaybackStatusText.storageFailure(coordinator.persistenceNotice, localization: localization) {
+                warning(message, symbol: "xmark.octagon.fill", color: .red)
+            }
+            if case let .noPlayableEntries(count) = coordinator.missingMediaNotice {
+                warning(PlaybackStatusText.noPlayableEntries(count, localization: localization),
+                        symbol: "exclamationmark.triangle.fill", color: .orange)
+            }
             if let noticeText {
                 Label(noticeText, systemImage: "info.circle")
                     .font(.callout)
@@ -183,6 +199,15 @@ struct PlaybackControlsView: View {
         .padding(.vertical, 12)
         .background(.regularMaterial)
         .overlay(alignment: .top) { if !chrome.isFloating { Divider() } }
+    }
+
+    private func warning(_ message: String, symbol: String, color: Color) -> some View {
+        Label(message, systemImage: symbol)
+            .font(.callout)
+            .labelStyle(SemanticStatusLabelStyle(iconColor: color))
+            .lineLimit(2).truncationMode(.middle)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .help(message)
     }
 
     private func controls(compact: Bool) -> some View {
@@ -757,8 +782,9 @@ struct NowPlayingListView: View {
                 }
             }
             .padding(14)
-            persistenceNotice.font(.caption).lineLimit(2).truncationMode(.middle)
-            missingMediaStatus.font(.caption)
+            if case .nameAlreadyExists = coordinator.persistenceNotice {
+                persistenceNotice.font(.caption).lineLimit(2).truncationMode(.middle)
+            }
         }
         .frame(minWidth: 260, idealWidth: 300, maxHeight: .infinity)
         .background(Color(nsColor: .controlBackgroundColor))
@@ -958,35 +984,15 @@ struct NowPlayingListView: View {
 
     private func playlistEditor(_ playlist: Playlist) -> some View {
         VStack(spacing: 0) {
-            if playlist.entries.isEmpty {
-                emptyList
-            } else {
-                List(Array(playlist.entries.enumerated()), id: \.element.id, selection: $selectedEntryID) { index, entry in
-                    let url = URL(fileURLWithPath: entry.media.lastKnownPath)
-                    let options = localization.format("ui.entryOptions", url.lastPathComponent)
-                    HStack(spacing: 2) {
-                        mediaRow(url: url, index: index, presentation: entryPresentation(for: entry, in: playlist))
-                        Menu { entryActions(entry, playlist: playlist, index: index) } label: {
-                            PlayerMenuLabel(title: options, symbol: "ellipsis")
-                        }
-                        .playerMenu(options)
-                    }
-                        .tag(entry.id)
-                        .onTapGesture(count: 2) { playEntry(entry.id, playlist: playlist.id) }
-                        .contextMenu { entryActions(entry, playlist: playlist, index: index) }
-                        .accessibilityAction(named: Text(localization.text("播放"))) {
-                            playEntry(entry.id, playlist: playlist.id)
-                        }
-                }
-                .listStyle(.sidebar)
-                .scrollContentBackground(.hidden)
-                .frame(minHeight: 80)
-                .onKeyPress(.return) {
-                    guard let id = selectedEntryID else { return .ignored }
-                    playEntry(id, playlist: playlist.id)
-                    return .handled
-                }
+            entryList(
+                playlist.entries,
+                url: { URL(fileURLWithPath: $0.media.lastKnownPath) },
+                presentation: { entryPresentation(for: $0, in: playlist) },
+                play: { playEntry($0, playlist: playlist.id) }
+            ) { entry, index in
+                entryActions(entry, playlist: playlist, index: index)
             }
+            .frame(minHeight: 80)
             if coordinator.detachedNowPlayingEntry != nil {
                 Label(localization.text("当前媒体是脱离列表的播放项"), systemImage: "link")
                     .font(.caption).foregroundStyle(.secondary).padding(12)
@@ -996,46 +1002,57 @@ struct NowPlayingListView: View {
     }
 
     private var temporaryEntries: some View {
-        Group {
-            if coordinator.nowPlayingList.entries.isEmpty {
-                emptyList
-            } else {
-                List(Array(coordinator.nowPlayingList.entries.enumerated()), id: \.element.id, selection: $selectedEntryID) { index, entry in
-                    let options = localization.format("ui.entryOptions", entry.media.url.lastPathComponent)
-                    HStack(spacing: 2) {
-                        let presentation = PlaylistEntryPresentation(
-                            state: coordinator.displayedEntryID == entry.id ? coordinator.state : nil,
-                            selected: selectedEntryID == entry.id, missing: entry.isMediaMissing,
-                            resumePosition: entry.resumePosition, isCompleted: entry.isCompleted, localization: localization
-                        )
-                        mediaRow(url: entry.media.url, index: index, presentation: presentation)
-                        Menu {
-                            temporaryActions(entry)
-                        } label: {
-                            PlayerMenuLabel(title: options, symbol: "ellipsis")
-                        }
-                        .playerMenu(options)
-                    }
-                        .tag(entry.id)
-                        .onTapGesture(count: 2) {
-                            Task { await coordinator.playNowPlayingEntry(entry.id) }
-                        }
-                        .contextMenu {
-                            temporaryActions(entry)
-                        }
-                        .accessibilityAction(named: Text(localization.text("播放"))) {
-                            Task { await coordinator.playNowPlayingEntry(entry.id) }
-                        }
-                }
-                .listStyle(.sidebar).scrollContentBackground(.hidden)
-                .onKeyPress(.return) {
-                    guard let id = selectedEntryID else { return .ignored }
-                    Task { await coordinator.playNowPlayingEntry(id) }
-                    return .handled
-                }
-            }
+        entryList(
+            coordinator.nowPlayingList.entries,
+            url: { $0.media.url },
+            presentation: { entry in
+                PlaylistEntryPresentation(
+                    state: coordinator.displayedEntryID == entry.id ? coordinator.state : nil,
+                    selected: selectedEntryID == entry.id, missing: entry.isMediaMissing,
+                    resumePosition: entry.resumePosition, isCompleted: entry.isCompleted, localization: localization
+                )
+            },
+            play: { id in Task { await coordinator.playNowPlayingEntry(id) } }
+        ) { entry, _ in
+            temporaryActions(entry)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    @ViewBuilder
+    private func entryList<Entry: Identifiable, Actions: View>(
+        _ entries: [Entry],
+        url: @escaping (Entry) -> URL,
+        presentation: @escaping (Entry) -> PlaylistEntryPresentation,
+        play: @escaping (PlaylistEntryID) -> Void,
+        @ViewBuilder actions: @escaping (Entry, Int) -> Actions
+    ) -> some View where Entry.ID == PlaylistEntryID {
+        if entries.isEmpty {
+            emptyList
+        } else {
+            List(Array(entries.enumerated()), id: \.element.id, selection: $selectedEntryID) { index, entry in
+                let file = url(entry)
+                let options = localization.format("ui.entryOptions", file.lastPathComponent)
+                HStack(spacing: 2) {
+                    mediaRow(url: file, index: index, presentation: presentation(entry))
+                    Menu { actions(entry, index) } label: {
+                        PlayerMenuLabel(title: options, symbol: "ellipsis")
+                    }
+                    .playerMenu(options)
+                }
+                .tag(entry.id)
+                .onTapGesture(count: 2) { play(entry.id) }
+                .contextMenu { actions(entry, index) }
+                .accessibilityAction(named: Text(localization.text("播放"))) { play(entry.id) }
+            }
+            .listStyle(.sidebar)
+            .scrollContentBackground(.hidden)
+            .onKeyPress(.return) {
+                guard let id = selectedEntryID else { return .ignored }
+                play(id)
+                return .handled
+            }
+        }
     }
 
     private var emptyList: some View {
@@ -1248,20 +1265,6 @@ struct NowPlayingListView: View {
             Label(message, systemImage: "xmark.octagon.fill")
                 .labelStyle(SemanticStatusLabelStyle(iconColor: .red))
                 .padding(.horizontal, 14).padding(.bottom, 10)
-        }
-    }
-
-    @ViewBuilder
-    private var missingMediaStatus: some View {
-        if case let .noPlayableEntries(missingCount) = coordinator.missingMediaNotice {
-            Label(
-                localization.format(
-                    "accessibility.noPlayableEntries",
-                    localization.integer(missingCount)
-                ),
-                systemImage: "exclamationmark.triangle.fill"
-            )
-            .labelStyle(SemanticStatusLabelStyle(iconColor: .orange))
         }
     }
 }

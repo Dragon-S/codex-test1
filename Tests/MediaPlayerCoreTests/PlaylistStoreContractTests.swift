@@ -319,6 +319,119 @@ struct NamedPlaylistCoordinatorTests {
         #expect(await engine.commands == [.load, .pause])
     }
 
+    @Test("随机推进后撤销移除，保留新旧播放历史且本轮不再自动选择已播条目")
+    func undoRemovalAfterRandomAdvancePreservesHistory() async throws {
+        let engine = PlaylistFakePlaybackEngine()
+        let store = InMemoryPlaylistStore()
+        let coordinator = PlaybackCoordinator(
+            engine: engine, playlistStore: store, randomizer: ReversePlaylistRandomizer()
+        )
+        let list = try await coordinator.createPlaylist(named: "延后撤销")
+        let first = try await coordinator.add(bookmarkedMedia("first.mp4", 0x21), to: list.id)
+        let second = try await coordinator.add(bookmarkedMedia("second.mp4", 0x22), to: list.id)
+        let third = try await coordinator.add(bookmarkedMedia("third.mp4", 0x23), to: list.id)
+        try await coordinator.playEntry(first.id, in: list.id)
+        try await coordinator.setPlaybackOrder(.random, for: list.id)
+        await engine.sendPlaybackEnded()
+        try await waitUntilAsync { await engine.loadedMediaNames.count == 2 }
+        #expect(coordinator.displayedEntryID == third.id)
+
+        let removal = try await coordinator.removeFromSidebar(third.id, in: list.id)
+        await engine.sendPlaybackEnded()
+        try await waitUntilAsync { await engine.loadedMediaNames.count == 3 }
+        try await coordinator.undoRemoval(removal)
+        #expect(coordinator.displayedEntryID == second.id)
+        let saved = try #require(await store.loadLibrary().playlists.first)
+        #expect(saved.entries.map(\.id) == [first.id, second.id, third.id])
+        #expect(saved.randomRound?.playedEntryIDs == [first.id, third.id, second.id])
+        await coordinator.next()
+        #expect(coordinator.state == .stopped)
+        #expect(await engine.loadedMediaNames == ["first.mp4", "third.mp4", "second.mp4"])
+    }
+
+    @Test("列表循环进入新随机轮次后撤销，上一轮的已播记录不带到新一轮")
+    func undoAfterRandomWrapDoesNotRestoreOldHistory() async throws {
+        let engine = PlaylistFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine, randomizer: ReversePlaylistRandomizer())
+        let list = try await coordinator.createPlaylist(named: "循环撤销")
+        let first = try await coordinator.add(bookmarkedMedia("first.mp4", 0x21), to: list.id)
+        let second = try await coordinator.add(bookmarkedMedia("second.mp4", 0x22), to: list.id)
+        try await coordinator.playEntry(first.id, in: list.id)
+        try await coordinator.setPlaybackOrder(.random, for: list.id)
+        try await coordinator.setRepeatMode(.playlist, for: list.id)
+        await coordinator.next()
+        let removal = try await coordinator.removeFromSidebar(second.id, in: list.id)
+        await engine.sendPlaybackEnded()
+        try await waitUntilAsync { await engine.loadedMediaNames.count == 3 }
+        #expect(coordinator.displayedEntryID == first.id)
+
+        try await coordinator.undoRemoval(removal)
+        try await coordinator.setRepeatMode(.none, for: list.id)
+        #expect(coordinator.playlists.first?.randomRound?.playedEntryIDs == [first.id])
+        await coordinator.next()
+        #expect(coordinator.displayedEntryID == second.id)
+    }
+
+    @Test("脱离播放期间开启随机后撤销，当前播放项计入新轮次")
+    func undoDetachedEntryAfterEnablingRandom() async throws {
+        let engine = PlaylistFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine)
+        let list = try await coordinator.createPlaylist(named: "切换随机")
+        let first = try await coordinator.add(bookmarkedMedia("first.mp4", 0x21), to: list.id)
+        _ = try await coordinator.add(bookmarkedMedia("second.mp4", 0x22), to: list.id)
+        try await coordinator.playEntry(first.id, in: list.id)
+        let removal = try await coordinator.removeFromSidebar(first.id, in: list.id)
+        try await coordinator.setPlaybackOrder(.random, for: list.id)
+        try await coordinator.undoRemoval(removal)
+        #expect(coordinator.displayedEntryID == first.id)
+        #expect(coordinator.playlists.first?.randomRound?.playedEntryIDs == [first.id])
+        await coordinator.next()
+        await coordinator.next()
+        #expect(await engine.loadedMediaNames == ["first.mp4", "second.mp4"])
+    }
+
+    @Test("共享文件恢复后撤销使用新书签，只有确认替换才重置进度和轨道", arguments: [false, true])
+    func undoUsesLatestSharedMediaReference(replace: Bool) async throws {
+        let identity = LocalFileIdentity(rawValue: Data([0x41]))
+        let original = PersistentLocalMediaReference(
+            id: LocalMediaReferenceID(), bookmark: Data([0x42]), lastKnownPath: "/tmp/old.mp4",
+            fileIdentity: identity, availability: .missing
+        )
+        let first = PlaylistEntry(
+            media: original, resumePosition: 41, playbackPreferences: EntryPlaybackPreferences(subtitle: .off)
+        )
+        let second = PlaylistEntry(media: original, resumePosition: 72)
+        let list = Playlist(name: "共享文件", entries: [first, second], currentEntryID: second.id)
+        let store = InMemoryPlaylistStore(library: PlaylistLibrary(playlists: [list], activePlaylistID: list.id))
+        let coordinator = PlaybackCoordinator(engine: PlaylistFakePlaybackEngine(), playlistStore: store)
+        try await coordinator.restorePersistentState()
+        let removal = try await coordinator.removeFromSidebar(first.id, in: list.id)
+        let newMedia = LocalMedia(
+            url: URL(fileURLWithPath: "/tmp/new.mp4"), bookmark: Data([0x43]),
+            fileIdentity: replace ? LocalFileIdentity(rawValue: Data([0x44])) : identity
+        )
+        try await coordinator.relocateMissingMedia(
+            referenceID: original.id, to: newMedia, confirmedReplacement: replace
+        )
+        try await coordinator.undoRemoval(removal)
+
+        let entries = try #require(await store.loadLibrary().playlists.first?.entries)
+        #expect(entries.map(\.id) == [first.id, second.id])
+        #expect(entries.allSatisfy {
+            $0.media.id == original.id && $0.media.availability == .available
+                && $0.media.bookmark == newMedia.bookmark && $0.media.lastKnownPath == newMedia.url.path
+        })
+        let expectedPreferences = replace ? EntryPlaybackPreferences() : first.playbackPreferences
+        #expect(entries.first?.resumePosition == (replace ? nil : 41))
+        #expect(entries.first?.playbackPreferences == expectedPreferences)
+        let restored = try #require(coordinator.nowPlayingList.entries.first)
+        #expect(restored.id == first.id && !restored.isMediaMissing)
+        #expect(restored.media.url == newMedia.url && restored.media.bookmark == newMedia.bookmark)
+        #expect(restored.resumePosition == (replace ? nil : 41))
+        #expect(restored.playbackPreferences == expectedPreferences)
+        #expect(coordinator.displayedEntryID == second.id)
+    }
+
     @Test("撤销只改回浏览列表中的条目，不切换来源或撤回其他编辑")
     func undoFromBrowsedPlaylistLeavesPlayingQueueAlone() async throws {
         let engine = PlaylistFakePlaybackEngine()
@@ -339,7 +452,7 @@ struct NamedPlaylistCoordinatorTests {
         #expect(await engine.commands == [.load])
     }
 
-    @Test("临时队列移除和撤销不切换当前项，打开新媒体后旧操作失效")
+    @Test("正在播放列表移除和撤销不切换当前项，打开新媒体后旧操作失效")
     func temporaryQueueRemovalCannotReplaceNewMedia() async throws {
         let engine = PlaylistFakePlaybackEngine()
         let coordinator = PlaybackCoordinator(engine: engine)
@@ -780,6 +893,13 @@ struct NamedPlaylistCoordinatorTests {
         #expect(coordinator.missingMediaNotice == .noPlayableEntries(missingCount: 2))
         #expect(coordinator.nowPlayingList.currentIndex == (removingCurrent ? nil : 0))
         #expect(await engine.loadedMediaNames == ["only-playable.mp4"])
+        if removingCurrent {
+            await coordinator.open(bookmarkedMedia("other.mp4", 0x77))
+        } else {
+            await coordinator.play()
+        }
+        #expect(coordinator.missingMediaNotice == .none)
+        #expect(await engine.loadedMediaNames.last == (removingCurrent ? "other.mp4" : "only-playable.mp4"))
     }
 
     @Test("顺序自动加载期间才失去访问权限会标记缺失并继续推进")
@@ -1474,7 +1594,7 @@ struct PlaylistProgressionTests {
         )
         let library = PlaylistLibrary(playlists: [playlist], activePlaylistID: playlist.id)
         let store: any PlaylistStore = interruptHistory
-            ? InterruptedHistoryStore(library: library) : InMemoryPlaylistStore(library: library)
+            ? InterruptedPlaylistStore(interrupting: .randomHistory, library: library) : InMemoryPlaylistStore(library: library)
         let media = LocalMedia(
             url: URL(fileURLWithPath: reference.lastKnownPath), referenceID: reference.id, bookmark: Data([0xA3])
         )
@@ -1767,17 +1887,22 @@ private enum PlaylistEngineCommand: Equatable, Sendable {
     case stop
 }
 
-/// 先接受书签修复，仅中断第一次记录随机历史的提交。
-private actor InterruptedHistoryStore: PlaylistStore {
+/// 仅中断选定的第一次写入，重试及其他操作通过真实的内存存储执行。
+actor InterruptedPlaylistStore: PlaylistStore {
+    enum Write { case snapshot, randomHistory }
+
     private let base: InMemoryPlaylistStore
+    private let interruptedWrite: Write
     private var interrupted = false
 
-    init(library: PlaylistLibrary) {
+    init(interrupting write: Write, library: PlaylistLibrary) {
+        interruptedWrite = write
         base = InMemoryPlaylistStore(library: library)
     }
 
     func commit(_ library: PlaylistLibrary) async throws {
-        if !interrupted, library.playlists.contains(where: { $0.randomRound?.playedEntryIDs.isEmpty == false }) {
+        if interruptedWrite == .randomHistory, !interrupted,
+           library.playlists.contains(where: { $0.randomRound?.playedEntryIDs.isEmpty == false }) {
             interrupted = true
             throw PlaylistStoreError.unavailable("写入历史中断")
         }
@@ -1789,7 +1914,11 @@ private actor InterruptedHistoryStore: PlaylistStore {
     func updateMediaReferences(_ references: [PersistentLocalMediaReference]) async {
         await base.updateMediaReferences(references)
     }
-    func savePlaybackSnapshot(_ snapshot: PlaybackPersistenceSnapshot) async {
+    func savePlaybackSnapshot(_ snapshot: PlaybackPersistenceSnapshot) async throws {
+        if interruptedWrite == .snapshot, !interrupted {
+            interrupted = true
+            throw PlaylistStoreError.unavailable("快照写入中断")
+        }
         await base.savePlaybackSnapshot(snapshot)
     }
     func updateExternalSubtitleReferences(_ references: [PersistentExternalSubtitleReference]) async {

@@ -539,6 +539,8 @@ final class PlaybackViewController: NSViewController {
 
     // 自动隐藏只适用于闲置的视频观看；辅助技术或局部操作优先。
     func canAutomaticallyHideControls(pointerInControls: Bool) -> Bool {
+        if case .failed = coordinator.persistenceNotice { return false }
+        if case .noPlayableEntries = coordinator.missingMediaNotice { return false }
         guard isFullScreen, isControlsVisible, chrome.autoHide, coordinator.state == .playing,
               coordinator.mediaPresentation?.kind == .video,
               !isPlaylistVisible, !isTrackingMenu, !pointerInControls, chrome.scrubbingEntryID == nil,
@@ -616,6 +618,15 @@ final class PlaybackViewController: NSViewController {
             .dropFirst()
             .sink { [weak self] _ in self?.scheduleControlsAutoHide() }
             .store(in: &accessibilityCancellables)
+        // 侧栏默认收起，保存失败和文件缺失数量始终显示在播放控制区。
+        coordinator.$persistenceNotice.removeDuplicates()
+            .combineLatest(coordinator.$missingMediaNotice.removeDuplicates())
+            .dropFirst()
+            .sink { [weak self] persistence, missing in
+                if case .failed = persistence { self?.handlePointerActivity() }
+                else if case .noPlayableEntries = missing { self?.handlePointerActivity() }
+                else { self?.scheduleControlsAutoHide() }
+            }.store(in: &accessibilityCancellables)
         coordinator.$state.combineLatest(coordinator.$mediaPresentation)
             .receive(on: RunLoop.main)
             .sink { [weak self] state, _ in
@@ -690,9 +701,8 @@ final class PlaybackViewController: NSViewController {
         coordinator.$persistenceNotice
             .removeDuplicates()
             .dropFirst()
-            .compactMap { [localization] notice -> String? in
-                guard case let .failed(message) = notice else { return nil }
-                return localization.format("accessibility.storageFailed", message)
+            .compactMap { [localization] notice in
+                PlaybackStatusText.storageFailure(notice, localization: localization)
             }
             .sink { [weak self] message in self?.announceForAccessibility(message) }
             .store(in: &accessibilityCancellables)
@@ -731,10 +741,7 @@ final class PlaybackViewController: NSViewController {
                 ?? localization.text("media.selectedFile")
             return localization.format("accessibility.fileMissing", name)
         case let .noPlayableEntries(missingCount):
-            return localization.format(
-                "accessibility.noPlayableEntries",
-                localization.integer(missingCount)
-            )
+            return PlaybackStatusText.noPlayableEntries(missingCount, localization: localization)
         case let .replacementConfirmationRequired(impact):
             return localization.format(
                 "accessibility.confirmReplacement",

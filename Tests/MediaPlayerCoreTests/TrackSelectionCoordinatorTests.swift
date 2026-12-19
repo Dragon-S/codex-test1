@@ -421,8 +421,8 @@ struct TrackSelectionCoordinatorTests {
         #expect(await engine.selectionCommands.contains(.subtitle(.off)))
     }
 
-    @Test("重新定位共享外部字幕会更新所有引用者并显示当前文件名")
-    func relocatesSharedExternalSubtitleForEveryEntry() async throws {
+    @Test("重新定位共享外部字幕会更新所有引用者，包括撤销移除的条目", arguments: [false, true])
+    func relocatesSharedExternalSubtitleForEveryEntry(undoRemovedEntry: Bool) async throws {
         let store = InMemoryPlaylistStore()
         let reference = PersistentExternalSubtitleReference(
             id: ExternalSubtitleReferenceID(),
@@ -453,7 +453,11 @@ struct TrackSelectionCoordinatorTests {
             bookmark: Data([0x0B])
         )
 
+        let removal = undoRemovedEntry
+            ? try await coordinator.removeFromSidebar(entries[1].id, in: coordinator.activePlaylistID)
+            : nil
         await coordinator.relocateExternalSubtitle(relocated)
+        if let removal { try await coordinator.undoRemoval(removal) }
 
         let library = await store.loadLibrary()
         let references = library.playlists[0].entries.compactMap { entry -> PersistentExternalSubtitleReference? in
@@ -463,6 +467,8 @@ struct TrackSelectionCoordinatorTests {
         #expect(references.count == 2)
         #expect(references.allSatisfy { $0.lastKnownPath == relocated.url.path })
         #expect(references.allSatisfy { $0.bookmark == Data([0x0B]) })
+        #expect(coordinator.nowPlayingList.entries.map(\.playbackPreferences) ==
+            library.playlists[0].entries.map(\.playbackPreferences))
         #expect(coordinator.preferredExternalSubtitleName == "new-shared.ass")
         #expect(coordinator.isPreferredExternalSubtitleActive)
         #expect(coordinator.trackSelection.subtitle == .external(reference.id))
