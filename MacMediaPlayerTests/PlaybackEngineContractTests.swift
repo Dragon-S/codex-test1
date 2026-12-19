@@ -15,6 +15,7 @@ struct LibMPVPlaybackEngineContractTests {
         let positionSeconds: Double?
         let seekTargetSeconds: Double?
         let videoToolboxActive: Bool?
+        let outputDroppedFrames: Int?
         let fileName: String?
         let succeeded: Bool?
 
@@ -486,11 +487,80 @@ struct LibMPVPlaybackEngineContractTests {
         try await recorder.waitForPosition(30, loadID: loadID)
     }
 
+    @Test("同一视频转为软件解码后，首次定位进度就带有可用的总时长")
+    func softwareReloadIncludesDurationAtFirstProgress() async throws {
+        let canvas = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
+        let engine = LibMPVPlaybackEngine(videoView: canvas)
+        let recorder = ContractEventRecorder(events: engine.events)
+        let url = try makeSeekVideo()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let media = LocalMedia(url: url)
+        let original = PlaybackLoadID(rawValue: 61)
+        let retry = PlaybackLoadID(rawValue: 62)
+        await engine.load(media, loadID: original)
+        try await recorder.waitForState(.playing, loadID: original)
+
+        await engine.loadUsingSoftwareDecoding(media, loadID: retry)
+        await engine.seek(to: 3.25)
+        try await recorder.waitForPosition(3.25, loadID: retry)
+        // 测试片的视频轨有 6 秒，包含音轨的完整时长为 10 秒。
+        #expect(recorder.durationAtFirstProgress(loadID: retry) == 10)
+    }
+
     @Test("真实 libmpv 适配器可显式使用软件解码加载视频")
     func realAdapterLoadsVideoUsingSoftwareDecoding() async throws {
         try await verifyVideoLoad(loadID: PlaybackLoadID(rawValue: 17)) { engine, media, loadID in
             await engine.loadUsingSoftwareDecoding(media, loadID: loadID)
         }
+    }
+
+    private final class DelayedDrawingContext: NSOpenGLContext {
+        private let delayLock = NSLock()
+        private var pending = false
+
+        var isDelayPending: Bool { delayLock.withLock { pending } }
+
+        func delayNextFrame() {
+            delayLock.withLock { pending = true }
+        }
+
+        override func makeCurrentContext() {
+            super.makeCurrentContext()
+            let shouldDelay = delayLock.withLock {
+                defer { pending = false }
+                return pending
+            }
+            // 模拟一次绘制资源争用，时间略长于 30 帧/秒素材的两个帧间隔。
+            if shouldDelay { Thread.sleep(forTimeInterval: 0.068) }
+        }
+    }
+
+    @Test("软件解码时一次短暂的绘制延迟不应丢失下一帧")
+    func softwarePlaybackAbsorbsDrawingDelay() async throws {
+        let canvas = PlaybackCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 180))
+        let format = try #require(canvas.pixelFormat)
+        let context = try #require(DelayedDrawingContext(format: format, share: nil))
+        canvas.openGLContext = context
+        let log = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: log) }
+        let evidence = try InternalQualificationRecorder(fileURL: log)
+        let engine = LibMPVPlaybackEngine(videoView: canvas, qualificationRecorder: evidence)
+        let events = ContractEventRecorder(events: engine.events)
+        let url = try makeRedMP4()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let id = PlaybackLoadID(rawValue: 63)
+        await engine.loadUsingSoftwareDecoding(LocalMedia(url: url), loadID: id)
+        try await events.waitForPlaybackProgress(past: 0.5, loadID: id)
+        context.delayNextFrame()
+        try await events.waitForPlaybackProgress(past: 1.5, loadID: id)
+        #expect(!context.isDelayPending)
+        await evidence.flush()
+        let samples = try QualificationEvent.read(String(contentsOf: log, encoding: .utf8))
+            .filter { $0.loadID == id.rawValue && $0.kind == "steady_state_sample" }
+        let before = try #require(samples.last { ($0.positionSeconds ?? 0) <= 0.5 }?.outputDroppedFrames)
+        let after = try #require(samples.last { ($0.positionSeconds ?? 0) > 1.25 }?.outputDroppedFrames)
+        #expect(before >= 0)
+        #expect(after == before)
     }
 
     @Test("真实适配器通过 VideoToolbox 硬件解码加载视频")
