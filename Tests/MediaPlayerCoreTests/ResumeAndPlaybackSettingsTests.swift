@@ -56,26 +56,28 @@ struct ResumeAndPlaybackSettingsTests {
         await engine.sendTimeline(position: 28, duration: 180)
         try await waitUntil { coordinator.position == 28 }
 
-        func selectDestination() async throws {
+        func selectDestination(accepted: Bool) async throws {
             switch change {
             case .sidebar: try await coordinator.playEntry(entries[2].id, in: list.id)
             case .next, .naturalEnd: await coordinator.next()
             case .previous: await coordinator.previous()
-            case .openFile: await coordinator.open(LocalMedia(url: URL(fileURLWithPath: "/tmp/open.mp4")))
+            case .openFile:
+                let opened = await coordinator.open([LocalMedia(url: URL(fileURLWithPath: "/tmp/open.mp4"))])
+                #expect(opened == accepted)
             }
         }
         if change == .naturalEnd {
             await engine.finish()
             try await waitUntil { coordinator.state == .stopped || coordinator.displayedEntryID != entries[1].id }
         } else {
-            try await selectDestination()
+            try await selectDestination(accepted: false)
         }
         #expect(coordinator.persistenceNotice == .failed("快照写入中断"))
         #expect(coordinator.displayedEntryID == entries[1].id)
         #expect(await store.loadLibrary().playlists == [list])
         #expect(await engine.commands.filter { $0 == .load }.count == 1)
 
-        try await selectDestination()
+        try await selectDestination(accepted: true)
         #expect(coordinator.persistenceNotice == .none)
         #expect(coordinator.displayedEntryID != entries[1].id)
         let saved = try #require(await store.loadLibrary().playlists.first?.entries[1])

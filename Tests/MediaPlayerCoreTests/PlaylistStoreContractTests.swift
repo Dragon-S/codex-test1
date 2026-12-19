@@ -390,8 +390,8 @@ struct NamedPlaylistCoordinatorTests {
         #expect(await engine.loadedMediaNames == ["first.mp4", "second.mp4"])
     }
 
-    @Test("共享文件恢复后撤销使用新书签，只有确认替换才重置进度和轨道", arguments: [false, true])
-    func undoUsesLatestSharedMediaReference(replace: Bool) async throws {
+    @Test("共享文件恢复后撤销使用新书签，只有确认替换才重置进度和轨道", arguments: [false, true], [false, true])
+    func undoUsesLatestSharedMediaReference(replace: Bool, hasFileIdentity: Bool) async throws {
         let identity = LocalFileIdentity(rawValue: Data([0x41]))
         let original = PersistentLocalMediaReference(
             id: LocalMediaReferenceID(), bookmark: Data([0x42]), lastKnownPath: "/tmp/old.mp4",
@@ -406,9 +406,10 @@ struct NamedPlaylistCoordinatorTests {
         let coordinator = PlaybackCoordinator(engine: PlaylistFakePlaybackEngine(), playlistStore: store)
         try await coordinator.restorePersistentState()
         let removal = try await coordinator.removeFromSidebar(first.id, in: list.id)
+        let newIdentity = replace ? LocalFileIdentity(rawValue: Data([0x44])) : identity
         let newMedia = LocalMedia(
-            url: URL(fileURLWithPath: "/tmp/new.mp4"), bookmark: Data([0x43]),
-            fileIdentity: replace ? LocalFileIdentity(rawValue: Data([0x44])) : identity
+            url: URL(fileURLWithPath: replace && !hasFileIdentity ? "/tmp/new.mkv" : "/tmp/new.mp4"),
+            bookmark: Data([0x43]), fileIdentity: hasFileIdentity ? newIdentity : nil
         )
         try await coordinator.relocateMissingMedia(
             referenceID: original.id, to: newMedia, confirmedReplacement: replace
@@ -417,6 +418,7 @@ struct NamedPlaylistCoordinatorTests {
 
         let entries = try #require(await store.loadLibrary().playlists.first?.entries)
         #expect(entries.map(\.id) == [first.id, second.id])
+        #expect(entries.allSatisfy { $0.media.fileIdentity == (replace ? newMedia.fileIdentity : identity) })
         #expect(entries.allSatisfy {
             $0.media.id == original.id && $0.media.availability == .available
                 && $0.media.bookmark == newMedia.bookmark && $0.media.lastKnownPath == newMedia.url.path
@@ -430,6 +432,46 @@ struct NamedPlaylistCoordinatorTests {
         #expect(restored.resumePosition == (replace ? nil : 41))
         #expect(restored.playbackPreferences == expectedPreferences)
         #expect(coordinator.displayedEntryID == second.id)
+    }
+
+    @Test("脱离播放期间替换共享文件，撤销不会把旧会话进度写给新文件", arguments: [false, true])
+    func undoReplacementLeavesOldPlaybackDetached(replaceAgain: Bool) async throws {
+        let engine = PlaylistFakePlaybackEngine()
+        let store = InMemoryPlaylistStore()
+        let coordinator = PlaybackCoordinator(engine: engine, playlistStore: store)
+        let list = try await coordinator.createPlaylist(named: "脱离后替换")
+        let first = try await coordinator.add(bookmarkedMedia("old.mp4", 0x11), to: list.id)
+        let second = try await coordinator.duplicateEntry(first.id, in: list.id)
+        try await coordinator.playEntry(first.id, in: list.id)
+        await engine.sendAudioDetails()
+        try await waitUntilAsync { await store.loadLibrary().playlists.first?.entries.first?.resumePosition == 42 }
+        let removal = try await coordinator.removeFromSidebar(first.id, in: list.id)
+        try await coordinator.relocateMissingMedia(
+            referenceID: first.media.id, to: bookmarkedMedia("new.mkv", 0x12), confirmedReplacement: true
+        )
+        if replaceAgain {
+            try await coordinator.relocateMissingMedia(
+                referenceID: first.media.id, to: bookmarkedMedia("last.mp4", 0x13), confirmedReplacement: true
+            )
+        }
+        try await coordinator.undoRemoval(removal)
+        if replaceAgain {
+            // 再次移除和撤销时，条目身份没变，文件已经换了。
+            let again = try await coordinator.removeFromSidebar(first.id, in: list.id)
+            try await coordinator.undoRemoval(again)
+        }
+        #expect(coordinator.detachedNowPlayingEntry?.id == first.id)
+        #expect(coordinator.displayedMedia?.url.lastPathComponent == "old.mp4")
+        #expect(coordinator.nowPlayingList.currentIndex == nil)
+        await coordinator.pause()
+        let saved = try #require(await store.loadLibrary().playlists.first)
+        #expect(saved.entries.map(\.id) == [first.id, second.id])
+        #expect(saved.entries.allSatisfy { $0.resumePosition == nil && !$0.isCompleted })
+        #expect(saved.currentEntryID == second.id)
+        await engine.sendPlaybackEnded()
+        try await waitUntilAsync { await engine.loadedMediaNames.count == 2 }
+        #expect(coordinator.displayedEntryID == second.id)
+        #expect(await engine.loadedMediaNames == ["old.mp4", replaceAgain ? "last.mp4" : "new.mkv"])
     }
 
     @Test("撤销只改回浏览列表中的条目，不切换来源或撤回其他编辑")
@@ -1719,6 +1761,31 @@ struct PlaylistProgressionTests {
             "second.mp4", "third.mp4", "first.mp4",
         ])
         #expect(await engine.commands == [.load, .load, .load, .load])
+    }
+
+    @Test("随机播放遇到缺失边界后，回到上一首时清除已过期的提示")
+    func previousClearsRandomMissingBoundary() async throws {
+        let entries = (0...2).map { index in
+            PlaylistEntry(media: PersistentLocalMediaReference(
+                id: LocalMediaReferenceID(), bookmark: Data([UInt8(index)]),
+                lastKnownPath: "/tmp/history-\(index).mp4", availability: index == 2 ? .missing : .available
+            ))
+        }
+        let list = Playlist(
+            name: "随机返回", entries: entries, currentEntryID: entries[0].id, playbackOrder: .random
+        )
+        let store = InMemoryPlaylistStore(library: PlaylistLibrary(playlists: [list], activePlaylistID: list.id))
+        let engine = PlaylistFakePlaybackEngine()
+        let coordinator = PlaybackCoordinator(engine: engine, playlistStore: store)
+        try await coordinator.restorePersistentState()
+        await coordinator.play()
+        await coordinator.next()
+        await coordinator.next()
+        #expect(coordinator.missingMediaNotice == .noPlayableEntries(missingCount: 1))
+
+        await coordinator.previous()
+        #expect(coordinator.missingMediaNotice == .none)
+        #expect(await engine.loadedMediaNames == ["history-0.mp4", "history-1.mp4", "history-0.mp4"])
     }
 
     @Test("随机自动推进同样跳过已知缺失条目且不会开启空轮次")

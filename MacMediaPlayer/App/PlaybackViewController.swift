@@ -537,10 +537,17 @@ final class PlaybackViewController: NSViewController {
         canAutomaticallyHideControls(pointerInControls: isPointOverControls(point))
     }
 
+    private static func hasBlockingNotice(
+        _ persistence: PlaylistPersistenceNotice, _ missing: MissingMediaNotice
+    ) -> Bool {
+        if case .failed = persistence { return true }
+        if case .noPlayableEntries = missing { return true }
+        return false
+    }
+
     // 自动隐藏只适用于闲置的视频观看；辅助技术或局部操作优先。
     func canAutomaticallyHideControls(pointerInControls: Bool) -> Bool {
-        if case .failed = coordinator.persistenceNotice { return false }
-        if case .noPlayableEntries = coordinator.missingMediaNotice { return false }
+        if Self.hasBlockingNotice(coordinator.persistenceNotice, coordinator.missingMediaNotice) { return false }
         guard isFullScreen, isControlsVisible, chrome.autoHide, coordinator.state == .playing,
               coordinator.mediaPresentation?.kind == .video,
               !isPlaylistVisible, !isTrackingMenu, !pointerInControls, chrome.scrubbingEntryID == nil,
@@ -619,12 +626,13 @@ final class PlaybackViewController: NSViewController {
             .sink { [weak self] _ in self?.scheduleControlsAutoHide() }
             .store(in: &accessibilityCancellables)
         // 侧栏默认收起，保存失败和文件缺失数量始终显示在播放控制区。
-        coordinator.$persistenceNotice.removeDuplicates()
-            .combineLatest(coordinator.$missingMediaNotice.removeDuplicates())
+        coordinator.$persistenceNotice
+            .combineLatest(coordinator.$missingMediaNotice)
+            .map { Self.hasBlockingNotice($0, $1) }
+            .removeDuplicates()
             .dropFirst()
-            .sink { [weak self] persistence, missing in
-                if case .failed = persistence { self?.handlePointerActivity() }
-                else if case .noPlayableEntries = missing { self?.handlePointerActivity() }
+            .sink { [weak self] isBlocking in
+                if isBlocking { self?.handlePointerActivity() }
                 else { self?.scheduleControlsAutoHide() }
             }.store(in: &accessibilityCancellables)
         coordinator.$state.combineLatest(coordinator.$mediaPresentation)

@@ -285,18 +285,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         panel.beginSheetModal(for: window) { [weak self] response in
             guard response == .OK, !panel.urls.isEmpty else { return }
             Task { @MainActor [weak self] in
-                self?.play(panel.urls)
+                await self?.play(panel.urls)
             }
         }
     }
 
-    private func play(_ urls: [URL]) {
+    private func play(_ urls: [URL]) async {
+        guard let coordinator else { return }
         let newSecurityScopedURLs = urls.filter { $0.startAccessingSecurityScopedResource() }
         let media = urls.map(localMediaFactory.media(for:))
+        guard await coordinator.open(media) else {
+            // 旧条目保存失败时仍要继续播放，只释放这次选择的文件。
+            for url in newSecurityScopedURLs { url.stopAccessingSecurityScopedResource() }
+            return
+        }
         releaseSecurityScope()
         securityScopedURLs = newSecurityScopedURLs
-        guard let coordinator else { return }
-        Task { await coordinator.open(media) }
     }
 
     private func openExternalSubtitle(_ action: ExternalSubtitlePanelAction) {

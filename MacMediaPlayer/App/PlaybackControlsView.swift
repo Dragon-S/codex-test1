@@ -1194,7 +1194,8 @@ struct NowPlayingListView: View {
     }
 
     private func entryPresentation(for entry: PlaylistEntry, in playlist: Playlist) -> PlaylistEntryPresentation {
-        let current = coordinator.activePlaylistID == playlist.id && coordinator.displayedEntryID == entry.id
+        let current = coordinator.activePlaylistID == playlist.id
+            && coordinator.detachedNowPlayingEntry == nil && coordinator.displayedEntryID == entry.id
         return PlaylistEntryPresentation(
             state: current ? coordinator.state : nil, selected: selectedEntryID == entry.id,
             missing: entry.media.availability == .missing,

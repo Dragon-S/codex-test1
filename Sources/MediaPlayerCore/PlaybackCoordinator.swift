@@ -159,6 +159,7 @@ public struct SidebarRemoval: Sendable, Identifiable {
     fileprivate let wasCurrent: Bool
     fileprivate let randomRound: RandomPlaybackRound?
     fileprivate let roundVersion: UInt64
+    fileprivate let replacementVersion: UInt64
     fileprivate let successors: [PlaylistEntryID]
 }
 
@@ -224,6 +225,7 @@ public final class PlaybackCoordinator: ObservableObject {
     private var detachedSuccessorEntryIDs: [PlaylistEntryID] = []
     // 相邻两轮可能恰好同序。只在本次会话内区分撤销操作所属的轮次。
     private var roundVersions: [PlaylistID: UInt64] = [:]
+    private var replacementVersions: [LocalMediaReferenceID: UInt64] = [:]
     private var automaticLoadIDs: Set<PlaybackLoadID> = []
     private var softwareDecodingLoadIDs: Set<PlaybackLoadID> = []
     private var automaticFailures: [PlaybackFailureRecovery] = []
@@ -259,17 +261,20 @@ public final class PlaybackCoordinator: ObservableObject {
         }
     }
 
-    public func open(_ media: LocalMedia) async {
+    @discardableResult
+    public func open(_ media: LocalMedia) async -> Bool {
         await open([media])
     }
 
-    public func open(_ mediaItems: [LocalMedia]) async {
+    @discardableResult
+    public func open(_ mediaItems: [LocalMedia]) async -> Bool {
         await open(mediaItems.map { NowPlayingEntry(media: $0) })
     }
 
-    public func open(_ entries: [NowPlayingEntry]) async {
-        guard let first = entries.first else { return }
-        guard await saveBeforeChangingEntry() else { return }
+    /// 返回本次打开的列表是否已接管播放，供调用方决定保留哪一组文件访问权限。
+    @discardableResult
+    public func open(_ entries: [NowPlayingEntry]) async -> Bool {
+        guard let first = entries.first, await saveBeforeChangingEntry() else { return false }
         resetAutomaticFailureCycle()
         nowPlayingList = NowPlayingList(entries: entries, currentIndex: 0)
         if activePlaylistID != nil { playbackRate = 1 }
@@ -282,6 +287,7 @@ public final class PlaybackCoordinator: ObservableObject {
         playbackFailureNotice = .none
         resetTimeline(for: first)
         await load(first.media)
+        return nowPlayingList.entries.first?.id == first.id
     }
 
     @discardableResult
@@ -563,8 +569,10 @@ public final class PlaybackCoordinator: ObservableObject {
             id: id, name: queued?.media.url.lastPathComponent
                 ?? URL(fileURLWithPath: saved?.media.lastKnownPath ?? "").lastPathComponent,
             playlistID: playlistID, remainingIDs: ids, index: index, saved: saved, queued: queued,
-            wasCurrent: list?.currentEntryID == id, randomRound: list?.randomRound,
+            wasCurrent: playlistID == activePlaylistID ? currentEntry?.id == id : list?.currentEntryID == id,
+            randomRound: list?.randomRound,
             roundVersion: playlistID.flatMap { roundVersions[$0] } ?? 0,
+            replacementVersion: saved.flatMap { replacementVersions[$0.media.id] } ?? 0,
             successors: detachedSuccessorEntryIDs
         )
         if case let .recovery(recovery) = playbackFailureNotice, recovery.entryID == id,
@@ -592,7 +600,12 @@ public final class PlaybackCoordinator: ObservableObject {
         if active {
             guard removal.queued != nil, nowPlayingList.entries.map(\.id) == removal.remainingIDs else { return }
         }
-        let reattach = active && detachedNowPlayingEntry?.id == removal.id
+        // 同一个引用可能已经过多次替换。旧会话继续脱离播放，不能写回新文件。
+        let replaced = removal.saved.map {
+            replacementVersions[$0.media.id, default: 0] != removal.replacementVersion
+        } ?? false
+        let wasDetached = active && removal.wasCurrent && detachedNowPlayingEntry?.id == removal.id
+        let reattach = wasDetached && !replaced
         var queued = removal.queued
         let subtitle = latestSharedSubtitle(for: removal.saved?.playbackPreferences ?? queued?.playbackPreferences)
         if let subtitle, let entry = queued {
@@ -604,7 +617,8 @@ public final class PlaybackCoordinator: ObservableObject {
             guard list.entries.map(\.id) == removal.remainingIDs else { return }
             var entries = list.entries
             let restoredEntry = restoringSharedMedia(
-                for: subtitle.map { replacingExternalSubtitleReference($0, in: saved) } ?? saved, queued: queued
+                for: subtitle.map { replacingExternalSubtitleReference($0, in: saved) } ?? saved,
+                queued: queued, reset: replaced
             )
             entries.insert(restoredEntry.saved, at: removal.index)
             queued = restoredEntry.queued
@@ -629,8 +643,12 @@ public final class PlaybackCoordinator: ObservableObject {
         entries.insert(queued, at: removal.index)
         let currentID = reattach ? removal.id : currentEntry?.id
         nowPlayingList = NowPlayingList(entries: entries, currentIndex: entries.firstIndex { $0.id == currentID })
-        if reattach { detachedNowPlayingEntry = nil }
-        if reattach || detachedNowPlayingEntry != nil { detachedSuccessorEntryIDs = removal.successors }
+        if reattach {
+            detachedNowPlayingEntry = nil
+            detachedSuccessorEntryIDs = []
+        } else if detachedNowPlayingEntry != nil && !wasDetached {
+            detachedSuccessorEntryIDs = removal.successors
+        }
     }
 
     private func latestSharedSubtitle(
@@ -646,13 +664,12 @@ public final class PlaybackCoordinator: ObservableObject {
     }
 
     private func restoringSharedMedia(
-        for saved: PlaylistEntry, queued: NowPlayingEntry?
+        for saved: PlaylistEntry, queued: NowPlayingEntry?, reset: Bool
     ) -> (saved: PlaylistEntry, queued: NowPlayingEntry?) {
         // 其他条目可能已重定位或替换同一个文件，撤销不能把旧书签写回。
         guard let latest = playlists.lazy.flatMap(\.entries).first(where: { $0.media.id == saved.media.id })?.media,
-              latest != saved.media else { return (saved, queued) }
+              reset || latest != saved.media else { return (saved, queued) }
         let media = localMedia(for: latest, availability: latest.availability)
-        let reset = mediaReplacementAssessor.isObviousReplacement(existing: saved.media, candidate: media)
         return (
             saved.replacingMedia(latest, reset: reset),
             queued?.replacingMedia(media, reset: reset)
@@ -830,7 +847,7 @@ public final class PlaybackCoordinator: ObservableObject {
             id: referenceID,
             bookmark: bookmark,
             lastKnownPath: media.url.path,
-            fileIdentity: media.fileIdentity ?? existingReference.fileIdentity,
+            fileIdentity: media.fileIdentity ?? (isObviousReplacement ? nil : existingReference.fileIdentity),
             availability: .available
         )
         let updatedPlaylists = playlists.map { playlist in
@@ -841,6 +858,7 @@ public final class PlaybackCoordinator: ObservableObject {
             return playlist.replacingEntries(entries, currentEntryID: playlist.currentEntryID)
         }
         try await commit(updatedPlaylists, activePlaylistID: activePlaylistID)
+        if isObviousReplacement { replacementVersions[referenceID, default: 0] &+= 1 }
         let replacementMedia = LocalMedia(
             url: media.url,
             referenceID: referenceID,
@@ -1538,7 +1556,6 @@ public final class PlaybackCoordinator: ObservableObject {
             await engine.stop()
             return
         }
-        missingMediaNotice = .none
         await move(to: destination, automaticallySelected: true)
     }
 
@@ -1547,6 +1564,7 @@ public final class PlaybackCoordinator: ObservableObject {
             await engine.stop()
             return
         }
+        missingMediaNotice = .none
         detachedNowPlayingEntry = nil
         detachedSuccessorEntryIDs = []
         nowPlayingList = NowPlayingList(entries: nowPlayingList.entries, currentIndex: index)
@@ -1848,7 +1866,6 @@ public final class PlaybackCoordinator: ObservableObject {
             reportAutomaticFailureBoundary()
             return
         }
-        missingMediaNotice = .none
         await move(to: destination, automaticallySelected: true)
     }
 
@@ -1890,7 +1907,6 @@ public final class PlaybackCoordinator: ObservableObject {
         }
         guard await recordRandomSelection(candidate, in: round, startsNewRound: startsNewRound),
               let destination = nowPlayingList.entries.firstIndex(where: { $0.id == candidate }) else { return }
-        missingMediaNotice = .none
         await move(to: destination, automaticallySelected: true)
     }
 
