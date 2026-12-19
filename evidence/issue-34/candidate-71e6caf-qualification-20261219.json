@@ -1,0 +1,6244 @@
+{
+  "schema": 2,
+  "localDate": "2026-12-19",
+  "sourceCommit": "71e6caf7da727c3fa24c4f18495518b7b05cb15c",
+  "scope": "仅适用于所列 Apple M5 物理机上的离线内部 Release 候选。其他型号、所有 macOS 14 以上版本和公开分发均不在本次结论内。",
+  "identity": {
+    "commit": "71e6caf7da727c3fa24c4f18495518b7b05cb15c",
+    "clean": true,
+    "swift": 121,
+    "xcodeApp": 96,
+    "buildScriptGroups": 4,
+    "archs": [
+      "arm64",
+      "x86_64"
+    ],
+    "libraries": 12,
+    "verifiedEntitlements": true,
+    "sha256": "624b9accd0bdbc460cdadfe1089d32b2561fe03d71c9d7f2c14d960c1b786e1a",
+    "recordSHA256": "15dcd18c053d797f39fd233d9fc0d0d3c340f10967ece252a063bfa76d6feccf",
+    "archiveApp": {
+      "count": 27,
+      "sha256": "079ceb8428a53a83298f210db1606b0d897bd4f78a887cef2e09bae1e8133648"
+    },
+    "buildLogSHA256": "02a6fc1d2145854d0ea6b250e823afc6d0786313a4fa99ecf1eefc55be9f930b",
+    "xcresult": {
+      "count": 258,
+      "sha256": "f20a5528f0c7018ad00660a4af485b260c55e9a547ced488490aaa57d2838678"
+    },
+    "createdUTC": "20261219T025848Z",
+    "notices": {
+      "count": 9,
+      "sha256": "53d1200502ec02c39399263b01c2205ad5753973fc1cde604b7b0a919b92afb8"
+    },
+    "engine": {
+      "mpv": "v0.41.0",
+      "ffmpeg": "n8.1.2",
+      "dynamicClosure": "78ada7392a8d0470a435876ab36323b21b5d2145fe26afebe4a83f579e72a5f6"
+    },
+    "checks": {
+      "swiftContracts": "PASS",
+      "appAndRealEngineContracts": "PASS",
+      "freshUserData": "PASS",
+      "populatedUserData": "PASS",
+      "signedLaunch": "PASS"
+    },
+    "engineBuiltFromSource": false,
+    "configuration": "Release",
+    "locks": {
+      "sourceLockSHA256": "d4196585029d4eb5cf928480ea05c25558982b5335d889cc5b473baacd16e34c",
+      "coreAudioPatchSHA256": "6d4ba0544c4a68c115c5cfa1ea08b0b96141a423eaac632f125ba6eb7e7f9b25",
+      "preciseSeekPatchSHA256": "90a75bf3765a95fb1255c9aa0b1a7012399bc31ac7783abc1762f814f4f75245",
+      "mediaErrorsPatchSHA256": "588b5066fa94cfd6b51a5ca49223c605ea8efd6efdcc48f455db73ebd92377e0",
+      "videoToolboxPrerollPatchSHA256": "2d59059718248d504b2cfbebe7c729e947d8b48e2d33c21831919356f7ea9dc2",
+      "runtimeInputLockSHA256": "aa47181e6f8e91081b816582f73cc046f91f708f4ed9f7cea81f2211bdba739e",
+      "noticeLockSHA256": "53d1200502ec02c39399263b01c2205ad5753973fc1cde604b7b0a919b92afb8",
+      "headerLockSHA256": "f28b72470efc6eec5f31ac0774b823e476052def9aaa5af83bc7a1c6536b5c27"
+    },
+    "automatedSnapshot": "构建时的候选记录原样留存。物理验收结论见本文件的 overall 和 scenarios。运行库复用已验证的锁定产物，另行核对源码锁、补丁、动态库闭包和许可文件。"
+  },
+  "environment": {
+    "machine": "Apple M5 · 24 GiB · arm64",
+    "macOS": "27.2.1 (26B131)",
+    "ramGiB": 24,
+    "processArch": "arm64",
+    "xcode": "Xcode 27.3 Build version 27C47",
+    "quickTime": "10.5",
+    "systemLanguage": "简体中文",
+    "languages": [
+      "简体中文",
+      "英语"
+    ],
+    "defaultSettings": "深色，自动外观、旁白、增强对比度、减弱动态效果和降低透明度均关闭",
+    "power": "交互验收跨电池与交流电，正式长测统一交流供电"
+  },
+  "inputs": {
+    "01-test-tone.wav": {
+      "sha256": "5ccefa36a4d682b3654e8cdac3c9f05c0f178a9c6c1747ec6c9e91d798df30c3",
+      "bytes": 5760044,
+      "codecs": [
+        "pcm_s16le"
+      ]
+    },
+    "02-test-tone.wav": {
+      "sha256": "513a7b6ec70d6bb768d03ca0de1f140467b6a0af0b429918455e7f97fa533600",
+      "bytes": 5760044,
+      "codecs": [
+        "pcm_s16le"
+      ]
+    },
+    "03-test-tone.wav": {
+      "sha256": "d45aaeca1221d15800e0fadddaa148a55f2d2b8169b69d1f252c72b7fd08cf95",
+      "bytes": 5760044,
+      "codecs": [
+        "pcm_s16le"
+      ]
+    },
+    "04-captions.srt": {
+      "sha256": "8ec6ac4c111f256744539811894fcf8dbd63c4a0f6e551f950fb002b6a0b2fa9",
+      "bytes": 84,
+      "codecs": [
+        "subrip"
+      ]
+    },
+    "04-tracks-subtitles.mkv": {
+      "sha256": "760fd2783807478c8540b5049e114a9c60a3ced90bb6150b0051be52be64d761",
+      "bytes": 26855919,
+      "codecs": [
+        "h264",
+        "aac",
+        "aac",
+        "subrip"
+      ]
+    },
+    "04-tracks.mkv": {
+      "sha256": "8376e60a1e4810d5a92165c126fb5f12c2972b6504eff2ba76ad36910a03ecc8",
+      "bytes": 26855720,
+      "codecs": [
+        "h264",
+        "aac",
+        "aac"
+      ]
+    },
+    "05-corrupt.mp4": {
+      "sha256": "321e1812c764ab36748c716c8efb5cd628e6af46c7324c408453cd60781712cf",
+      "bytes": 42
+    },
+    "4k.mp4": {
+      "sha256": "7481d22b6cf21837a8bc7ef293d1af5124a6675e22fa3b93d87f29aeb9e11d56",
+      "bytes": 48476556,
+      "codecs": [
+        "hevc",
+        "aac"
+      ]
+    },
+    "Key-01-test-tone.wav": {
+      "sha256": "5ccefa36a4d682b3654e8cdac3c9f05c0f178a9c6c1747ec6c9e91d798df30c3",
+      "bytes": 5760044
+    },
+    "Key-02-test-tone.wav": {
+      "sha256": "513a7b6ec70d6bb768d03ca0de1f140467b6a0af0b429918455e7f97fa533600",
+      "bytes": 5760044
+    },
+    "Key-03-test-tone.wav": {
+      "sha256": "d45aaeca1221d15800e0fadddaa148a55f2d2b8169b69d1f252c72b7fd08cf95",
+      "bytes": 5760044
+    },
+    "audio-aac.m4a": {
+      "sha256": "bd0bc7ac571179abfa45f82a1977642770247ca6c17f70f8ea37df48d10c5c8f",
+      "bytes": 89289,
+      "codecs": [
+        "aac"
+      ]
+    },
+    "audio-alac.m4a": {
+      "sha256": "fdb6001cf473e261e70fec8ad2d05a66f30f5d95696b0f0ce193bb9fa47d7e39",
+      "bytes": 97465,
+      "codecs": [
+        "alac"
+      ]
+    },
+    "audio-flac.flac": {
+      "sha256": "7232158d4cd588f22ba87460d5b4c1b1ec7d0253c448651af16f0d1b8f7338b4",
+      "bytes": 74647,
+      "codecs": [
+        "flac"
+      ]
+    },
+    "audio-mp3.mp3": {
+      "sha256": "7a3d858e5f976d91def4f7d3fbdd1d1af78cb3c33df3bee7c13ab39396f74a81",
+      "bytes": 121581,
+      "codecs": [
+        "mp3"
+      ]
+    },
+    "audio-opus.ogg": {
+      "sha256": "7cc3e9dd4587b8487d7ec78e54ad619519428519b9f67922b25d79295a2e1c00",
+      "bytes": 93193,
+      "codecs": [
+        "opus"
+      ]
+    },
+    "audio-wav-24bit.wav": {
+      "sha256": "7cb966a2f455e83b658379ef39decf259a90479fa5d904da54c4a81528af64b2",
+      "bytes": 720102,
+      "codecs": [
+        "pcm_s24le"
+      ]
+    },
+    "avs3.mp4": {
+      "sha256": "def01ea79535ba1f793692c32f2e4b46165174da32857cc7f93870bac26918d1",
+      "bytes": 2987
+    },
+    "bad-index.mp4": {
+      "sha256": "bd2f518f2c705c46aa044392b6093d07f85b26fe73e24b1c367655a52f45f307",
+      "bytes": 10141086,
+      "codecs": [
+        "h264",
+        "aac"
+      ]
+    },
+    "broken.srt": {
+      "sha256": "e883622a832f0eff98acf4092460a3bf0bbc951adb460630fd83b4597d208443",
+      "bytes": 26
+    },
+    "continuous.mp4": {
+      "sha256": "43c741f36d9704e3b5c020dc437f4758dc91347ca1c23ca97d5109629f47433b",
+      "bytes": 2906625446
+    },
+    "cover.flac": {
+      "sha256": "76c1c4d9fbd0449a6c271911bc9308118f5acf9a02f76ce43d2e17518b39a4a1",
+      "bytes": 1148
+    },
+    "damaged-index.mp4": {
+      "sha256": "754928d1a791bf1fd9b190aa5437247a181d4f0066829570c7d654cab7ce2fa1",
+      "bytes": 10141086
+    },
+    "damaged-truncated.webm": {
+      "sha256": "ed93ed320a1cdba88ebfa4d3d874c266d34a58452bd6486fb5603d28d1e53f66",
+      "bytes": 131072,
+      "codecs": [
+        "vp9",
+        "opus"
+      ]
+    },
+    "day.m4a": {
+      "sha256": "db86ca29291cea1b899eda7f24124e380d1249d3b53b9fb86308488a37e54e45",
+      "bytes": 32400871,
+      "codecs": [
+        "alac"
+      ]
+    },
+    "denied.wav": {
+      "sha256": "5ccefa36a4d682b3654e8cdac3c9f05c0f178a9c6c1747ec6c9e91d798df30c3",
+      "bytes": 5760044,
+      "codecs": [
+        "pcm_s16le"
+      ]
+    },
+    "external-sample.ass": {
+      "sha256": "25e46ae5d7e6f19f62e7a3956dcbd804046ce995136934d8a549b1da89a2ac11",
+      "bytes": 760,
+      "codecs": [
+        "ass"
+      ]
+    },
+    "external-sample.srt": {
+      "sha256": "0cd7f6eb74fc74285fa42caf350217eaa7c50510e18a2447112e5a592be9c7cb",
+      "bytes": 131,
+      "codecs": [
+        "subrip"
+      ]
+    },
+    "external-sample.ssa": {
+      "sha256": "aeae967c27120433bddc73e8dccb568afad47f2d106f8adc54a319ba47cddf03",
+      "bytes": 541,
+      "codecs": [
+        "ass"
+      ]
+    },
+    "fallback.y4m": {
+      "sha256": "d6023a5566fc6ba0c5fa8ab2bf2cbf18d62c2f666474e412cc784e2b3019ed63",
+      "bytes": 11741
+    },
+    "forged-extension.mp4": {
+      "sha256": "7a3d858e5f976d91def4f7d3fbdd1d1af78cb3c33df3bee7c13ab39396f74a81",
+      "bytes": 121581,
+      "codecs": [
+        "mp3"
+      ]
+    },
+    "fourcc.avi": {
+      "sha256": "2c6e9702cfb71bea30ec471e6d19381502f5c4296fb1adbadd89ab4b69a9becb",
+      "bytes": 187846,
+      "codecs": [
+        "mpeg4"
+      ]
+    },
+    "fraction.mp4": {
+      "sha256": "38be1e05c587e2fb0f17973aa9afb8aad18d89bd9189b05cedbb0b8f2fcf3a6a",
+      "bytes": 10141086,
+      "codecs": [
+        "h264",
+        "aac"
+      ]
+    },
+    "full.mp4": {
+      "sha256": "72fca73417e2eaaffae95dec361922ba974d0871249393a66d24065fff90fa14",
+      "bytes": 61014663,
+      "codecs": [
+        "h264",
+        "aac"
+      ]
+    },
+    "gap.mkv": {
+      "sha256": "e38c2aa27e209336e38385595f2472695cd21939bd5e2fcaf4317d48d628407c",
+      "bytes": 771803,
+      "codecs": [
+        "h264"
+      ]
+    },
+    "hevc.mov": {
+      "sha256": "b62321f1becda44842e4c678bdd3cf0c6b02acdb9f9989348d382eaf300b35e1",
+      "bytes": 6126514,
+      "codecs": [
+        "hevc",
+        "aac",
+        "mov_text"
+      ]
+    },
+    "layers.mkv": {
+      "sha256": "95a0895a880d4e361808fd0eeacff771a48ef01c4477fb4d3d384aed7a4ada1a",
+      "bytes": 61015036,
+      "codecs": [
+        "h264",
+        "aac",
+        "ass",
+        "ass"
+      ]
+    },
+    "levels-reference13.wav": {
+      "sha256": "96e7125b678dbf848cf868be5df189db9c0301ec64d10570c3bc9a24a2494812",
+      "bytes": 2764892
+    },
+    "multi.mkv": {
+      "sha256": "a90f128a6950011b2a9b8d458c5b368829c14a633c2cdd45f475530fbbd3ae1e",
+      "bytes": 6132742,
+      "codecs": [
+        "hevc",
+        "aac",
+        "flac",
+        "opus"
+      ]
+    },
+    "not-media.mp4": {
+      "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+      "bytes": 4096
+    },
+    "ntsc.mov": {
+      "sha256": "72c42660e6ed7affaa19212685c55f18d30af1d3c41ee4a581e8a36ece9488f7",
+      "bytes": 11996491,
+      "codecs": [
+        "h264",
+        "aac"
+      ]
+    },
+    "outage.wav": {
+      "sha256": "5ccefa36a4d682b3654e8cdac3c9f05c0f178a9c6c1747ec6c9e91d798df30c3",
+      "bytes": 5760044,
+      "codecs": [
+        "pcm_s16le"
+      ]
+    },
+    "power.mp4": {
+      "sha256": "9e35b5d3250433849b09463077666035373c5e15d5d5d3d414f0e899bbda70e4",
+      "bytes": 2906627334,
+      "codecs": [
+        "hevc",
+        "aac"
+      ]
+    },
+    "short.mov": {
+      "sha256": "be601a2859889c4e306197d3d6945d5d121d131bfd51916f806dd951950fe8fa",
+      "bytes": 850987,
+      "codecs": [
+        "h264",
+        "aac"
+      ]
+    },
+    "sixty.mp4": {
+      "sha256": "99c8ac9fb3770f12aed65ce2b4d9c8ea56322a2806ee53c434591e14a3d281ce",
+      "bytes": 20424722,
+      "codecs": [
+        "h264",
+        "aac"
+      ]
+    },
+    "steady.mp4": {
+      "sha256": "3a41e8ba08bf5a512a611928df60e53fcf3d260b8a8562cd489bf764ae2b7e05",
+      "bytes": 1280514848,
+      "codecs": [
+        "h264",
+        "aac"
+      ]
+    },
+    "supsample.mkv": {
+      "sha256": "e6c8f93f57d0371603704d7e7b16933e6c4c5df669da42b42a2a84de881e0f27",
+      "bytes": 23644,
+      "codecs": [
+        "h264",
+        "hdmv_pgs_subtitle"
+      ]
+    },
+    "ten.mp4": {
+      "sha256": "63e5d05c2dca891220b5948892bc9e778673047686abc088760b677a216e2450",
+      "bytes": 6125767,
+      "codecs": [
+        "hevc",
+        "aac"
+      ]
+    },
+    "test5.mkv": {
+      "sha256": "92acdc33bb0b5d7a4d9b0d6ca792230a78c786a30179dc9999cee41c28642842",
+      "bytes": 31762747,
+      "codecs": [
+        "h264",
+        "aac",
+        "subrip",
+        "subrip",
+        "subrip",
+        "subrip",
+        "subrip",
+        "subrip",
+        "aac",
+        "subrip",
+        "subrip"
+      ]
+    },
+    "test6.mkv": {
+      "sha256": "7cad84b434116e023d340dd584ac833b93f03fb1bd7ea2727fa45de50af0abb9",
+      "bytes": 23343928,
+      "codecs": [
+        "msmpeg4v2",
+        "mp3"
+      ]
+    },
+    "test7.mkv": {
+      "sha256": "95b21c92ad5a4fe00914ff5009e2a64f12fd4c5fb9cb1c3c888ab50bf0ffe483",
+      "bytes": 21848518,
+      "codecs": [
+        "h264",
+        "aac"
+      ]
+    },
+    "test8.mkv": {
+      "sha256": "9dddcd1550b814dae44d62e2b9f27c0eca31d5e190df2220cbf7492e3d6c63da",
+      "bytes": 21224737,
+      "codecs": [
+        "h264",
+        "aac"
+      ]
+    },
+    "text.mp4": {
+      "sha256": "f269cf3f46b79b12245f0604962e49ae38fcf82c1bb07ddfc663d5d1bbb640ed",
+      "bytes": 10141694,
+      "codecs": [
+        "h264",
+        "aac",
+        "mov_text"
+      ]
+    },
+    "timing-frames13.mkv": {
+      "sha256": "f6ea84460097c78e4cf158f998b9569e721baacc022c07b847553be0382b1d9d",
+      "bytes": 1016584
+    },
+    "unknown.avi": {
+      "sha256": "63cbe227a67cdcb9f3c3047157231a810818bda5055baeef6c2e7a95dc98c3aa",
+      "bytes": 187846,
+      "codecs": [
+        "unknown"
+      ]
+    },
+    "unknown.mkv": {
+      "sha256": "70453e3758791aa081add543b266bfc8e0fd150de6936085bb1f684300f2c8b6",
+      "bytes": 9652997,
+      "codecs": [
+        "unknown"
+      ]
+    },
+    "vfr.mp4": {
+      "sha256": "6c8b35ba6a06c8e9e7193901f37b51dfa19f867934ff645c92be3654f1e9194e",
+      "bytes": 12962080,
+      "codecs": [
+        "h264",
+        "aac"
+      ]
+    },
+    "video-long-gop-h264.mkv": {
+      "sha256": "1e98874fd41bd155f4364259b2063488a266254b35b89fbd6a36236b7cb9475c",
+      "bytes": 9652997,
+      "codecs": [
+        "h264"
+      ]
+    },
+    "video-vfr-h264.mkv": {
+      "sha256": "fca05658d635507da845b95a315deee5363d68c00106da02c728135c4200d986",
+      "bytes": 12949232,
+      "codecs": [
+        "h264"
+      ]
+    },
+    "webm-vp9-opus-1080p5994.webm": {
+      "sha256": "74163eac4629529e46f98db6bad0f2b1d8e35b7face9412bc253183e1cc8f4f2",
+      "bytes": 3585254,
+      "codecs": [
+        "vp9",
+        "opus"
+      ]
+    },
+    "Demo4": {
+      "sha256": "76c1c4d9fbd0449a6c271911bc9308118f5acf9a02f76ce43d2e17518b39a4a1",
+      "bytes": 1148
+    },
+    "Demo1": {
+      "sha256": "dc354350438e706cce5237d0c856b80e5c39c151664a791f34c9e630b5727dd8",
+      "bytes": 20839667
+    },
+    "Demo8": {
+      "sha256": "dc354350438e706cce5237d0c856b80e5c39c151664a791f34c9e630b5727dd8",
+      "bytes": 20839667
+    },
+    "Demo2": {
+      "sha256": "5ccefa36a4d682b3654e8cdac3c9f05c0f178a9c6c1747ec6c9e91d798df30c3",
+      "bytes": 5760044
+    },
+    "Demo6": {
+      "sha256": "d45aaeca1221d15800e0fadddaa148a55f2d2b8169b69d1f252c72b7fd08cf95",
+      "bytes": 5760044
+    },
+    "Demo5": {
+      "sha256": "dc354350438e706cce5237d0c856b80e5c39c151664a791f34c9e630b5727dd8",
+      "bytes": 20839667
+    },
+    "Demo7": {
+      "sha256": "760fd2783807478c8540b5049e114a9c60a3ced90bb6150b0051be52be64d761",
+      "bytes": 26855919
+    },
+    "Demo3": {
+      "sha256": "72c42660e6ed7affaa19212685c55f18d30af1d3c41ee4a581e8a36ece9488f7",
+      "bytes": 11996491
+    }
+  },
+  "corpus": {
+    "VideoA": [
+      {
+        "sample": "webm-vp9-opus-1080p5994.webm",
+        "durationSeconds": 6.008,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.535
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "video-vfr-h264.mkv",
+        "durationSeconds": 12.0,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.919
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "video-long-gop-h264.mkv",
+        "durationSeconds": 12.0,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.833
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "test5.mkv",
+        "durationSeconds": 46.665,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.792
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "test6.mkv",
+        "durationSeconds": 87.336,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.375
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "test7.mkv",
+        "durationSeconds": 37.043,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.75
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "test8.mkv",
+        "durationSeconds": 47.341,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.375
+        ],
+        "state": "Playing",
+        "integrity": true
+      }
+    ],
+    "VideoB": [
+      {
+        "sample": "power.mp4",
+        "durationSeconds": 1920.026563,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.3
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "steady.mp4",
+        "durationSeconds": 672.01001,
+        "firstFrame": true,
+        "range": [
+          0,
+          3.8
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "layers.mkv",
+        "durationSeconds": 32.021,
+        "firstFrame": true,
+        "range": [
+          0,
+          2.625
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "supsample.mkv",
+        "durationSeconds": 10.01,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.854
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "text.mp4",
+        "durationSeconds": 12.012,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.793
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "hevc.mov",
+        "durationSeconds": 12.0,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.793458
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "ntsc.mov",
+        "durationSeconds": 12.012,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.84
+        ],
+        "state": "Playing",
+        "integrity": true
+      }
+    ],
+    "VideoC": [
+      {
+        "sample": "short.mov",
+        "durationSeconds": 1.0,
+        "firstFrame": true,
+        "range": [
+          0,
+          0.52
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "sixty.mp4",
+        "durationSeconds": 12.0,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.267933
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "ten.mp4",
+        "durationSeconds": 12.0,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.8018
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "multi.mkv",
+        "durationSeconds": 12.029,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.86
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "04-tracks-subtitles.mkv",
+        "durationSeconds": 120.021,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.881
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "fraction.mp4",
+        "durationSeconds": 12.012,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.875
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "vfr.mp4",
+        "durationSeconds": 11.999,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.75175
+        ],
+        "state": "Playing",
+        "integrity": true
+      }
+    ],
+    "AudioA": [
+      {
+        "sample": "day.m4a",
+        "durationSeconds": 86400.0,
+        "firstFrame": false,
+        "range": [
+          0,
+          1.380495
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "audio-alac.m4a",
+        "durationSeconds": 5.0,
+        "firstFrame": false,
+        "range": [
+          0,
+          1.904435
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "01-test-tone.wav",
+        "durationSeconds": 180.0,
+        "firstFrame": false,
+        "range": [
+          0,
+          1.799455
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "audio-mp3.mp3",
+        "durationSeconds": 5.0,
+        "firstFrame": false,
+        "range": [
+          0,
+          1.824
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "audio-aac.m4a",
+        "durationSeconds": 5.0,
+        "firstFrame": false,
+        "range": [
+          0,
+          1.703465
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "audio-wav-24bit.wav",
+        "durationSeconds": 5.0,
+        "firstFrame": false,
+        "range": [
+          0,
+          1.724811
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "audio-flac.flac",
+        "durationSeconds": 5.0,
+        "firstFrame": false,
+        "range": [
+          0,
+          1.834667
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "audio-opus.ogg",
+        "durationSeconds": 5.0065,
+        "firstFrame": false,
+        "range": [
+          0,
+          1.799442
+        ],
+        "state": "Playing",
+        "integrity": true
+      }
+    ],
+    "FormatEdges": [
+      {
+        "sample": "forged-extension.mp4",
+        "durationSeconds": 5.0,
+        "firstFrame": false,
+        "range": [
+          0,
+          1.436792
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "fourcc.avi",
+        "durationSeconds": 4.0,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.375
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "gap.mkv",
+        "durationSeconds": 12.0,
+        "firstFrame": true,
+        "range": [
+          0,
+          1.666667
+        ],
+        "state": "Playing",
+        "integrity": true
+      },
+      {
+        "sample": "denied.wav",
+        "durationSeconds": 180.0,
+        "firstFrame": false,
+        "range": [
+          0,
+          1.833
+        ],
+        "state": "Playing",
+        "integrity": true
+      }
+    ]
+  },
+  "tracks": {
+    "LangTracks": {
+      "sample": "04-tracks-subtitles.mkv",
+      "actual": 20.417,
+      "actions": [
+        {
+          "action": "audio-eng",
+          "before": "eng",
+          "selected": "eng",
+          "position": 20.417
+        },
+        {
+          "action": "audio-zho",
+          "before": "eng",
+          "selected": "zho",
+          "position": 20.417
+        },
+        {
+          "action": "Subtitle 1",
+          "before": "Off",
+          "selected": "Subtitle 1",
+          "position": 20.417
+        }
+      ],
+      "resumed": 21.75
+    },
+    "GraphicTracks": {
+      "sample": "supsample.mkv",
+      "actual": 2.002,
+      "actions": [
+        {
+          "action": "Subtitle 1",
+          "before": "Off",
+          "selected": "Subtitle 1",
+          "position": 2.002
+        },
+        {
+          "action": "Turn Subtitles Off",
+          "before": "Subtitle 1",
+          "selected": "Off",
+          "position": 2.002
+        }
+      ],
+      "resumed": 3.128
+    },
+    "AssLayers": {
+      "sample": "layers.mkv",
+      "actual": 2.021,
+      "actions": [
+        {
+          "action": "ASS",
+          "before": "Off",
+          "selected": "ASS",
+          "position": 2.021
+        },
+        {
+          "action": "SSA",
+          "before": "ASS",
+          "selected": "SSA",
+          "position": 2.021
+        },
+        {
+          "action": "Turn Subtitles Off",
+          "before": "SSA",
+          "selected": "Off",
+          "position": 2.021
+        }
+      ],
+      "resumed": 3.354
+    },
+    "Sidecars": {
+      "sample": "vfr.mp4",
+      "actual": 2.1,
+      "actions": [
+        {
+          "action": "external-sample.srt",
+          "before": "Off",
+          "selected": "External subtitle: external-sample.srt",
+          "position": 2.1
+        },
+        {
+          "action": "external-sample.ass",
+          "before": "External subtitle: external-sample.srt",
+          "selected": "External subtitle: external-sample.ass",
+          "position": 2.1
+        },
+        {
+          "action": "external-sample.ssa",
+          "before": "External subtitle: external-sample.ass",
+          "selected": "External subtitle: external-sample.ssa",
+          "position": 2.1
+        },
+        {
+          "action": "broken.srt",
+          "before": "External subtitle: external-sample.ssa",
+          "selected": "External subtitle: external-sample.ssa",
+          "position": 2.1
+        },
+        {
+          "action": "Turn Subtitles Off",
+          "before": "External subtitle: external-sample.ssa",
+          "selected": "Off",
+          "position": 2.1
+        }
+      ],
+      "resumed": 3.2
+    },
+    "AudioTracks": {
+      "sample": "multi.mkv",
+      "actual": 1.441,
+      "actions": [
+        {
+          "action": "audio-Audio Track 2",
+          "before": "Audio Track 1",
+          "selected": "Audio Track 2",
+          "position": 1.441
+        },
+        {
+          "action": "audio-Audio Track 3",
+          "before": "Audio Track 2",
+          "selected": "Audio Track 3",
+          "position": 1.441
+        },
+        {
+          "action": "audio-Audio Track 1",
+          "before": "Audio Track 3",
+          "selected": "Audio Track 1",
+          "position": 1.441
+        }
+      ],
+      "resumed": 2.701
+    },
+    "Mp4Text": {
+      "sample": "text.mp4",
+      "actual": 1.5015,
+      "actions": [
+        {
+          "action": "Subtitle 1",
+          "before": "Off",
+          "selected": "Subtitle 1",
+          "position": 1.5015
+        },
+        {
+          "action": "Turn Subtitles Off",
+          "before": "Subtitle 1",
+          "selected": "Off",
+          "position": 1.5015
+        }
+      ],
+      "resumed": 2.711042
+    }
+  },
+  "languages": {
+    "FinderCN": {
+      "launch": "com.apple.finder",
+      "language": "zh",
+      "menuTitles": [
+        "MacMediaPlayer",
+        "文件",
+        "编辑",
+        "显示"
+      ],
+      "fromSeconds": 1.596044,
+      "toSeconds": 11.596,
+      "description": "当前位置 11 秒，总时长 3 分钟",
+      "playing": "正在播放",
+      "paused": "已暂停",
+      "error": "不支持此媒体",
+      "removed": "已停止",
+      "recovered": "正在播放",
+      "endPaused": true,
+      "originalSystem": "zh-Hans-CN",
+      "perAppRestored": true,
+      "exactLaunch": true,
+      "windowPoints": [
+        720,
+        460
+      ]
+    },
+    "FinderEN": {
+      "launch": "com.apple.finder",
+      "language": "en",
+      "menuTitles": [
+        "MacMediaPlayer",
+        "File",
+        "Edit",
+        "View"
+      ],
+      "fromSeconds": 1.349466,
+      "toSeconds": 11.349438,
+      "description": "Current position 11 sec, total duration 3 min",
+      "playing": "Playing",
+      "paused": "Paused",
+      "error": "This media is unsupported",
+      "removed": "Stopped",
+      "recovered": "Playing",
+      "endPaused": true,
+      "originalSystem": "zh-Hans-CN",
+      "perAppRestored": true,
+      "exactLaunch": true,
+      "windowPoints": [
+        720,
+        460
+      ]
+    }
+  },
+  "day": {
+    "length": 86400,
+    "first": 1.330176,
+    "middle": 43200.0,
+    "saved": 43211.484851,
+    "resumed": 43212.814944,
+    "nearEnd": 86395.191526,
+    "end": 86400.0,
+    "endState": "Stopped",
+    "again": 1.33015,
+    "seeks": [
+      [
+        0,
+        43200
+      ],
+      [
+        43211.484851,
+        86394
+      ],
+      [
+        0
+      ]
+    ]
+  },
+  "bookmarks": {
+    "Permit": {
+      "case": "denied",
+      "saved": 64.999937,
+      "reloaded": 65.75178,
+      "alertMs": 840.63,
+      "missing": true,
+      "retry": false,
+      "reset": false,
+      "restored": 67.514889,
+      "advanced": 68.557158,
+      "relaunch": 70.057642,
+      "sameID": true,
+      "sameSettings": true,
+      "stopped": true
+    },
+    "Missing": {
+      "case": "outage",
+      "saved": 64.999937,
+      "reloaded": 65.747003,
+      "alertMs": 798.355,
+      "missing": true,
+      "retry": false,
+      "reset": true,
+      "restored": 1.82951,
+      "advanced": 2.917513,
+      "relaunch": 1.093491,
+      "sameID": true,
+      "sameSettings": false,
+      "stopped": true
+    },
+    "NoAccess": {
+      "case": "cancel",
+      "saved": 64.999937,
+      "reloaded": 65.745101,
+      "alertMs": 813.981,
+      "missing": true,
+      "retry": true,
+      "reset": false,
+      "unreadable": true,
+      "restored": 67.525331,
+      "advanced": 68.621378,
+      "relaunch": 70.132656,
+      "sameID": true,
+      "sameSettings": true,
+      "stopped": true
+    },
+    "Safe": {
+      "case": "hold",
+      "saved": 64.999937,
+      "reloaded": 65.741347,
+      "alertMs": 818.989,
+      "missing": true,
+      "retry": false,
+      "reset": false,
+      "cancelledReset": true,
+      "samePosition": true,
+      "sameID": true,
+      "sameSettings": true
+    },
+    "Filled": {
+      "lists": 2,
+      "sameMedia": true,
+      "distinctEntries": true,
+      "independentSettings": true,
+      "markedMissing": true,
+      "kept": true,
+      "from1": 56.25,
+      "at1": 57.833,
+      "from2": 58.375,
+      "at2": 59.708,
+      "track": "zho",
+      "caption": "Subtitle 1"
+    }
+  },
+  "failures": [
+    {
+      "file": "damaged-index.mp4",
+      "expected": "Media content is corrupted",
+      "visible": "Media content is corrupted",
+      "retry": true,
+      "removed": true,
+      "elapsedMs": 579.585
+    },
+    {
+      "file": "damaged-truncated.webm",
+      "expected": "Media content is corrupted",
+      "visible": "Media content is corrupted",
+      "retry": true,
+      "removed": true,
+      "elapsedMs": 564.435
+    },
+    {
+      "file": "avs3.mp4",
+      "expected": "This media is unsupported",
+      "visible": "This media is unsupported",
+      "retry": false,
+      "removed": true,
+      "elapsedMs": 572.641
+    },
+    {
+      "file": "unknown.mkv",
+      "expected": "This media is unsupported",
+      "visible": "This media is unsupported",
+      "retry": false,
+      "removed": true,
+      "elapsedMs": 577.824
+    },
+    {
+      "file": "unknown.avi",
+      "expected": "This media is unsupported",
+      "visible": "This media is unsupported",
+      "retry": false,
+      "removed": true,
+      "elapsedMs": 565.401
+    },
+    {
+      "file": "05-corrupt.mp4",
+      "expected": "This media is unsupported",
+      "visible": "This media is unsupported",
+      "retry": false,
+      "removed": true,
+      "elapsedMs": 585.656
+    },
+    {
+      "file": "not-media.mp4",
+      "expected": "This media is unsupported",
+      "visible": "This media is unsupported",
+      "retry": false,
+      "removed": true,
+      "elapsedMs": 577.986
+    }
+  ],
+  "irregularTimestamps": {
+    "media": "gap.mkv",
+    "lastBefore": 2.917,
+    "firstAfter": 7,
+    "paused": 9.208,
+    "requested": 1.458,
+    "again": 2.042
+  },
+  "softwareFallback": {
+    "media": "fallback.y4m",
+    "loads": [
+      1,
+      2
+    ],
+    "hardware": false,
+    "paused": 1.3,
+    "requested": 0.3,
+    "again": 1.0
+  },
+  "steadyDialogs": [
+    {
+      "uninterrupted": {
+        "count": 29,
+        "sec": 7.603,
+        "act": 0.0,
+        "decoder": 0,
+        "output": 0,
+        "gap": 311,
+        "av": 6.638,
+        "advance": 7.67
+      },
+      "snapshot": {
+        "count": 13,
+        "sec": 3.388,
+        "act": 0.383,
+        "decoder": 0,
+        "output": 0,
+        "gap": 301,
+        "av": 4.403,
+        "advance": 3.33
+      },
+      "sheet": {
+        "count": 14,
+        "sec": 3.724,
+        "act": 0.223,
+        "decoder": 0,
+        "output": 0,
+        "gap": 300,
+        "av": 5.053,
+        "advance": 3.62
+      },
+      "cancel": {
+        "count": 15,
+        "sec": 3.527,
+        "act": 0.222,
+        "decoder": 0,
+        "output": 0,
+        "gap": 298,
+        "av": 5.058,
+        "advance": 3.71
+      },
+      "after": {
+        "count": 17,
+        "sec": 4.355,
+        "act": 0.0,
+        "decoder": 0,
+        "output": 0,
+        "gap": 290,
+        "av": 5.091,
+        "advance": 4.42
+      }
+    },
+    {
+      "uninterrupted": {
+        "count": 29,
+        "sec": 7.603,
+        "act": 0.0,
+        "decoder": 0,
+        "output": 0,
+        "gap": 300,
+        "av": 5.06,
+        "advance": 7.71
+      },
+      "snapshot": {
+        "count": 13,
+        "sec": 3.38,
+        "act": 0.375,
+        "decoder": 0,
+        "output": 0,
+        "gap": 291,
+        "av": 5.061,
+        "advance": 3.29
+      },
+      "sheet": {
+        "count": 15,
+        "sec": 3.742,
+        "act": 0.237,
+        "decoder": 0,
+        "output": 0,
+        "gap": 300,
+        "av": 5.05,
+        "advance": 3.83
+      },
+      "cancel": {
+        "count": 14,
+        "sec": 3.523,
+        "act": 0.22,
+        "decoder": 0,
+        "output": 0,
+        "gap": 291,
+        "av": 5.081,
+        "advance": 3.54
+      },
+      "after": {
+        "count": 18,
+        "sec": 4.355,
+        "act": 0.0,
+        "decoder": 0,
+        "output": 0,
+        "gap": 290,
+        "av": 5.095,
+        "advance": 4.58
+      }
+    },
+    {
+      "uninterrupted": {
+        "count": 29,
+        "sec": 7.604,
+        "act": 0.0,
+        "decoder": 0,
+        "output": 0,
+        "gap": 300,
+        "av": 5.082,
+        "advance": 7.75
+      },
+      "snapshot": {
+        "count": 14,
+        "sec": 3.381,
+        "act": 0.376,
+        "decoder": 0,
+        "output": 0,
+        "gap": 300,
+        "av": 5.088,
+        "advance": 3.5
+      },
+      "sheet": {
+        "count": 15,
+        "sec": 3.724,
+        "act": 0.219,
+        "decoder": 0,
+        "output": 0,
+        "gap": 291,
+        "av": 5.092,
+        "advance": 3.88
+      },
+      "cancel": {
+        "count": 14,
+        "sec": 3.546,
+        "act": 0.241,
+        "decoder": 0,
+        "output": 0,
+        "gap": 300,
+        "av": 4.721,
+        "advance": 3.67
+      },
+      "after": {
+        "count": 17,
+        "sec": 4.355,
+        "act": 0.0,
+        "decoder": 0,
+        "output": 0,
+        "gap": 290,
+        "av": 5.068,
+        "advance": 4.29
+      }
+    }
+  ],
+  "levels": [
+    {
+      "value": 0.25,
+      "muted": false,
+      "blocks": 36,
+      "validSignal": 36,
+      "medianRMS": 0.001381,
+      "peak": 0.001953,
+      "median440Hz": 1.000286
+    },
+    {
+      "value": 0.125,
+      "muted": false,
+      "blocks": 35,
+      "validSignal": 35,
+      "medianRMS": 0.000173,
+      "peak": 0.000244,
+      "median440Hz": 0.999504
+    },
+    {
+      "value": 0.1,
+      "muted": false,
+      "blocks": 35,
+      "validSignal": 35,
+      "medianRMS": 8.830027088e-05,
+      "peak": 0.000125,
+      "median440Hz": 0.998749
+    },
+    {
+      "value": 0.075,
+      "muted": false,
+      "blocks": 35,
+      "validSignal": 35,
+      "medianRMS": 3.723758336e-05,
+      "peak": 5.272830094e-05,
+      "median440Hz": 0.99799
+    },
+    {
+      "value": 0.05,
+      "muted": false,
+      "blocks": 36,
+      "validSignal": 36,
+      "medianRMS": 1.102927795e-05,
+      "peak": 1.562357284e-05,
+      "median440Hz": 0.997249
+    },
+    {
+      "value": 0.03,
+      "muted": false,
+      "blocks": 36,
+      "validSignal": 36,
+      "medianRMS": 2.381427993e-06,
+      "peak": 3.374671451e-06,
+      "median440Hz": 0.996494
+    },
+    {
+      "value": 0.02,
+      "muted": false,
+      "blocks": 35,
+      "validSignal": 35,
+      "medianRMS": 7.053618449e-07,
+      "peak": 9.999162103e-07,
+      "median440Hz": 0.995793
+    },
+    {
+      "value": 0.015,
+      "muted": false,
+      "blocks": 36,
+      "validSignal": 36,
+      "medianRMS": 2.974671698e-07,
+      "peak": 4.218099718e-07,
+      "median440Hz": 0.995068
+    },
+    {
+      "value": 0.1,
+      "muted": false,
+      "blocks": 35,
+      "validSignal": 35,
+      "medianRMS": 8.815982991e-05,
+      "peak": 0.000125,
+      "median440Hz": 0.995556
+    },
+    {
+      "value": 0.25,
+      "muted": false,
+      "blocks": 35,
+      "validSignal": 35,
+      "medianRMS": 0.001378,
+      "peak": 0.001953,
+      "median440Hz": 0.996318
+    },
+    {
+      "value": 0.25,
+      "muted": true,
+      "blocks": 36,
+      "validSignal": 0,
+      "medianRMS": 0.0,
+      "peak": 0,
+      "median440Hz": 0.0
+    },
+    {
+      "value": 0.25,
+      "muted": false,
+      "blocks": 35,
+      "validSignal": 35,
+      "medianRMS": 0.001379,
+      "peak": 0.001953,
+      "median440Hz": 0.997916
+    }
+  ],
+  "interface": {
+    "steps": {
+      "single": {
+        "size": [
+          1080,
+          680
+        ],
+        "sidebar": false,
+        "full": false,
+        "position": 83.0,
+        "state": "已暂停",
+        "volume": 1.0,
+        "canvas": [
+          1080,
+          554
+        ],
+        "panel": null,
+        "demo": 1
+      },
+      "wide": {
+        "size": [
+          1080,
+          680
+        ],
+        "sidebar": true,
+        "full": false,
+        "position": 83.0,
+        "state": "已暂停",
+        "volume": 1.0,
+        "canvas": [
+          780,
+          554
+        ],
+        "panel": [
+          300,
+          640
+        ],
+        "demo": 1
+      },
+      "small": {
+        "size": [
+          720,
+          460
+        ],
+        "sidebar": true,
+        "full": false,
+        "position": 83.0,
+        "state": "已暂停",
+        "volume": 1.0,
+        "canvas": [
+          460,
+          334
+        ],
+        "panel": [
+          260,
+          334
+        ],
+        "demo": 1
+      },
+      "step": {
+        "size": [
+          1080,
+          680
+        ],
+        "sidebar": false,
+        "full": false,
+        "position": 93.0,
+        "state": "已暂停",
+        "volume": 1.0,
+        "canvas": [
+          1080,
+          554
+        ],
+        "panel": null,
+        "demo": 1
+      },
+      "volume": {
+        "size": [
+          1080,
+          680
+        ],
+        "sidebar": false,
+        "full": false,
+        "position": 83.0,
+        "state": "已暂停",
+        "volume": 0.95,
+        "canvas": [
+          1080,
+          554
+        ],
+        "panel": null,
+        "demo": 1
+      },
+      "hover": {
+        "size": [
+          1080,
+          680
+        ],
+        "sidebar": false,
+        "full": false,
+        "position": 83.0,
+        "state": "已暂停",
+        "volume": 1.0,
+        "canvas": [
+          1080,
+          554
+        ],
+        "panel": null,
+        "demo": 1
+      },
+      "full": {
+        "size": [
+          1512,
+          949
+        ],
+        "sidebar": false,
+        "full": true,
+        "position": 83.0,
+        "state": "已暂停",
+        "volume": 1.0,
+        "canvas": [
+          1512,
+          949
+        ],
+        "panel": null,
+        "demo": 1
+      },
+      "fullList": {
+        "size": [
+          1512,
+          949
+        ],
+        "sidebar": true,
+        "full": true,
+        "position": 83.0,
+        "state": "已暂停",
+        "volume": 1.0,
+        "canvas": [
+          1512,
+          949
+        ],
+        "panel": [
+          300,
+          764
+        ],
+        "demo": 1
+      },
+      "fullHidden": {
+        "size": [
+          1512,
+          949
+        ],
+        "sidebar": false,
+        "full": true,
+        "position": null,
+        "state": null,
+        "volume": null,
+        "canvas": [
+          1512,
+          949
+        ],
+        "panel": null,
+        "demo": 1
+      },
+      "back": {
+        "size": [
+          1080,
+          680
+        ],
+        "sidebar": false,
+        "full": false,
+        "position": 83.0,
+        "state": "已暂停",
+        "volume": 1.0,
+        "canvas": [
+          1080,
+          554
+        ],
+        "panel": null,
+        "demo": 1
+      },
+      "browse": {
+        "size": [
+          1080,
+          680
+        ],
+        "sidebar": true,
+        "full": false,
+        "position": 83.0,
+        "state": "已暂停",
+        "volume": 1.0,
+        "canvas": [
+          780,
+          554
+        ],
+        "panel": [
+          300,
+          640
+        ],
+        "demo": 1
+      },
+      "removed": {
+        "size": [
+          1080,
+          680
+        ],
+        "sidebar": true,
+        "full": false,
+        "position": 83.0,
+        "state": "已暂停",
+        "volume": 1.0,
+        "canvas": [
+          780,
+          554
+        ],
+        "panel": [
+          300,
+          640
+        ],
+        "demo": 1
+      },
+      "undo": {
+        "size": [
+          1080,
+          680
+        ],
+        "sidebar": true,
+        "full": false,
+        "position": 83.0,
+        "state": "已暂停",
+        "volume": 1.0,
+        "canvas": [
+          780,
+          554
+        ],
+        "panel": [
+          300,
+          640
+        ],
+        "demo": 1
+      },
+      "musicList": {
+        "size": [
+          1080,
+          680
+        ],
+        "sidebar": true,
+        "full": false,
+        "position": 65.927125,
+        "state": "已暂停",
+        "volume": 1.0,
+        "canvas": [
+          780,
+          554
+        ],
+        "panel": [
+          300,
+          640
+        ],
+        "demo": 2
+      },
+      "musicSmall": {
+        "size": [
+          720,
+          460
+        ],
+        "sidebar": true,
+        "full": false,
+        "position": 65.927125,
+        "state": "已暂停",
+        "volume": 1.0,
+        "canvas": [
+          460,
+          334
+        ],
+        "panel": [
+          260,
+          334
+        ],
+        "demo": 2
+      },
+      "music": {
+        "size": [
+          1080,
+          680
+        ],
+        "sidebar": false,
+        "full": false,
+        "position": 65.927125,
+        "state": "已暂停",
+        "volume": 1.0,
+        "canvas": [
+          1080,
+          554
+        ],
+        "panel": null,
+        "demo": 2
+      },
+      "resumed": {
+        "size": [
+          1080,
+          680
+        ],
+        "sidebar": true,
+        "full": false,
+        "position": 84.333333,
+        "state": "已暂停",
+        "volume": 1.0,
+        "canvas": [
+          780,
+          554
+        ],
+        "panel": [
+          300,
+          640
+        ],
+        "demo": 1
+      },
+      "topPinned": {
+        "size": [
+          1512,
+          949
+        ],
+        "sidebar": false,
+        "full": true,
+        "position": 91.833333,
+        "state": "正在播放",
+        "volume": 1.0,
+        "canvas": [
+          1512,
+          949
+        ],
+        "panel": null,
+        "demo": 1
+      },
+      "idle": {
+        "size": [
+          1512,
+          949
+        ],
+        "sidebar": false,
+        "full": true,
+        "position": null,
+        "state": null,
+        "volume": null,
+        "canvas": [
+          1512,
+          949
+        ],
+        "panel": null,
+        "demo": 1
+      },
+      "awake": {
+        "size": [
+          1512,
+          949
+        ],
+        "sidebar": false,
+        "full": true,
+        "position": 103.166667,
+        "state": "正在播放",
+        "volume": 1.0,
+        "canvas": [
+          1512,
+          949
+        ],
+        "panel": null,
+        "demo": 1
+      }
+    },
+    "drag": {
+      "before": 83.0,
+      "after": 141.666667,
+      "events": 1,
+      "target": 141.646257
+    },
+    "video": {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 2160,
+      "height": 1360,
+      "duration": "26.563333"
+    },
+    "videoSHA256": "eb13a26e547f5d0b5ca65b425e44e3ee7f825f9700e9b5cf4b21cffb6a243ea6",
+    "maxGainDeviationPercent": 0.26
+  },
+  "fixedFrames": {
+    "fixed": [
+      {
+        "kind": "pgs",
+        "frameTime": 2.002,
+        "target": 2.002,
+        "mediaSHA256": "e6c8f93f57d0371603704d7e7b16933e6c4c5df669da42b42a2a84de881e0f27",
+        "canvasSHA256": "5eb44fb4d4c7f79e2450bcbff8d03d17a00382c05f7798f16b7fc746f9fd78bc",
+        "windowSHA256": "da7fd5c1593c0d2570afacae34e681fe438283debb43132793bead4a7db48bef",
+        "matchedMetrics": {
+          "bright": 398624,
+          "dark": 10488,
+          "red": 18107,
+          "redRows": [
+            [
+              1016,
+              1076
+            ]
+          ],
+          "upperBorder": 0,
+          "whiteRows": [
+            [
+              761,
+              1107
+            ]
+          ],
+          "yellow": 0
+        }
+      },
+      {
+        "kind": "srt",
+        "frameTime": 20.417,
+        "target": 20.417,
+        "mediaSHA256": "760fd2783807478c8540b5049e114a9c60a3ced90bb6150b0051be52be64d761",
+        "canvasSHA256": "f8767950f127ec8022de4047da184c1fd40f1899eb861160e17b0e81d70dcf18",
+        "windowSHA256": "92609cbe75b53cbb88b7ed4a051b77f58c6924281cda37243186dd99ebfe7135",
+        "matchedMetrics": {
+          "bright": 7403,
+          "dark": 10490,
+          "red": 0,
+          "redRows": [],
+          "upperBorder": 0,
+          "whiteRows": [
+            [
+              947,
+              985
+            ],
+            [
+              1008,
+              1046
+            ]
+          ],
+          "yellow": 55300
+        }
+      },
+      {
+        "kind": "ASS",
+        "frameTime": 2.021,
+        "target": 2.021,
+        "mediaSHA256": "95a0895a880d4e361808fd0eeacff771a48ef01c4477fb4d3d384aed7a4ada1a",
+        "canvasSHA256": "b092e182846ca9563c16f634e64e3a862e916c69e031a78a7915271a90e85eab",
+        "windowSHA256": "8dcbbfa9b9a93cbc399795f2b1b4ee4ffdfc96ea2b10b358f103bcd61669f65c",
+        "matchedMetrics": {
+          "bright": 3240,
+          "dark": 6462,
+          "red": 0,
+          "redRows": [],
+          "upperBorder": 4310,
+          "whiteRows": [
+            [
+              952,
+              990
+            ],
+            [
+              1012,
+              1019
+            ],
+            [
+              1021,
+              1046
+            ]
+          ],
+          "yellow": 55164
+        }
+      },
+      {
+        "kind": "SSA",
+        "frameTime": 2.021,
+        "target": 2.021,
+        "mediaSHA256": "95a0895a880d4e361808fd0eeacff771a48ef01c4477fb4d3d384aed7a4ada1a",
+        "canvasSHA256": "5ebda3f6fef12c166db41e2c49f1f7b3553251b2baf856425aca913e11d503d6",
+        "windowSHA256": "a270d819128865e056ee42b0bff3f38c38dfab3f42a2eb7621a031bd9f707e4f",
+        "matchedMetrics": {
+          "bright": 3059,
+          "dark": 6213,
+          "red": 0,
+          "redRows": [],
+          "upperBorder": 6,
+          "whiteRows": [
+            [
+              952,
+              990
+            ],
+            [
+              1012,
+              1019
+            ],
+            [
+              1021,
+              1046
+            ]
+          ],
+          "yellow": 55677
+        }
+      },
+      {
+        "kind": "mov",
+        "frameTime": 1.5015,
+        "target": 1.5015,
+        "mediaSHA256": "f269cf3f46b79b12245f0604962e49ae38fcf82c1bb07ddfc663d5d1bbb640ed",
+        "canvasSHA256": "a1e0bd562c05c45999021937f22a662570e9f4688b0259b769ef0f8ec4d753d5",
+        "windowSHA256": "5772f5456ac782b59edacf384f9c17fee2e7c108a1365e7b3c334796275f14e5",
+        "matchedMetrics": {
+          "bright": 4520,
+          "dark": 8107,
+          "red": 834,
+          "redRows": [
+            [
+              899,
+              931
+            ]
+          ],
+          "upperBorder": 8,
+          "whiteRows": [
+            [
+              952,
+              988
+            ],
+            [
+              1010,
+              1046
+            ]
+          ],
+          "yellow": 55519
+        }
+      }
+    ],
+    "layers": [
+      {
+        "batch": "LayerA",
+        "sequence": [
+          "ASS",
+          "SSA"
+        ],
+        "ok": true
+      },
+      {
+        "batch": "LayerB",
+        "sequence": [
+          "SSA"
+        ],
+        "ok": true
+      },
+      {
+        "batch": "LayerC",
+        "sequence": [
+          "ASS",
+          "SSA"
+        ],
+        "ok": true
+      },
+      {
+        "batch": "LayerD",
+        "sequence": [
+          "SSA",
+          "ASS"
+        ],
+        "ok": true
+      },
+      {
+        "batch": "LayerE",
+        "sequence": [
+          "ASS",
+          "SSA"
+        ],
+        "ok": true
+      }
+    ],
+    "repeated": {
+      "pgs": {
+        "count": 12,
+        "valid": 12,
+        "playbackRestartEvents": 9,
+        "laterChecks": 2
+      },
+      "srt": {
+        "count": 12,
+        "valid": 12,
+        "playbackRestartEvents": 6,
+        "laterChecks": 2
+      },
+      "mov": {
+        "count": 29,
+        "valid": 29,
+        "blank": 1,
+        "nonempty": 28,
+        "playbackRestartEvents": 18
+      }
+    }
+  },
+  "scrubRepetitions": {
+    "trajectorySHA256": "806d602ad6135dbf7541a34b203cf85d0277df4e01078e4b892526e16a7d40e2",
+    "goalSeconds": 1.541259,
+    "repetitions": [
+      {
+        "label": "A",
+        "commands": 148,
+        "seekEvents": 149,
+        "deviationMs": 1.949,
+        "canvasWhite": 4521,
+        "windowWhite": [
+          4518,
+          4518
+        ],
+        "stable": true,
+        "restartEvents": 0
+      },
+      {
+        "label": "B",
+        "commands": 148,
+        "seekEvents": 149,
+        "deviationMs": 1.949,
+        "canvasWhite": 4521,
+        "windowWhite": [
+          4518,
+          4518
+        ],
+        "stable": true,
+        "restartEvents": 0
+      },
+      {
+        "label": "C",
+        "commands": 148,
+        "seekEvents": 149,
+        "deviationMs": 1.949,
+        "canvasWhite": 4521,
+        "windowWhite": [
+          4518,
+          4518
+        ],
+        "stable": true,
+        "restartEvents": 0
+      },
+      {
+        "label": "D",
+        "commands": 148,
+        "seekEvents": 149,
+        "deviationMs": 1.949,
+        "canvasWhite": 4521,
+        "windowWhite": [
+          4518,
+          4518
+        ],
+        "stable": true,
+        "restartEvents": 0
+      },
+      {
+        "label": "E",
+        "commands": 148,
+        "seekEvents": 149,
+        "deviationMs": 1.949,
+        "canvasWhite": 4521,
+        "windowWhite": [
+          4518,
+          4518
+        ],
+        "stable": true,
+        "restartEvents": 0
+      },
+      {
+        "label": "F",
+        "commands": 148,
+        "seekEvents": 149,
+        "deviationMs": 1.949,
+        "canvasWhite": 4521,
+        "windowWhite": [
+          4518,
+          4518
+        ],
+        "stable": true,
+        "restartEvents": 0
+      },
+      {
+        "label": "G",
+        "commands": 148,
+        "seekEvents": 149,
+        "deviationMs": 1.949,
+        "canvasWhite": 4521,
+        "windowWhite": [
+          4518,
+          4518
+        ],
+        "stable": true,
+        "restartEvents": 0
+      },
+      {
+        "label": "H",
+        "commands": 148,
+        "seekEvents": 149,
+        "deviationMs": 1.949,
+        "canvasWhite": 4521,
+        "windowWhite": [
+          4518,
+          4518
+        ],
+        "stable": true,
+        "restartEvents": 0
+      },
+      {
+        "label": "I",
+        "commands": 148,
+        "seekEvents": 149,
+        "deviationMs": 1.949,
+        "canvasWhite": 4521,
+        "windowWhite": [
+          4518,
+          4518
+        ],
+        "stable": true,
+        "restartEvents": 0
+      },
+      {
+        "label": "J",
+        "commands": 148,
+        "seekEvents": 149,
+        "deviationMs": 1.949,
+        "canvasWhite": 4521,
+        "windowWhite": [
+          4518,
+          4518
+        ],
+        "stable": true,
+        "restartEvents": 0
+      },
+      {
+        "label": "K",
+        "commands": 148,
+        "seekEvents": 149,
+        "deviationMs": 1.949,
+        "canvasWhite": 4521,
+        "windowWhite": [
+          4518,
+          4518
+        ],
+        "stable": true,
+        "restartEvents": 0
+      },
+      {
+        "label": "L",
+        "commands": 148,
+        "seekEvents": 149,
+        "deviationMs": 1.949,
+        "canvasWhite": 4521,
+        "windowWhite": [
+          4518,
+          4518
+        ],
+        "stable": true,
+        "restartEvents": 0
+      }
+    ],
+    "confirmedWrites": 1776,
+    "passed": 12,
+    "note": "首轮工具未载入轨迹，未发起拖动。补齐并核验只含时间和位置的固定输入后，用相同归档重新执行。拖动写入数与合并后的引擎定位事件分别统计。"
+  },
+  "mediaKeys": {
+    "observed": "PASS",
+    "bound": {
+      "Key": {
+        "count": 39,
+        "sha256": "41c4089a8c93e1c446b88274b445e3bafc0cd671e691d8ebfb5b569d35a1b145"
+      }
+    },
+    "transitions": [
+      {
+        "item": 2,
+        "state": "暂停",
+        "positionSeconds": 58.0
+      },
+      {
+        "item": 2,
+        "state": "播放",
+        "positionSeconds": 58.016
+      },
+      {
+        "item": 3,
+        "state": "播放",
+        "positionSeconds": 0.273
+      },
+      {
+        "item": 2,
+        "state": "播放",
+        "positionSeconds": 66.059
+      },
+      {
+        "item": 2,
+        "state": "暂停",
+        "positionSeconds": 72.326
+      }
+    ],
+    "manualKeys": [
+      "播放",
+      "下一首",
+      "上一首",
+      "暂停",
+      "系统音量减",
+      "系统音量加"
+    ],
+    "playerVolumePercent": 100,
+    "systemVolumeRestored": true,
+    "systemVolumeDecreased": true,
+    "automation": [
+      "空格播放和暂停",
+      "左右键前后 10 秒",
+      "上下键切换播放器音量 95% 和 100%",
+      "全屏后用 P 展开播放列表",
+      "分三次按 Esc 收起侧栏、隐藏控制栏、退出全屏"
+    ],
+    "returnedPaused": true,
+    "discarded": [
+      "未按完按键的等待",
+      "误用鼠标的那一轮"
+    ]
+  },
+  "voiceOver": {
+    "observed": "PASS",
+    "bound": {
+      "Voice": {
+        "count": 123,
+        "sha256": "7e938927d081d70a74b5fccbb27add7a82bf396c3c0ee7a48f899ada4a0d00c0"
+      },
+      "Recover": {
+        "count": 40,
+        "sha256": "40ac6e3e1babde640e6aea4424450c999884f68e9af23ce6a2f1ef1526ad083c"
+      }
+    },
+    "checkpoints": 24,
+    "announcementRequests": [
+      30,
+      6
+    ],
+    "focusEvents": [
+      190,
+      16
+    ],
+    "settingsRestored": true,
+    "positionSeconds": 69,
+    "volumePercents": [
+      95,
+      100
+    ],
+    "audio": "zho",
+    "subtitle": "Subtitle 1",
+    "focusOnReturn": "Player",
+    "recovery": {
+      "missingAlertMs": 831.175,
+      "identityPreserved": true,
+      "confirmedReset": true,
+      "relaunchPaused": true,
+      "advanceSeconds": 3.008
+    },
+    "inspection": "本机两段英语旁白听辨。同步核验控件、焦点、通知和恢复后的播放状态，未录制用户音频。"
+  },
+  "appearance": {
+    "observed": "PASS",
+    "bound": {
+      "Visual": {
+        "count": 54,
+        "sha256": "f93883b778e97ebad3e6744be76124eb30d3ad556ec5184c99214cbc3362aa5e"
+      }
+    },
+    "testSeconds": 58,
+    "frames": 12,
+    "states": [
+      "dark",
+      "light",
+      "contrast",
+      "reduced",
+      "closed",
+      "opened",
+      "fullscreen",
+      "fullNoList",
+      "noControls",
+      "returned",
+      "windowed",
+      "restored"
+    ],
+    "focus": "切换设置时保留当前焦点，按 P 打开侧栏时进入侧栏，收起后返回播放器",
+    "sameTrack": true,
+    "stayedPaused": true,
+    "restored": true,
+    "clipSHA256": "ba6c0d1b6d516cf9205c90f6cfbe8864ba29dfe3d6d1740cb4be4918b1691103",
+    "clip": {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 2160,
+      "height": 1360,
+      "duration": "17.433333"
+    }
+  },
+  "short": {
+    "firstDisplayMs": [
+      547.632,
+      563.156,
+      541.036
+    ],
+    "firstAudioMs": [
+      433.572,
+      438.199,
+      433.182
+    ],
+    "firstDisplayP95": 563.156,
+    "firstAudioP95": 438.199,
+    "seek": {
+      "n": 60,
+      "p95Ms": 125.145,
+      "maxMs": 142.187
+    },
+    "feedback": {
+      "n": 78,
+      "p95Ms": 38.63,
+      "maxMs": 54.793
+    },
+    "checks": {
+      "响应": [
+        true,
+        true,
+        true
+      ],
+      "首帧": [
+        true,
+        true,
+        true
+      ],
+      "首音": [
+        true,
+        true,
+        true
+      ],
+      "定位": [
+        true,
+        true,
+        true
+      ],
+      "同步": [
+        true,
+        true,
+        true
+      ],
+      "切换": [
+        true,
+        true,
+        true
+      ]
+    },
+    "method": "固定输入每组 3 轮。P95 按数值从小到大取第 ceil(0.95 × N) 个，另核对各轮和所有单次上限。首帧用已显示的目标画面，首音用应用输出中的目标频率判断。",
+    "perRun": [
+      {
+        "display": {
+          "firstDisplayMs": 547.632,
+          "engineFirstMs": 514.468,
+          "completeFrames": 1762,
+          "restart": {
+            "n": 20,
+            "p95Ms": 118.442,
+            "maxMs": 136.39
+          },
+          "slider": {
+            "n": 20,
+            "p95Ms": 31.39,
+            "maxMs": 54.3
+          },
+          "toggle": {
+            "n": 6,
+            "p95Ms": 38.63,
+            "maxMs": 38.63
+          }
+        },
+        "uiTimesMs": [
+          54.3,
+          16.855,
+          18.762,
+          18.284,
+          25.455,
+          31.39,
+          18.257,
+          20.187,
+          20.657,
+          17.673,
+          21.983,
+          25.22,
+          16.707,
+          17.375,
+          13.078,
+          19.508,
+          17.365,
+          18.147,
+          20.646,
+          18.536,
+          38.63,
+          23.947,
+          26.952,
+          31.736,
+          29.031,
+          21.763
+        ],
+        "restartMs": [
+          68.895,
+          46.617,
+          40.062,
+          37.348,
+          52.938,
+          44.163,
+          39.383,
+          53.774,
+          47.899,
+          55.09,
+          59.385,
+          85.933,
+          90.951,
+          102.776,
+          118.442,
+          136.39,
+          53.378,
+          62.919,
+          76.444,
+          80.281
+        ],
+        "audio": {
+          "firstToneMs": 433.572,
+          "continuousBlocks": 63,
+          "lowBlocks": 0,
+          "frequencyPowerFraction": 0.9976,
+          "timeSpanMs": 1260.0
+        },
+        "sync": [
+          {
+            "step": "jump",
+            "firstSampleMS": 349.567,
+            "stableByMS": 349.567,
+            "avMS": [
+              1.184,
+              3.199,
+              4.439,
+              0.216,
+              4.363,
+              3.486
+            ]
+          },
+          {
+            "step": "resume",
+            "firstSampleMS": 348.522,
+            "stableByMS": 348.522,
+            "avMS": [
+              2.167,
+              2.881,
+              5.076,
+              4.72,
+              4.744,
+              9.026
+            ]
+          },
+          {
+            "step": "switch1",
+            "firstSampleMS": 275.341,
+            "stableByMS": 275.341,
+            "avMS": [
+              4.728,
+              33.939,
+              15.377,
+              5.081,
+              1.181,
+              1.402
+            ]
+          },
+          {
+            "step": "switch2",
+            "firstSampleMS": 295.997,
+            "stableByMS": 295.997,
+            "avMS": [
+              2.258,
+              33.149,
+              15.362,
+              5.909,
+              0.958,
+              1.105
+            ]
+          }
+        ],
+        "clock": {
+          "frames": 1223,
+          "uniqueVideoFrames": 494,
+          "boundaries": 21,
+          "captionsDisagreeing": 0,
+          "maxTextErrorFrames": 0,
+          "sections": [
+            {
+              "action": "start",
+              "sampleCount": 13,
+              "frames": 241,
+              "uniqueFrames": 111,
+              "beginIndex": 15,
+              "endIndex": 125,
+              "firstSyncMs": 448.177,
+              "firstAlignedVideoMs": 199.282,
+              "firstToneMs": 167.772,
+              "peakAVms": 5.072,
+              "toneHz": 440,
+              "steadyToneBlocks": 166,
+              "unexpectedBlocks": 0,
+              "audioClockDiscontinuityMs": 0.0,
+              "maxTextErrorFrames": 0,
+              "within500ms": true,
+              "passed": true
+            },
+            {
+              "action": "resume",
+              "sampleCount": 10,
+              "frames": 224,
+              "uniqueFrames": 82,
+              "beginIndex": 129,
+              "endIndex": 210,
+              "firstSyncMs": 322.931,
+              "firstAlignedVideoMs": 71.88,
+              "firstToneMs": 132.451,
+              "peakAVms": 4.928,
+              "toneHz": 440,
+              "steadyToneBlocks": 114,
+              "unexpectedBlocks": 0,
+              "audioClockDiscontinuityMs": 0.0,
+              "maxTextErrorFrames": 0,
+              "within500ms": true,
+              "passed": true
+            },
+            {
+              "action": "jump",
+              "sampleCount": 15,
+              "frames": 267,
+              "uniqueFrames": 126,
+              "beginIndex": 210,
+              "endIndex": 630,
+              "firstSyncMs": 371.186,
+              "firstAlignedVideoMs": 138.74,
+              "firstToneMs": 151.342,
+              "peakAVms": 7.755,
+              "toneHz": 440,
+              "steadyToneBlocks": 186,
+              "unexpectedBlocks": 0,
+              "audioClockDiscontinuityMs": 0.0,
+              "maxTextErrorFrames": 0,
+              "within500ms": true,
+              "passed": true
+            },
+            {
+              "action": "switch-zho",
+              "sampleCount": 12,
+              "frames": 243,
+              "uniqueFrames": 92,
+              "beginIndex": 630,
+              "endIndex": 722,
+              "firstSyncMs": 139.987,
+              "firstAlignedVideoMs": 12.488,
+              "firstToneMs": 459.691,
+              "peakAVms": 19.416,
+              "toneHz": 660,
+              "steadyToneBlocks": 129,
+              "unexpectedBlocks": 0,
+              "audioClockDiscontinuityMs": 0.0,
+              "maxTextErrorFrames": 0,
+              "within500ms": true,
+              "passed": true
+            },
+            {
+              "action": "switch-eng",
+              "sampleCount": 10,
+              "frames": 210,
+              "uniqueFrames": 81,
+              "beginIndex": 722,
+              "endIndex": 802,
+              "firstSyncMs": 231.033,
+              "firstAlignedVideoMs": 12.988,
+              "firstToneMs": 450.587,
+              "peakAVms": 5.077,
+              "toneHz": 440,
+              "steadyToneBlocks": 108,
+              "unexpectedBlocks": 0,
+              "audioClockDiscontinuityMs": 0.0,
+              "maxTextErrorFrames": 0,
+              "within500ms": true,
+              "passed": true
+            }
+          ]
+        }
+      },
+      {
+        "display": {
+          "firstDisplayMs": 563.156,
+          "engineFirstMs": 532.088,
+          "completeFrames": 2097,
+          "restart": {
+            "n": 20,
+            "p95Ms": 117.135,
+            "maxMs": 137.044
+          },
+          "slider": {
+            "n": 20,
+            "p95Ms": 29.468,
+            "maxMs": 49.811
+          },
+          "toggle": {
+            "n": 6,
+            "p95Ms": 32.858,
+            "maxMs": 32.858
+          }
+        },
+        "uiTimesMs": [
+          49.811,
+          17.068,
+          19.278,
+          29.468,
+          18.97,
+          19.422,
+          17.824,
+          26.365,
+          15.723,
+          18.314,
+          17.0,
+          19.747,
+          19.257,
+          21.787,
+          17.302,
+          16.615,
+          18.099,
+          19.698,
+          28.223,
+          16.272,
+          18.391,
+          15.116,
+          24.986,
+          27.419,
+          29.401,
+          32.858
+        ],
+        "restartMs": [
+          71.468,
+          46.011,
+          47.265,
+          51.729,
+          58.263,
+          45.658,
+          49.55,
+          51.497,
+          58.415,
+          57.148,
+          67.746,
+          79.788,
+          90.581,
+          100.541,
+          117.135,
+          137.044,
+          38.741,
+          52.722,
+          73.079,
+          82.78
+        ],
+        "audio": {
+          "firstToneMs": 438.199,
+          "continuousBlocks": 63,
+          "lowBlocks": 0,
+          "frequencyPowerFraction": 1.0002,
+          "timeSpanMs": 1260.0
+        },
+        "sync": [
+          {
+            "step": "jump",
+            "firstSampleMS": 353.561,
+            "stableByMS": 353.561,
+            "avMS": [
+              1.138,
+              3.344,
+              3.016,
+              0.137,
+              0.637,
+              3.869
+            ]
+          },
+          {
+            "step": "resume",
+            "firstSampleMS": 355.927,
+            "stableByMS": 355.927,
+            "avMS": [
+              1.749,
+              1.087,
+              1.744,
+              0.192,
+              1.569,
+              3.662
+            ]
+          },
+          {
+            "step": "switch1",
+            "firstSampleMS": 286.777,
+            "stableByMS": 286.777,
+            "avMS": [
+              0.082,
+              32.212,
+              17.324,
+              7.792,
+              1.776,
+              2.316
+            ]
+          },
+          {
+            "step": "switch2",
+            "firstSampleMS": 257.886,
+            "stableByMS": 257.886,
+            "avMS": [
+              1.554,
+              4.699,
+              0.573,
+              0.46,
+              0.467,
+              4.707
+            ]
+          }
+        ],
+        "clock": {
+          "frames": 1270,
+          "uniqueVideoFrames": 494,
+          "boundaries": 21,
+          "captionsDisagreeing": 0,
+          "maxTextErrorFrames": 0,
+          "sections": [
+            {
+              "action": "start",
+              "sampleCount": 13,
+              "frames": 330,
+              "uniqueFrames": 111,
+              "beginIndex": 15,
+              "endIndex": 125,
+              "firstSyncMs": 418.323,
+              "firstAlignedVideoMs": 175.857,
+              "firstToneMs": 141.501,
+              "peakAVms": 5.047,
+              "toneHz": 440,
+              "steadyToneBlocks": 165,
+              "unexpectedBlocks": 0,
+              "audioClockDiscontinuityMs": 0.0,
+              "maxTextErrorFrames": 0,
+              "within500ms": true,
+              "passed": true
+            },
+            {
+              "action": "resume",
+              "sampleCount": 10,
+              "frames": 233,
+              "uniqueFrames": 83,
+              "beginIndex": 128,
+              "endIndex": 210,
+              "firstSyncMs": 346.975,
+              "firstAlignedVideoMs": 82.049,
+              "firstToneMs": 130.486,
+              "peakAVms": 4.837,
+              "toneHz": 440,
+              "steadyToneBlocks": 114,
+              "unexpectedBlocks": 0,
+              "audioClockDiscontinuityMs": 0.0,
+              "maxTextErrorFrames": 0,
+              "within500ms": true,
+              "passed": true
+            },
+            {
+              "action": "jump",
+              "sampleCount": 15,
+              "frames": 268,
+              "uniqueFrames": 127,
+              "beginIndex": 210,
+              "endIndex": 630,
+              "firstSyncMs": 367.608,
+              "firstAlignedVideoMs": 165.788,
+              "firstToneMs": 190.808,
+              "peakAVms": 4.666,
+              "toneHz": 440,
+              "steadyToneBlocks": 186,
+              "unexpectedBlocks": 0,
+              "audioClockDiscontinuityMs": 0.0,
+              "maxTextErrorFrames": 0,
+              "within500ms": true,
+              "passed": true
+            },
+            {
+              "action": "switch-zho",
+              "sampleCount": 12,
+              "frames": 185,
+              "uniqueFrames": 94,
+              "beginIndex": 630,
+              "endIndex": 723,
+              "firstSyncMs": 124.738,
+              "firstAlignedVideoMs": 33.134,
+              "firstToneMs": 468.035,
+              "peakAVms": 5.014,
+              "toneHz": 660,
+              "steadyToneBlocks": 131,
+              "unexpectedBlocks": 0,
+              "audioClockDiscontinuityMs": 0.0,
+              "maxTextErrorFrames": 0,
+              "within500ms": true,
+              "passed": true
+            },
+            {
+              "action": "switch-eng",
+              "sampleCount": 10,
+              "frames": 214,
+              "uniqueFrames": 80,
+              "beginIndex": 723,
+              "endIndex": 802,
+              "firstSyncMs": 186.895,
+              "firstAlignedVideoMs": 27.214,
+              "firstToneMs": 470.176,
+              "peakAVms": 34.021,
+              "toneHz": 440,
+              "steadyToneBlocks": 110,
+              "unexpectedBlocks": 0,
+              "audioClockDiscontinuityMs": 0.0,
+              "maxTextErrorFrames": 0,
+              "within500ms": true,
+              "passed": true
+            }
+          ]
+        }
+      },
+      {
+        "display": {
+          "firstDisplayMs": 541.036,
+          "engineFirstMs": 507.143,
+          "completeFrames": 1998,
+          "restart": {
+            "n": 20,
+            "p95Ms": 125.145,
+            "maxMs": 142.187
+          },
+          "slider": {
+            "n": 20,
+            "p95Ms": 36.635,
+            "maxMs": 54.793
+          },
+          "toggle": {
+            "n": 6,
+            "p95Ms": 36.277,
+            "maxMs": 36.277
+          }
+        },
+        "uiTimesMs": [
+          54.793,
+          22.426,
+          16.651,
+          36.635,
+          16.14,
+          19.424,
+          11.674,
+          12.597,
+          12.929,
+          31.052,
+          32.334,
+          23.397,
+          22.297,
+          32.493,
+          23.245,
+          19.927,
+          19.153,
+          17.513,
+          13.363,
+          19.832,
+          27.23,
+          17.652,
+          36.277,
+          21.142,
+          30.883,
+          27.544
+        ],
+        "restartMs": [
+          70.119,
+          55.696,
+          56.537,
+          58.443,
+          44.432,
+          43.238,
+          50.916,
+          51.854,
+          48.801,
+          71.85,
+          67.161,
+          95.286,
+          96.017,
+          107.843,
+          125.145,
+          142.187,
+          43.52,
+          53.221,
+          77.346,
+          84.719
+        ],
+        "audio": {
+          "firstToneMs": 433.182,
+          "continuousBlocks": 63,
+          "lowBlocks": 0,
+          "frequencyPowerFraction": 1.0001,
+          "timeSpanMs": 1260.0
+        },
+        "sync": [
+          {
+            "step": "jump",
+            "firstSampleMS": 361.575,
+            "stableByMS": 361.575,
+            "avMS": [
+              1.135,
+              4.716,
+              0.553,
+              1.135,
+              3.939,
+              0.434
+            ]
+          },
+          {
+            "step": "resume",
+            "firstSampleMS": 334.625,
+            "stableByMS": 334.625,
+            "avMS": [
+              2.388,
+              3.897,
+              4.101,
+              4.721,
+              2.131,
+              4.726
+            ]
+          },
+          {
+            "step": "switch1",
+            "firstSampleMS": 220.085,
+            "stableByMS": 220.085,
+            "avMS": [
+              2.505,
+              4.883,
+              4.188,
+              1.178,
+              3.137,
+              3.928
+            ]
+          },
+          {
+            "step": "switch2",
+            "firstSampleMS": 206.675,
+            "stableByMS": 206.675,
+            "avMS": [
+              1.518,
+              33.79,
+              17.92,
+              7.121,
+              5.051,
+              1.533
+            ]
+          }
+        ],
+        "clock": {
+          "frames": 1244,
+          "uniqueVideoFrames": 492,
+          "boundaries": 21,
+          "captionsDisagreeing": 0,
+          "maxTextErrorFrames": 0,
+          "sections": [
+            {
+              "action": "start",
+              "sampleCount": 13,
+              "frames": 216,
+              "uniqueFrames": 111,
+              "beginIndex": 15,
+              "endIndex": 125,
+              "firstSyncMs": 433.271,
+              "firstAlignedVideoMs": 178.31,
+              "firstToneMs": 152.139,
+              "peakAVms": 5.068,
+              "toneHz": 440,
+              "steadyToneBlocks": 166,
+              "unexpectedBlocks": 0,
+              "audioClockDiscontinuityMs": 0.0,
+              "maxTextErrorFrames": 0,
+              "within500ms": true,
+              "passed": true
+            },
+            {
+              "action": "resume",
+              "sampleCount": 10,
+              "frames": 219,
+              "uniqueFrames": 82,
+              "beginIndex": 129,
+              "endIndex": 210,
+              "firstSyncMs": 340.533,
+              "firstAlignedVideoMs": 90.069,
+              "firstToneMs": 139.776,
+              "peakAVms": 4.717,
+              "toneHz": 440,
+              "steadyToneBlocks": 114,
+              "unexpectedBlocks": 0,
+              "audioClockDiscontinuityMs": 0.0,
+              "maxTextErrorFrames": 0,
+              "within500ms": true,
+              "passed": true
+            },
+            {
+              "action": "jump",
+              "sampleCount": 15,
+              "frames": 318,
+              "uniqueFrames": 126,
+              "beginIndex": 210,
+              "endIndex": 630,
+              "firstSyncMs": 349.051,
+              "firstAlignedVideoMs": 147.965,
+              "firstToneMs": 158.342,
+              "peakAVms": 5.092,
+              "toneHz": 440,
+              "steadyToneBlocks": 185,
+              "unexpectedBlocks": 0,
+              "audioClockDiscontinuityMs": 0.0,
+              "maxTextErrorFrames": 0,
+              "within500ms": true,
+              "passed": true
+            },
+            {
+              "action": "switch-zho",
+              "sampleCount": 12,
+              "frames": 243,
+              "uniqueFrames": 92,
+              "beginIndex": 630,
+              "endIndex": 721,
+              "firstSyncMs": 123.362,
+              "firstAlignedVideoMs": 33.177,
+              "firstToneMs": 472.587,
+              "peakAVms": 19.212,
+              "toneHz": 660,
+              "steadyToneBlocks": 130,
+              "unexpectedBlocks": 0,
+              "audioClockDiscontinuityMs": 0.0,
+              "maxTextErrorFrames": 0,
+              "within500ms": true,
+              "passed": true
+            },
+            {
+              "action": "switch-eng",
+              "sampleCount": 10,
+              "frames": 205,
+              "uniqueFrames": 80,
+              "beginIndex": 721,
+              "endIndex": 801,
+              "firstSyncMs": 222.343,
+              "firstAlignedVideoMs": 4.408,
+              "firstToneMs": 471.865,
+              "peakAVms": 27.629,
+              "toneHz": 440,
+              "steadyToneBlocks": 110,
+              "unexpectedBlocks": 0,
+              "audioClockDiscontinuityMs": 0.0,
+              "maxTextErrorFrames": 0,
+              "within500ms": true,
+              "passed": true
+            }
+          ]
+        }
+      }
+    ],
+    "observed": {
+      "frames": 3737,
+      "boundaries": 63,
+      "audioBlocks": 2114,
+      "maxAVms": 34.021,
+      "slowestAlignedMs": 448.177,
+      "slowestAfterActionMs": 371.186,
+      "maxEngineStableMs": 361.575
+    }
+  },
+  "endOfFile": {
+    "audio": {
+      "durationSeconds": 180.0,
+      "finalState": "Stopped",
+      "seconds": 180.0,
+      "nextItem": false,
+      "replay": 1.09345,
+      "chosen": 43.274813
+    },
+    "mixed": {
+      "durationSeconds": 180.0,
+      "finalState": "Playing",
+      "seconds": 3.125,
+      "nextItem": true
+    },
+    "day": {
+      "durationSeconds": 86400.0,
+      "finalState": "Stopped",
+      "seconds": 86400.0,
+      "nextItem": false,
+      "replay": 1.005811,
+      "chosen": 43.319494
+    },
+    "video": {
+      "durationSeconds": 672.01001,
+      "finalState": "Stopped",
+      "seconds": 672.01001,
+      "nextItem": false,
+      "replay": 1.041667,
+      "chosen": 43.146322
+    },
+    "list": {
+      "durationSeconds": 180.0,
+      "finalState": "Playing",
+      "seconds": 3.269465,
+      "nextItem": true
+    },
+    "persist": {
+      "passed": true,
+      "savedSeconds": 42
+    },
+    "limit": {
+      "passed": true,
+      "savedSeconds": null
+    },
+    "remove": {
+      "passed": true
+    },
+    "repeat": {
+      "passed": true
+    },
+    "restart": {
+      "passed": true
+    },
+    "detach": {
+      "passed": true
+    },
+    "shuffle": {
+      "passed": true
+    }
+  },
+  "installed": {
+    "identical": true,
+    "files": {
+      "count": 27,
+      "sha256": "079ceb8428a53a83298f210db1606b0d897bd4f78a887cef2e09bae1e8133648"
+    },
+    "restarts": 2,
+    "paused": true,
+    "targets": [
+      83,
+      143
+    ],
+    "recordedRequests": [
+      [
+        0,
+        83
+      ],
+      [
+        83,
+        143
+      ],
+      [
+        143
+      ]
+    ],
+    "playing": [
+      84.667,
+      144.667
+    ],
+    "entries": 2
+  },
+  "edgeCases": {
+    "public": {
+      "SeveralTracks": {
+        "sample": 5,
+        "first": 0.792,
+        "beforeSeek": 1.333,
+        "attempts": [
+          {
+            "target": 13.338,
+            "actual": 13.333,
+            "resumed": 14.5
+          }
+        ],
+        "choices": [
+          {
+            "kind": "audio",
+            "count": 2,
+            "before": "Commentary",
+            "selected": "Audio Track 1"
+          },
+          {
+            "kind": "caption",
+            "count": 10,
+            "before": "Off",
+            "selected": "eng"
+          }
+        ],
+        "loads": 1,
+        "software": false
+      },
+      "NoIndex": {
+        "sample": 6,
+        "first": 0.625,
+        "beforeSeek": 1.458,
+        "attempts": [
+          {
+            "target": 72.48,
+            "actual": 72.5,
+            "resumed": 73.583
+          },
+          {
+            "target": 9.75,
+            "actual": 9.75,
+            "resumed": 10.833
+          }
+        ],
+        "choices": [],
+        "loads": 2,
+        "software": true
+      },
+      "Damage": {
+        "sample": 7,
+        "first": 0.834,
+        "beforeSeek": 8.209,
+        "attempts": [
+          {
+            "target": 31.25,
+            "actual": 31.25,
+            "resumed": 32.584
+          }
+        ],
+        "choices": [],
+        "loads": 1,
+        "software": false
+      },
+      "Interrupted": {
+        "sample": 8,
+        "first": 0.792,
+        "beforeSeek": 9.542,
+        "attempts": [
+          {
+            "target": 22.5,
+            "actual": 22.5,
+            "resumed": 23.667
+          }
+        ],
+        "choices": [],
+        "loads": 1,
+        "software": false
+      },
+      "LegacyB": {
+        "sample": 6,
+        "first": 0.833,
+        "beforeSeek": 1.5,
+        "attempts": [
+          {
+            "target": 72.48,
+            "actual": 72.5,
+            "resumed": 73.583
+          },
+          {
+            "target": 9.75,
+            "actual": 9.75,
+            "resumed": 10.917
+          }
+        ],
+        "choices": [],
+        "loads": 2,
+        "software": true
+      },
+      "LegacyC": {
+        "sample": 6,
+        "first": 0.833,
+        "beforeSeek": 1.375,
+        "attempts": [
+          {
+            "target": 72.48,
+            "actual": 72.5,
+            "resumed": 73.625
+          },
+          {
+            "target": 9.75,
+            "actual": 9.75,
+            "resumed": 10.875
+          }
+        ],
+        "choices": [],
+        "loads": 2,
+        "software": true
+      }
+    },
+    "speed": {
+      "runs": [
+        {
+          "rate": 0.5,
+          "observed": 0.5116,
+          "seconds": 2.3455
+        },
+        {
+          "rate": 1.25,
+          "observed": 1.2776,
+          "seconds": 2.3481
+        },
+        {
+          "rate": 2,
+          "observed": 2.0668,
+          "seconds": 2.3239
+        },
+        {
+          "rate": 1,
+          "observed": 1.0352,
+          "seconds": 2.3492
+        },
+        {
+          "rate": 1.5,
+          "observed": 1.5309,
+          "seconds": 2.3489
+        },
+        {
+          "rate": 1.5,
+          "observed": 1.5418,
+          "seconds": 2.3661
+        }
+      ],
+      "restartRate": 1.5,
+      "resetRate": 1,
+      "restartPaused": true
+    },
+    "timing": [
+      {
+        "sample": "video-vfr-h264.mkv",
+        "attempts": [
+          {
+            "target": 7.32,
+            "at": 7.35,
+            "absErrorMs": 30.0
+          },
+          {
+            "target": 2.88,
+            "at": 2.9,
+            "absErrorMs": 20.0
+          },
+          {
+            "target": 5.76,
+            "at": 5.8,
+            "absErrorMs": 40.0
+          }
+        ],
+        "continued": 6.45
+      },
+      {
+        "sample": "video-long-gop-h264.mkv",
+        "attempts": [
+          {
+            "target": 7.32,
+            "at": 7.333,
+            "absErrorMs": 13.0
+          },
+          {
+            "target": 2.88,
+            "at": 2.875,
+            "absErrorMs": 5.0
+          },
+          {
+            "target": 5.76,
+            "at": 5.792,
+            "absErrorMs": 32.0
+          }
+        ],
+        "continued": 6.667
+      },
+      {
+        "sample": "fraction.mp4",
+        "attempts": [
+          {
+            "target": 7.32732,
+            "at": 7.34067,
+            "absErrorMs": 13.347
+          },
+          {
+            "target": 2.88288,
+            "at": 2.91958,
+            "absErrorMs": 36.703
+          },
+          {
+            "target": 5.76576,
+            "at": 5.79746,
+            "absErrorMs": 31.698
+          }
+        ],
+        "continued": 6.631625
+      },
+      {
+        "sample": "vfr.mp4",
+        "attempts": [
+          {
+            "target": 7.31939,
+            "at": 7.35,
+            "absErrorMs": 30.61
+          },
+          {
+            "target": 2.87976,
+            "at": 2.9,
+            "absErrorMs": 20.24
+          },
+          {
+            "target": 5.75952,
+            "at": 5.8,
+            "absErrorMs": 40.48
+          }
+        ],
+        "continued": 6.7
+      },
+      {
+        "sample": "webm-vp9-opus-1080p5994.webm",
+        "attempts": [
+          {
+            "target": 3.66488,
+            "at": 3.67,
+            "absErrorMs": 5.12
+          },
+          {
+            "target": 1.44192,
+            "at": 1.451,
+            "absErrorMs": 9.08
+          },
+          {
+            "target": 2.88384,
+            "at": 2.886,
+            "absErrorMs": 2.16
+          }
+        ],
+        "continued": 3.67
+      }
+    ],
+    "seekMaxAbsErrorMs": 40.48,
+    "source": {
+      "publicCorpus": {
+        "6": {
+          "sha256": "7cad84b434116e023d340dd584ac833b93f03fb1bd7ea2727fa45de50af0abb9",
+          "video": {
+            "packetCount": 2096,
+            "maxGapSeconds": 0.001,
+            "timestamps": [
+              87.25,
+              87.292
+            ],
+            "invalidTrackWarning": false
+          },
+          "audio": {
+            "packetCount": 3639,
+            "maxGapSeconds": 0.0,
+            "timestamps": [
+              87.288,
+              87.312
+            ],
+            "invalidTrackWarning": false
+          }
+        },
+        "7": {
+          "sha256": "95b21c92ad5a4fe00914ff5009e2a64f12fd4c5fb9cb1c3c888ab50bf0ffe483",
+          "video": {
+            "packetCount": 864,
+            "maxGapSeconds": 1.0,
+            "timestamps": [
+              0.959,
+              2.0
+            ],
+            "invalidTrackWarning": true
+          },
+          "audio": {
+            "packetCount": 1691,
+            "maxGapSeconds": 0.961,
+            "timestamps": [
+              1.011,
+              1.993
+            ],
+            "invalidTrackWarning": true
+          }
+        },
+        "8": {
+          "sha256": "9dddcd1550b814dae44d62e2b9f27c0eca31d5e190df2220cbf7492e3d6c63da",
+          "video": {
+            "packetCount": 1128,
+            "maxGapSeconds": 0.334,
+            "timestamps": [
+              19.167,
+              19.542
+            ],
+            "invalidTrackWarning": false
+          },
+          "audio": {
+            "packetCount": 2203,
+            "maxGapSeconds": 0.341,
+            "timestamps": [
+              5.998,
+              6.36
+            ],
+            "invalidTrackWarning": false
+          }
+        }
+      },
+      "damagedRuns": [
+        {
+          "maxAllMs": 955.962,
+          "lastOverAt": 5.667,
+          "backWithin50msAt": 5.959,
+          "maxAfterMs": 36.611,
+          "stableCount": 71,
+          "finalPosition": 25.167,
+          "drops": 0
+        },
+        {
+          "maxAllMs": 816.062,
+          "lastOverAt": 5.667,
+          "backWithin50msAt": 5.959,
+          "maxAfterMs": 35.008,
+          "stableCount": 71,
+          "finalPosition": 25.459,
+          "drops": 0
+        },
+        {
+          "maxAllMs": 818.103,
+          "lastOverAt": 5.667,
+          "backWithin50msAt": 5.959,
+          "maxAfterMs": 34.93,
+          "stableCount": 72,
+          "finalPosition": 25.417,
+          "drops": 0
+        }
+      ],
+      "rule": "按照公开语料的预设用例，测试 7 的损坏与重新同步用于验证容错。三次均有可测的暂时偏移，单独保留。正常播放的弹窗对照及性能门槛另用锁定的 1080p 样本。"
+    },
+    "fallback4K": {
+      "summary": {
+        "seek": 12.4,
+        "afterSeek": 13.4,
+        "paused": 14.2,
+        "saved": 14.200000000000001,
+        "restartedAt": 15.4,
+        "back": 2.0,
+        "afterBack": 2.6,
+        "qualityWarning": true,
+        "pausedAfterRelaunch": true
+      },
+      "loads": [
+        {
+          "requests": 2,
+          "hardware": false,
+          "positions": [
+            0,
+            12.4
+          ]
+        },
+        {
+          "requests": 2,
+          "hardware": false,
+          "positions": [
+            14.2,
+            2
+          ]
+        }
+      ],
+      "source": {
+        "width": 3840,
+        "height": 2160,
+        "duration": "20.000000",
+        "codec_name": "rawvideo",
+        "avg_frame_rate": "5/1",
+        "pix_fmt": "yuv420p",
+        "bytes": 1244160679,
+        "sha256": "38d7c354fb94d4950bd0acdca484e0480d5b60746cfcec1449c69234aabc3272"
+      },
+      "scope": "4K 原始视频测试卡专测软件回退、提示和续播。4K HEVC 的正式能耗与热稳态另用硬解样本。"
+    }
+  },
+  "restoration": {
+    "userStorageVerified": true,
+    "appClosed": true,
+    "quickTimeClosed": true,
+    "qualificationMarkerRestored": true,
+    "preferencesRestored": true,
+    "voiceOverOff": true,
+    "languageRestored": true,
+    "systemOutputUnchangedSinceKeyTest": true,
+    "testAwakeExited": true,
+    "thermalSamplerExited": true,
+    "testPanelsRestored": true,
+    "mediaIntegrity": true,
+    "mediaPermissionsRestored": true,
+    "inputCount": 68,
+    "verifiedUTC": "2026-12-19T08:24:24Z",
+    "languageVerification": "在隔离目录先核对临时语言设置已清空。恢复原目录后，按构建前和长测前两份备份核对应用原有英语偏好，再独立核对系统简体中文。首次核验误用了隔离目录的空白语言偏好，复核过程中未写系统偏好。",
+    "originalEntriesVerified": 56,
+    "languageRecheckedUTC": "2026-12-19T08:25:04Z"
+  },
+  "inventory": {
+    "method": "单文件记录原始字节的 SHA-256。目录按相对路径的各级名称排序，逐行拼接文件 SHA-256、两个半角空格、相对路径和 LF，再对 UTF-8 字节计算 SHA-256。验收记录和本机原件分开保存。",
+    "candidateRecord": {
+      "sha256": "15dcd18c053d797f39fd233d9fc0d0d3c340f10967ece252a063bfa76d6feccf",
+      "bytes": 1953
+    },
+    "buildLog": {
+      "sha256": "02a6fc1d2145854d0ea6b250e823afc6d0786313a4fa99ecf1eefc55be9f930b",
+      "bytes": 1442613
+    },
+    "xcresult": {
+      "count": 258,
+      "sha256": "f20a5528f0c7018ad00660a4af485b260c55e9a547ced488490aaa57d2838678"
+    },
+    "archiveApp": {
+      "count": 27,
+      "sha256": "079ceb8428a53a83298f210db1606b0d897bd4f78a887cef2e09bae1e8133648"
+    },
+    "notices": {
+      "count": 9,
+      "sha256": "53d1200502ec02c39399263b01c2205ad5753973fc1cde604b7b0a919b92afb8"
+    },
+    "mediaList": {
+      "sha256": "41dd09947ddeb874f0a3db6964c1d1e17a0ece6a0d0541665508b68a847abec4",
+      "bytes": 10617
+    },
+    "capture": {
+      "sha256": "eb13a26e547f5d0b5ca65b425e44e3ee7f825f9700e9b5cf4b21cffb6a243ea6",
+      "bytes": 15276220
+    },
+    "interactions": {
+      "AssLayers": {
+        "events": 27,
+        "engineSHA256": "7ef31d5574f8595f48751200a920315972ad41edb119ab53689aa1cd0a50c758",
+        "identitySHA256": "1348f367f81153f1b4cf6f80df3d18d99508a773b891792b5f312caf706e15c1",
+        "screenshots": 5,
+        "subtitleFrames": 2,
+        "allFiles": {
+          "count": 22,
+          "sha256": "0b4f5057029e021e31f65caaeb4fe3e9f867f03e05f613994ebdade3178cd986"
+        }
+      },
+      "AudioA": {
+        "events": 100,
+        "engineSHA256": "8605718447a8a83338b0e9dd8ec981c43e82e4fdde609b7a5cf5f795d89409b5",
+        "identitySHA256": "9b8bcca587d3c72722a871de4216c19ce23be9b5ba03a4c2c769fd6df85afc0c",
+        "screenshots": 8,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 30,
+          "sha256": "028f6a112a226840600ad550c5b6a1a4a68fd0da47e000a86cf9f4bae2f19d9d"
+        }
+      },
+      "AudioTracks": {
+        "events": 24,
+        "engineSHA256": "58035c3137dc9c3409d40ff42f661fed065473d5ae35484a77054abaa33e4540",
+        "identitySHA256": "798618ae57e961ef10cb9da6d532c614905e74d124b6f3f292b3aa2d17b6cc85",
+        "screenshots": 5,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 20,
+          "sha256": "1dc98e8040f2c4b6a1324041c40c7e3917f1add2a7ba17ed845e4dd70605ffd1"
+        }
+      },
+      "CueA": {
+        "events": 80,
+        "engineSHA256": "630a288dac87cef1d1ccd2712c206ccb95fba4432c24f2d6dc162fbf1bded76b",
+        "identitySHA256": "7a201a7dddc9a4efcdb744e5fbfc3c5113e73519bf577d259c3bb97841b2fa17",
+        "screenshots": 2,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 14,
+          "sha256": "450896a767397c8494922dfd1ec54df846eb8de8b15e960017fc05e5c86e2037"
+        }
+      },
+      "CueB": {
+        "events": 80,
+        "engineSHA256": "7ab61fdc36002724bf2d9d054883ba520adfe90ae24361e4ae7efeeec910a17d",
+        "identitySHA256": "16d4cdca4dc1dcc34e97b91f267cf52c5940346473ff781e7e8aca103d7f8808",
+        "screenshots": 2,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 14,
+          "sha256": "369764f8b5d9fc78f1de38e6758117f3e12317193d1eea64d3f74596f936c40a"
+        }
+      },
+      "CueC": {
+        "events": 80,
+        "engineSHA256": "89ebd38de13b2ecb4591a66d2aeca9270e6b8f1b520e14f28f1964f11e56ee5e",
+        "identitySHA256": "e1482930ae04e688ea8137a91b0d5e1855ed94c145623c510d7f173c026b9c6a",
+        "screenshots": 2,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 14,
+          "sha256": "c516a141e8fabb0089720152d840ee15cd13fc2b10cb3697cc83f794a4aa2edb"
+        }
+      },
+      "Damage": {
+        "events": 43,
+        "engineSHA256": "761e7fc1385f49cda90eec5d62e8d8cbb734535c98bdea764c38809d3fc549ec",
+        "identitySHA256": "816ab4ff7e9193cb390813f94f85a3a36cae725510b9c5e826709cc89b7f6e7d",
+        "screenshots": 4,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 12,
+          "sha256": "646a82bef21614efe99aced4d95a43264b66345bc3afe182c350d290879909fe"
+        }
+      },
+      "Day": {
+        "events": 110,
+        "engineSHA256": "21505c9c4624088cd1c509d87df1a43ca93b026a85289b6dd890407fa8432d2a",
+        "identitySHA256": "15b6c929c79e7ab0d50934f2acda71e13018780e4459b8a53551b0afbd60e108",
+        "screenshots": 11,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 27,
+          "sha256": "69f103ac92b2d762684d5c699e2c13a1bfa7b0fb765a0bcab6217db2fa48955b"
+        }
+      },
+      "DisplayA": {
+        "events": 126,
+        "engineSHA256": "ace3a16cbe4af44d8fe9c690894cf745ab7d596d2704b7586fae7ca124d14c37",
+        "identitySHA256": "2d3081279575331104ecb909b463aa8f9b5076e2eaa0c67cc8b48f1442e11756",
+        "screenshots": 1,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 10,
+          "sha256": "da8dca53de4c68e939a3fdbf4229896323851a86365a52ba616fb23d247f048f"
+        }
+      },
+      "DisplayB": {
+        "events": 126,
+        "engineSHA256": "131c299122a3e3ab04e8f952f5e730c377a3bdbaf54840f46a6efa735d71eb59",
+        "identitySHA256": "38a0c2f81ff1947381d3cf1109440ee3a240de106ccc1c7026404f2755ba2632",
+        "screenshots": 1,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 10,
+          "sha256": "66936ede1b8e628da93e4dd37a20cd7661d876ad64f31bb6d56e256af5e0890a"
+        }
+      },
+      "DisplayC": {
+        "events": 127,
+        "engineSHA256": "86e9abcf6875e01b5e226d91fab41bd1c5729630ab44d6199721777aa3511509",
+        "identitySHA256": "5f2c1c12d2178b52deb6d6a53e5f24be89d6d2043ca40925b8a16438fc6a4d1b",
+        "screenshots": 1,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 10,
+          "sha256": "3fb2f0064b6e8bd0958233ffa599da94b4167af4d3f2011b62a3e72d95805518"
+        }
+      },
+      "Endaudio": {
+        "events": 58,
+        "engineSHA256": "8b6d247879185319600432db623be7f6bc450714391895bd2e909dc45adca2e1",
+        "identitySHA256": "e1dcb2d3c61c882077ccfc9281e5d09e77b19083d8a43dcfcb4f70b3bba84426",
+        "screenshots": 6,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 23,
+          "sha256": "9399474da693983a1ba7a89dab0cce75918426c36aac33ad16bda71ac23cf2e6"
+        }
+      },
+      "Endday": {
+        "events": 56,
+        "engineSHA256": "6e74ef346c87997c807d756b93a81b060a4db9bc8d143f4d269df42979408cbe",
+        "identitySHA256": "015d5485ffba038bdb81c430ae7e51700fea3636de02709125f8ce8e688236ce",
+        "screenshots": 6,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 23,
+          "sha256": "875421e273ab4de56bb42eb68cbd23a7ff0424f88162b83b495c73699bef0a0c"
+        }
+      },
+      "Enddetach": {
+        "events": 43,
+        "engineSHA256": "0d53130307ccd5e59fbb4427b7287b2218d68b2bb6d8e9bf9692332466e371ce",
+        "identitySHA256": "ffaecfb86024ae6c138e65e0335e8900dc5f5c591e4487f6616092fb5b562b62",
+        "screenshots": 3,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 13,
+          "sha256": "88efd111c1878e0103db3f8ce97a1ff13bd29188818a019ad316c1bd1008d5ed"
+        }
+      },
+      "Endlimit": {
+        "events": 39,
+        "engineSHA256": "5712f82de394ec61f36d2abb4d70366c0aeb4ab5a6d911c57b7909c7f8e872f6",
+        "identitySHA256": "59ff241604c3872b9393a548141aeb7ab38af15b86a5dabd29b07a0cbe831401",
+        "screenshots": 7,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 26,
+          "sha256": "4ca6aea629eab1c78c1fedb05f35532d86516b91ff9faa3a164839f33d10b117"
+        }
+      },
+      "Endlist": {
+        "events": 46,
+        "engineSHA256": "611fa02c7c7d02a74d202999ece4514e607b5add6f47e3fc0375ab6b74684ad0",
+        "identitySHA256": "44e4ae5095d651977ddfcbde05e760a2f11d34b8cab1a98c2f4dde9f06e7624f",
+        "screenshots": 3,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 14,
+          "sha256": "a57fdcc3c1c1cedcd359433e24cad12576b1dff69b11b6ffedc1b4c02765fcd0"
+        }
+      },
+      "Endmixed": {
+        "events": 47,
+        "engineSHA256": "7eb21dcebf7b4c2ff7f48788086b15cab7b8120d36370b9cddc9682dcfdbd2c2",
+        "identitySHA256": "9020038fcba56811d7f917cbd0aa2384b7de5673e1bebcc672b60cbc6d47d9e0",
+        "screenshots": 3,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 14,
+          "sha256": "5489fc02f52ac397404177954312df275159842ea9f7a8d5d08b0c35043bb7d7"
+        }
+      },
+      "Endpersist": {
+        "events": 40,
+        "engineSHA256": "01a71ba80c42dcced37939285aa81e7c5ae6692ddecacac0f5e409728a62a153",
+        "identitySHA256": "81f65a515096bc7e71cd04f8e774588704a31878346d54ce5dedf94c73f8fff7",
+        "screenshots": 9,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 32,
+          "sha256": "e106134a52a9c2c408705aabe343feaecd8ecc481563423f219b2339487bc35e"
+        }
+      },
+      "Endremove": {
+        "events": 25,
+        "engineSHA256": "8d430dbb4686c53f724c84622b5443f37d06ff41cbe10f5f0fe7e156f5600c16",
+        "identitySHA256": "7a1968a252b9304025e68a268e5869e4638e2167fbbb87feb84d6835a1033708",
+        "screenshots": 5,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 19,
+          "sha256": "6a5dca9c1a323846843cd611756b503d0ac1d77bde58843907743e098203942c"
+        }
+      },
+      "Endrepeat": {
+        "events": 123,
+        "engineSHA256": "0d29f8237c14059eefa49a51dafbfded2cb61e94fa06dd7e840cef04e1514828",
+        "identitySHA256": "1a5d773e7860115968d025773acc33c9732e65501a7bb78a110d97706572e952",
+        "screenshots": 12,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 43,
+          "sha256": "b6f4bcb5e3793bc10140c79cbb735dafd7413ec823a2aa6d5e890f6856a2836e"
+        }
+      },
+      "Endrestart": {
+        "events": 45,
+        "engineSHA256": "6f66271320677ed33ce98c5e43d6054e9556e359fa97e17a055c4f229b32df20",
+        "identitySHA256": "43230d4c8e1439ad62406f679e4d9767a050384fe14e4ea30af16f6b79713843",
+        "screenshots": 7,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 26,
+          "sha256": "027a7f6288c97d71abfc015bd804b584890e3ff3aa452ab492cc5e6393d9a2a3"
+        }
+      },
+      "Endshuffle": {
+        "events": 43,
+        "engineSHA256": "08a6ee42637318042cb958bbae6d5f7d559325685d781fd06a32034aba620481",
+        "identitySHA256": "08bf590aa6ddf8261bb493f4b9a357b0c14f29370eb757c271ee7a94679b66ce",
+        "screenshots": 4,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 17,
+          "sha256": "f58dc58c014f98008af1a6a2d5bae035b00d97c86cd6e22f158ddb03841de289"
+        }
+      },
+      "Endvideo": {
+        "events": 62,
+        "engineSHA256": "b93923fc7121b69841574e6c1943b6e942357d85bb888362f274ee3e6fc1c92b",
+        "identitySHA256": "be479d71a2864f711819750bd4cb3c7b9277809fa25d30f78e8fa5fe770176bb",
+        "screenshots": 6,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 23,
+          "sha256": "78ab2536c1c63fb67838c462bb552b075f5f0b108e2e3537c3b5f7df58e9feb7"
+        }
+      },
+      "Errors": {
+        "events": 18,
+        "engineSHA256": "9d887d6dd9c440af33a11142276fb31b6c8f5a500726488d941eeeba4b440508",
+        "identitySHA256": "5d3bed5a5f43981a53d8c1a5449181560429b476680b92eaf11428395a664957",
+        "screenshots": 8,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 37,
+          "sha256": "b9c5b4ac9a196e79d558dfcdf931e3278c233a9d9cf91bf5230f13e3af9ffc1f"
+        }
+      },
+      "Fallback": {
+        "events": 25,
+        "engineSHA256": "9b3b00ee1cdf774c739c3afc6a496628ac8938b25d019b3626f7db727262a687",
+        "identitySHA256": "6fb118cddad46ced27e3f9f5e31b33a4086176e3741313b4844ffe323703999e",
+        "screenshots": 3,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 11,
+          "sha256": "526d5d52eee6c03e29628d98392d4c1950c303b680b1907d14c37082b156087e"
+        }
+      },
+      "Filled": {
+        "events": 65,
+        "engineSHA256": "60ec1095c17e2d43b55b46edff7d67f10a20ac0844bca1762f01dff6474b8baa",
+        "identitySHA256": "88144823e35f420bb6dc79dc954fe2ad160cb710bffbe645d08a2f75e850daee",
+        "screenshots": 11,
+        "subtitleFrames": 3,
+        "allFiles": {
+          "count": 46,
+          "sha256": "bc1f1a47cf2a64b61c4aa4c4392e926b0b88375e6053d81adc3571ccc2f4775c"
+        }
+      },
+      "FinalPGS": {
+        "events": 73,
+        "engineSHA256": "52863ee3e978d21fa813fd7796282addcca13fd927fa79f4d23a9b2f108de765",
+        "identitySHA256": "febec7ac6397183220a6e3a34ab6dc7974afef6acce23c83d37741a39234ec27",
+        "screenshots": 15,
+        "subtitleFrames": 12,
+        "allFiles": {
+          "count": 48,
+          "sha256": "420e9309bb85a7138a37666e8e4bdeffa12d153b261982ac7f6e97d45b438eb8"
+        }
+      },
+      "FinalSRTRetry": {
+        "events": 79,
+        "engineSHA256": "279bd86ac8f8cdf63b1a0557ced9be5b8383b3d69b389b1bb17dfc12b230bdb3",
+        "identitySHA256": "cb26b41d5aafc45031aa3a1c569c77a4fa098cb46e40f1a23e850066defdee5e",
+        "screenshots": 15,
+        "subtitleFrames": 12,
+        "allFiles": {
+          "count": 48,
+          "sha256": "b2f4d4504d0a28e0545007564d447ab9184ffd9315717611ac94abc5dff348af"
+        }
+      },
+      "FinderCN": {
+        "events": 29,
+        "engineSHA256": "0f5c48e8823e199859116e22f5b5c695974f1b921d0ff3fdfc1542318b21919d",
+        "identitySHA256": "230c3a792a77a62eec5ed4d874986b6aa18b5f8ea02b3c5cf9afee84f765d291",
+        "screenshots": 8,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 23,
+          "sha256": "fd2c776cdd6268986e7fdda71b00f4274f9664113413e935aee48e7f314eae9b"
+        }
+      },
+      "FinderEN": {
+        "events": 28,
+        "engineSHA256": "bbc15a8e94f6307231bd44ebced9c8667fcc23a68c7abaca43b2dc4416ccf046",
+        "identitySHA256": "25047c4a1062727f347962b285c2a01550509e407ce60b7a5fb18cf0b943b969",
+        "screenshots": 8,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 23,
+          "sha256": "9ac308a460bb4be599c31a90d04006b0fcea16270ef05d82b875fabf638ecaab"
+        }
+      },
+      "FormatEdges": {
+        "events": 58,
+        "engineSHA256": "c525d2fca4a6ad58427abada2ba40bc2d2e94e1ba957c5f29e1b08230f92cb96",
+        "identitySHA256": "a504c0b1b2f5d74a415ce8958dd73348b7b24c450396b6730548cb92319e3e27",
+        "screenshots": 4,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 18,
+          "sha256": "a6b89d0a1b45099a083c195621251d54658101f893c22b4c8a36cd3ea5bda10c"
+        }
+      },
+      "Gap": {
+        "events": 36,
+        "engineSHA256": "a50066bd950138039991b966f2fa469635d4f9e0bf6e1d5c64827ae6a8dfc21e",
+        "identitySHA256": "f50f29d7f34610ed78431d2fd6eee07ee7104bd3c705fb18015cc78571acfd09",
+        "screenshots": 4,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 13,
+          "sha256": "26434fa1b3946e9e7ca11268ca22f2580cc9f94e356c8e3912a2b54d48ed836a"
+        }
+      },
+      "GraphicTracks": {
+        "events": 24,
+        "engineSHA256": "814394cddbee273c226e18f2a9ba9ff47cd75b99e55427183857f37987a60046",
+        "identitySHA256": "2998b210c9a92a315eaccef3cc3dce6fc9a7ad254e924697a04695273d607d26",
+        "screenshots": 4,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 18,
+          "sha256": "c7865b3a1a9158326fc73c8cbb59dac3d4cb6776b50ee81fc1d89bdbe109b309"
+        }
+      },
+      "Installed": {
+        "events": 45,
+        "engineSHA256": "09c52321e67f1d309ac1077c0c319d8e796b3b2860d23a2d6c22533c7e51720d",
+        "identitySHA256": "6b978d4b885612faac56c4828bec32f658979cbe52a338cbfccc2e3f1ac5a50d",
+        "screenshots": 8,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 20,
+          "sha256": "0b65bc0bec0e03ab91e92baabcac9490f3abf5af70f77da5f2dde52264c430b4"
+        }
+      },
+      "Interrupted": {
+        "events": 53,
+        "engineSHA256": "feeb97c9c55bf5d40a8916268f9e4e7cdf0861e03a109b86603cae1973880964",
+        "identitySHA256": "d07ac46811551306551844a81bbbb372e74e246d3bdfc8a792da24862a40fda9",
+        "screenshots": 4,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 12,
+          "sha256": "c63dff22933e74a12efa7c219b253a7abf79a1aeea8360d5902f4ab5ed433824"
+        }
+      },
+      "PhysicalKeys": {
+        "events": 182,
+        "engineSHA256": "2de5464a14ea3fb95ef5c50707b9bed7ab45d237672c7bd7a17b24dda8555a0b",
+        "identitySHA256": "3afd9140284670c98bed94e5fbe2bcd084b52c63d4ed3c8f9f18bb362b69d331",
+        "screenshots": 11,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 39,
+          "sha256": "41c4089a8c93e1c446b88274b445e3bafc0cd671e691d8ebfb5b569d35a1b145"
+        }
+      },
+      "LangTracks": {
+        "events": 23,
+        "engineSHA256": "bef0e98298a62bf077668324fe6552059169c325349f221de1355a8318f08600",
+        "identitySHA256": "11d8dc413c3a0c2eb0f1cce6e138f6f34481b077574bfd567e9dfe66095ed097",
+        "screenshots": 5,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 21,
+          "sha256": "7040194fc273251d283c2942af6957cbfce66262007f9c5c8e59d41b32281003"
+        }
+      },
+      "LayerA": {
+        "events": 28,
+        "engineSHA256": "d963bf5436447e045a347dc300d242fa9b6a371e3ce4bbc02cf1138575f08fef",
+        "identitySHA256": "08a26214297d9f2eb3835313486b853bb1c265d2dc3f69e8c6498061bc5c5950",
+        "screenshots": 6,
+        "subtitleFrames": 2,
+        "allFiles": {
+          "count": 19,
+          "sha256": "e6a833028deca7d31c98e95c8b91732c718fbac4b2e902170da31878b22590c8"
+        }
+      },
+      "LayerB": {
+        "events": 25,
+        "engineSHA256": "23970cac794eb0a8263abb06c5054f7e2eb693b1fc7db92e93587ac396ac32a6",
+        "identitySHA256": "3e3ddb9eb498fc38914a762cdb58d9a1b01faa253b8262f270d2be2ba6c5be77",
+        "screenshots": 5,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 16,
+          "sha256": "7a5599b7c4b6e7201ace4a71d1e2e456a38e830a9b26681031977bf43b34933d"
+        }
+      },
+      "LayerC": {
+        "events": 26,
+        "engineSHA256": "e0f8fb189cd279a02dcb072b4748a80c243c245c2ac2836bd175e91eab91a0cd",
+        "identitySHA256": "02dfb24e8cacecc03efa7de080da40a46b7d904aa370c719f9b242f39d5e86fb",
+        "screenshots": 6,
+        "subtitleFrames": 2,
+        "allFiles": {
+          "count": 19,
+          "sha256": "d78ac4373552fae44b9fbe9c54668af819e6556a44da8468c1f6c4d903595b79"
+        }
+      },
+      "LayerD": {
+        "events": 28,
+        "engineSHA256": "22d8da1018cc607dd5edf46fcf18021e200123624e618a5fcdbb9a6ec9884979",
+        "identitySHA256": "c20f87b636bb4e25854573350d7711118f3f069d12b0475b375c659a3c6c255b",
+        "screenshots": 6,
+        "subtitleFrames": 2,
+        "allFiles": {
+          "count": 19,
+          "sha256": "eb68ce40a4c3e4fdc19eaae75aef9668dd1ded273ec9b8d6c2e4b50d26310d32"
+        }
+      },
+      "LayerE": {
+        "events": 28,
+        "engineSHA256": "5b436a4a7bc0fde611d8b79aff75d7cebb72ff0bfa10de80bba9f4a280dc0697",
+        "identitySHA256": "e98aa5ac4653d4e36b234253703328162f2166e61387afbfba503ebdabd2c09b",
+        "screenshots": 6,
+        "subtitleFrames": 2,
+        "allFiles": {
+          "count": 19,
+          "sha256": "49d0cf6628364e85b519f5c82b74eb7cab6835798c7b8b73f9ad550031ee6870"
+        }
+      },
+      "Missing": {
+        "events": 59,
+        "engineSHA256": "8e3a5e5014fcb118f49cb93df36a5df628cf5f1610f47262f29f07971f7e81ad",
+        "identitySHA256": "12d27cb79c1bf84564d2f5a6a7c7a59f4eea877173e6695f914513edf4fd4b9b",
+        "screenshots": 10,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 31,
+          "sha256": "cd2a37b1c176479aa738eda025509743a278f65a92e48228d3a6b38c8d144e2e"
+        }
+      },
+      "MovA": {
+        "events": 182,
+        "engineSHA256": "26a3642287cb7b84cef902fc9d4b3834c0adccd7f0bae2b2fa36a4eed71ff0d2",
+        "identitySHA256": "06db14c516b037e80da421121ff3cbcabb342abac6aa642b24433a8df84e2d83",
+        "screenshots": 3,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 17,
+          "sha256": "da67d8b3ab985f7760a9204cd17b87c8adccfe79d1667b9a1b814f9ac186962a"
+        }
+      },
+      "MovB": {
+        "events": 185,
+        "engineSHA256": "cfd171b39189e50183a714b4e1cbe68989a885b87b0bfd6bc5eb67e4da534ec9",
+        "identitySHA256": "a5627ac591cf3fd82f5a40adea84edfbd1f0e1bf359b3d35536d33271bb4e3e2",
+        "screenshots": 3,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 17,
+          "sha256": "fd57879f02d63bbbe82707350d65b1af2687d8188887c718b92231dc590de989"
+        }
+      },
+      "MovC": {
+        "events": 182,
+        "engineSHA256": "ba66fa2d5ccfc0053911224995969799d94aa5f6bd561b3012cd6b6286c4ba9f",
+        "identitySHA256": "21676230dcd4810baeb9877ca3db904b0108f0321afabd5567f501221c36f483",
+        "screenshots": 3,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 17,
+          "sha256": "c47ad6397f6777936a4e46241420d42c724b59b4eb4735d0742b7e930f4c783f"
+        }
+      },
+      "MovD": {
+        "events": 182,
+        "engineSHA256": "ae199eb511d4f1123d424891b150a75225ae920f6513eb2c94be5f7fbc4b65d5",
+        "identitySHA256": "6bbe2f54f728dc60224b5ae0c482ac3f2b091bc849cd0e53c98f926ba9e99deb",
+        "screenshots": 3,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 17,
+          "sha256": "683e729583e8ca8d8122637f71957f96fa9754e82589afc8e356ec52307795d2"
+        }
+      },
+      "MovE": {
+        "events": 182,
+        "engineSHA256": "bfaf03aca9a54deff805010ec57ca98d7181e75b67557bc8960ceaf2432f19ed",
+        "identitySHA256": "ce8a00772175d1bc90f975d9373c3ca75613b11885a5ce91a5340bf7c7510f80",
+        "screenshots": 3,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 17,
+          "sha256": "f6008cdb1ec0e99899b54d3b2af2bc0b170b6a6867c031f27ab815ced07f3716"
+        }
+      },
+      "MovF": {
+        "events": 182,
+        "engineSHA256": "b8099727b1c2c636786fbce7bc01df1b09c0502d11c6470ad81ca04e008cc5ee",
+        "identitySHA256": "bc026dd513cb9db5328574514c4fb74b05e8d2c5ee38f7accde96762196266f3",
+        "screenshots": 3,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 17,
+          "sha256": "00468d8a771419a77d1b3ede40a2554225d2a61ca6210236e531b6d3183d9d7c"
+        }
+      },
+      "MovG": {
+        "events": 182,
+        "engineSHA256": "a27dc91ee70e2280926cc0c6b3cdc2458447a889024400cf2711ab7ba9b17813",
+        "identitySHA256": "70ba453784cc0cba840d648f7ca8490f84f7cf58a609c5c6600818686a84505c",
+        "screenshots": 3,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 17,
+          "sha256": "b37659a331c09bb1783c6889ac5517bdb24b7ae3d8bae881ef1c4d3bc22ace20"
+        }
+      },
+      "MovH": {
+        "events": 181,
+        "engineSHA256": "5afcf86db569c5f51f1887d9e0242e3c6b0f3c1cfb1929bfb7450bce386809e3",
+        "identitySHA256": "335f3648aedd4e054bd5d0377073fcc8a41e6fef08c7cd027bb4bc31a7ce0721",
+        "screenshots": 3,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 17,
+          "sha256": "338f0ef47f604373efc1a10983d9365179d203a04134cef91a915aadbc0f5973"
+        }
+      },
+      "MovI": {
+        "events": 182,
+        "engineSHA256": "c7d02e23218f1fc150f80318ea6fd0845ba3abc301b64c5d805acfe44a8cc147",
+        "identitySHA256": "2e5ae73acec94321ca30c6693af46e95a5804c0a4e01a103c2cd7660255789b4",
+        "screenshots": 3,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 17,
+          "sha256": "85a3825f1a74c42e0ed8f7556e4a8f1683ff7bab17e70c5cd54e5e9e87e7fd47"
+        }
+      },
+      "MovJ": {
+        "events": 182,
+        "engineSHA256": "0977cf16c13de2b91c9fc63c4fcc9796df46f2d4844b8a84c232669eea5be2c4",
+        "identitySHA256": "a12b8a944616785ecb81ecbeddf28459ec3b51636b68fecea86ac8f850ffd605",
+        "screenshots": 3,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 17,
+          "sha256": "271cb42332c220f23fc0ca21b13cc8bb66d366f667013fd305fd107d5ca24790"
+        }
+      },
+      "MovK": {
+        "events": 183,
+        "engineSHA256": "8de5dd98b104401ff0cccbff81655e75de8113caacf51512de77f872c3620a2c",
+        "identitySHA256": "6d59430123d44db3916d4f86133aba7958b41ae582143d2799857540d825f901",
+        "screenshots": 3,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 17,
+          "sha256": "1f9088d4a836a34ba51144921d4d3cee3a3d8c88d6eb18d62e611d142e8a4439"
+        }
+      },
+      "MovL": {
+        "events": 183,
+        "engineSHA256": "394febecab42b002de93b36e5975254344f00933dc32769c8368c6da3d8d49e5",
+        "identitySHA256": "de26e56b62167758e5b5389e098b52ecf9ed204725c257865fb6bed04e5a1319",
+        "screenshots": 3,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 17,
+          "sha256": "cdcb6b9de6d455daa77747cc6286df8103a0ba1256f849ffc06eeca489fcc241"
+        }
+      },
+      "Mp4Text": {
+        "events": 24,
+        "engineSHA256": "4a8d9e67ae1faba246a31a5e3de1c69176a7b0087e6d8bb87fb973632bcd2e2a",
+        "identitySHA256": "2240107d5b197e9924e26a90b523eaa2795650659c88a478afcd893e4f375cca",
+        "screenshots": 4,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 18,
+          "sha256": "c15abbc3587ae3b3810498f2b72cadf80aed6573ecc7e407faf7ee14f7c855f8"
+        }
+      },
+      "NoAccess": {
+        "events": 57,
+        "engineSHA256": "8c3ccda659c6e3024dc0026425cc0c3d5f8fe425cd05ece8311221aa1f4e6278",
+        "identitySHA256": "63229f891811a5acdd8ba7cfdcc29fbb6bb91a92de079910ad960d55b79da449",
+        "screenshots": 11,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 32,
+          "sha256": "61873197f5ba7b450aa2d2094e0e7051b1d77d2d66efabf8e38a2a46c7889a43"
+        }
+      },
+      "NoIndex": {
+        "events": 40,
+        "engineSHA256": "938d7e997cc6b3fbaffe438b4890715b167b769dbd3e2c32e29217267f18d0bb",
+        "identitySHA256": "0b0f122fe1f74991d7265923c560e0130b8493897094cd95ae40db0fc60f37b7",
+        "screenshots": 6,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 16,
+          "sha256": "a886f50fb0cc862520f00d1a8946d44e0a91f7548fbc1ebc6a67b2bcc46eb0f5"
+        }
+      },
+      "PanelA": {
+        "events": 94,
+        "engineSHA256": "a51136e00ce27dcd9858fd371d41a7e05b3910b234cdf291a27b59043406e464",
+        "identitySHA256": "d032724c7eb7789d5c0decd86abe241194d4ffe27dd735bc8290a64b65a9326c",
+        "screenshots": 1,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 8,
+          "sha256": "46f2ea74f77d4fc90c8f7b7f869d70d5469ad1202caf50ab9771e57ae960f0c9"
+        }
+      },
+      "PanelB": {
+        "events": 94,
+        "engineSHA256": "f3c47e13af511f0d21333b9c44824f31fca32ab41a08925779a92a8381344d4e",
+        "identitySHA256": "f46346c100692f05e1c2e98c61e78f5128be1a9eb04d4a830d26b51e42772d2f",
+        "screenshots": 1,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 8,
+          "sha256": "ace1b8529c5f0f093c5e217fc39ca7d4ff7cc247f5ee682bff059e998816cf31"
+        }
+      },
+      "PanelC": {
+        "events": 95,
+        "engineSHA256": "48928b7cf68888ca1edc8ffd5489c85184fe2f745a46f8674365f55683cd844c",
+        "identitySHA256": "3228b27c910979086a5b124b84bab16466a22e4e45b647d725c922a58933b64a",
+        "screenshots": 1,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 8,
+          "sha256": "5d8f20700d7084c33f8ff1454c3d6beee39fc0aff3315fdb0feaf40cefd9567e"
+        }
+      },
+      "Permit": {
+        "events": 57,
+        "engineSHA256": "e7149c336c11ccd2c2412e84cca84a4f101cb41972f13bdf627b5f83edcacffb",
+        "identitySHA256": "531624a40b85dabb4515ba784ef05831d927a2a226f9b6baece037613575709f",
+        "screenshots": 10,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 30,
+          "sha256": "a15ad52ba4b2229d0670fea5935d7161cbc2438826992592edd6805b1a6df4b9"
+        }
+      },
+      "VoiceRecovery": {
+        "events": 65,
+        "engineSHA256": "633b58e19100a1c59ba7768f73a48cd45d7e80e81b2a3d5e04f4d15bcf2ad221",
+        "identitySHA256": "71eb980c6df3242b1f2193347c80415f9cdbc998927d2b160e849804686cd574",
+        "screenshots": 11,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 40,
+          "sha256": "40ac6e3e1babde640e6aea4424450c999884f68e9af23ce6a2f1ef1526ad083c"
+        }
+      },
+      "Safe": {
+        "events": 27,
+        "engineSHA256": "c3252e5ba17b12526c06db6225b066432af6e4b824c5ddd4e72e2184322225df",
+        "identitySHA256": "2dfec078a6b5d298281567357ae461db212daf291220ff37316c9204ec75f4b9",
+        "screenshots": 6,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 22,
+          "sha256": "b223a4936c6f8c086de215a82d621824c5f2d9b9dc935184333e09ab5666dca5"
+        }
+      },
+      "ScrubCheck": {
+        "events": 331,
+        "engineSHA256": "245438f39ed4210fd880eeb437da4076666ff2c573e5f3e42c4527dfd780d738",
+        "identitySHA256": "5ff3149be3053d95eb9bf14c541c46ac5632a08b9997720960cfb5e818907ed5",
+        "screenshots": 0,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 3,
+          "sha256": "6c7920d53440345df48249d44e19514321b6e0227b120a8a3d8d077751fb2bea"
+        }
+      },
+      "SeveralTracks": {
+        "events": 25,
+        "engineSHA256": "55a123ad245abd016197087d73b5330ae764ae6cab4a16b80cbd6755373f96a5",
+        "identitySHA256": "b0197a07b96c9dda88588f0e5e679c73260fcc03876958856b6ede9debf2a8eb",
+        "screenshots": 6,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 21,
+          "sha256": "20a87935e4af631033d33e6a30d9791749adae1f77de77d1454caad246664243"
+        }
+      },
+      "Shots": {
+        "events": 184,
+        "engineSHA256": "fa1ff5d00188aeacafeec3381844f04a6a69b913d177a25e0252460145f6ca72",
+        "identitySHA256": "b3cf28db380afc2485a6f879eddc0da592e776efd0cb07640a7aa40123423cdd",
+        "screenshots": 20,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 50,
+          "sha256": "2c949fa0e7f33ecc7efb797a145adb9cdd811b37d9f984b44d7eb956bee44f4a"
+        }
+      },
+      "Sidecars": {
+        "events": 24,
+        "engineSHA256": "ef01d0d7157ecccd198854df331190ddeb3f113c7024000bf6b2abf4091ea8b0",
+        "identitySHA256": "09cacfdc6ae5fd86a06d62ffc0285404e4f0694a0eb44e137108a7c9384b7ff8",
+        "screenshots": 7,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 26,
+          "sha256": "5696c7856b5a7416880b70658b0dba1501e316231787e4086c228beac2d8b23b"
+        }
+      },
+      "StablePanelA": {
+        "events": 97,
+        "engineSHA256": "ad2e3e5ab9ada338ea6e35be2d88b7e74f6eef0fd2a8667008744c9d349a6410",
+        "identitySHA256": "ca40318223b0e5824eb50a1b3c15251a845e80de8708e0a806f8e4e529034473",
+        "screenshots": 1,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 8,
+          "sha256": "c39f27ff483266f6f9c7a03430111715fcb27c79894da12be0a382e476a9eab2"
+        }
+      },
+      "StablePanelB": {
+        "events": 97,
+        "engineSHA256": "f968f9649b48ee0c26885f9cbba1a55086684c5d95852e379184768c717c78e3",
+        "identitySHA256": "96f76af2e9352e448d5584b80dac8072d6b436e212d0d2424640d17c8f2a1351",
+        "screenshots": 1,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 8,
+          "sha256": "c1e54c7edc6a2ad6156ed02ac12ebb15409f24782462e26e49602a78b6a3f88c"
+        }
+      },
+      "StablePanelC": {
+        "events": 98,
+        "engineSHA256": "f52540d0fbb9bde4c928393e8ab09e00c2e6375abc2d35ca5706548ea9ff947d",
+        "identitySHA256": "cf4b400d2fbe6fcf5f7bab9ce4b678e11b8ad700141bbb4c8c241eb1c88ba636",
+        "screenshots": 1,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 8,
+          "sha256": "5ae3fcade280504c2a425591ff17e27974ea5122e7c8c0c770a60e30f9a44ed0"
+        }
+      },
+      "Supplement": {
+        "events": 171,
+        "engineSHA256": "58dff4a9269528a394a1c914ec2d14ded32df07f905e99bfe1e280c08005cdb3",
+        "identitySHA256": "97b122c9f3f9f45f00c8863b31f9133c64d8325b7217ae683da99508aa2d5cf1",
+        "screenshots": 29,
+        "subtitleFrames": 29,
+        "allFiles": {
+          "count": 92,
+          "sha256": "8dd14dd05100c8f16ab2750e6fc6d55ad6a8accc9e25689eb92ddc62e3506849"
+        }
+      },
+      "SyncA": {
+        "events": 47,
+        "engineSHA256": "c0053f6284727ba4ac4e854995ce27a938a7919cfc23f750412dc2e96938357f",
+        "identitySHA256": "689b325c0ffac5f401871dc312ed0b74a6cd5ca4169583df7b552d3b94f72864",
+        "screenshots": 4,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 16,
+          "sha256": "e07e42bae821f3364984440dcef6a0b220c304e6155049e1da3b5e378939a067"
+        }
+      },
+      "SyncB": {
+        "events": 47,
+        "engineSHA256": "c7b9d3c46c04fb74ea5f94337df50b8f0257e4d70fd303965404dfc612d34773",
+        "identitySHA256": "81e5ff8e9607badbbad212c0aed167642d93053e52ccd9308e67969464a92cba",
+        "screenshots": 4,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 16,
+          "sha256": "25ced4d54eb180d960374132a5e51ec4506208c90326ba1d2a1a50eff1d848d5"
+        }
+      },
+      "SyncC": {
+        "events": 47,
+        "engineSHA256": "9c64447cac079969b5288919861b7e94029385fe6da1700ee92a5ab85fea42f9",
+        "identitySHA256": "24c0258f7812f040c82062a0edacfc417fb081a0dc6314a91a2f88e4caa22233",
+        "screenshots": 4,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 16,
+          "sha256": "38f76fe074dcd065cf39d51a4ff7e8ab1c5b56fb9f56a0d589a0e7aab013030c"
+        }
+      },
+      "ToneA": {
+        "events": 17,
+        "engineSHA256": "c4bbc6c36b77528ab71df352c5b6ebc5a9594e64638f6acb23528f9d279a744e",
+        "identitySHA256": "da50812f36198c07997dcf2ae8092cfd997ac366b88daaaf74e585305a2a5a8d",
+        "screenshots": 2,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 12,
+          "sha256": "fff535ed430cb06296b3c7eede01c36ec05bed64778d395cfc4ef8713cb0584b"
+        }
+      },
+      "ToneB": {
+        "events": 16,
+        "engineSHA256": "3a82cd21180403a1b999edc6c3febdc181603a2336d62c430e43f9b02c3c6292",
+        "identitySHA256": "438fbb73b7142f3e368a62fed7d6693b2ce8b03c491ebb6293010622f14a9c30",
+        "screenshots": 2,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 12,
+          "sha256": "2f3445d05f1b9cf0b9fe6db68035955aa77e2117972cd34ec09f9933f13f6e93"
+        }
+      },
+      "ToneC": {
+        "events": 16,
+        "engineSHA256": "bcee5691cecc2c061fabc85dc2535f5eeb2e709c86484c10ac61e9e807456839",
+        "identitySHA256": "400953fa726f0cdc7a7d2cd6cfcc53c72a421d8b08405cba017aa827a8a5f3dc",
+        "screenshots": 2,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 12,
+          "sha256": "bedd8f749fdd1ac4e90e8cf524a3553b89cb037c7edaeb02d115d6da3119c509"
+        }
+      },
+      "VideoA": {
+        "events": 98,
+        "engineSHA256": "843a05afe15d133d5ed5708aa29f9e2d828c5119f7221f5d0cb68b18e23025fe",
+        "identitySHA256": "7f2eb06a74301c5445acb51eadb10ffc752abed7912ddfeaf297a8a23ac4b551",
+        "screenshots": 7,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 27,
+          "sha256": "7a504d81090a4485218e1dd11b27a212bde72dd2bc3380eb8facc84e2a967953"
+        }
+      },
+      "VideoB": {
+        "events": 106,
+        "engineSHA256": "7bd30dcc657a8670d831c72e7d453fa6e922eec42b249010c6a93654d7129a7f",
+        "identitySHA256": "68243f419440cef5a503f16a3c3fcdb89df1a17ce163224aca8fc35a3f2845e8",
+        "screenshots": 7,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 27,
+          "sha256": "3a16dbfe5313b1470103511fd31ef28c311cd89dd96fa1e3fa0c847130d6e9a6"
+        }
+      },
+      "VideoC": {
+        "events": 93,
+        "engineSHA256": "3f7eb3ad82e2f1edb1c09519f5b5d684e978fe829c39110c9ea3fd51afcd88aa",
+        "identitySHA256": "28378acc9a3d00ae474f38f9718a43c1c8ab2da314b89e2ae873d81a92e3af36",
+        "screenshots": 7,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 27,
+          "sha256": "41848c5681c66510cb0345cb293e5456f5c9ea087f41433a8b6dab7ac9672cf7"
+        }
+      },
+      "Appearance": {
+        "events": 25,
+        "engineSHA256": "2dce36a6b950ff13ff37a5facab19b515f3b914e37eebe19c845bd16aa7f297d",
+        "identitySHA256": "c8c9d789c355d5ef03c0af0b599c6ab4072acc1e53507e164345a1f69ceec16f",
+        "screenshots": 15,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 54,
+          "sha256": "f93883b778e97ebad3e6744be76124eb30d3ad556ec5184c99214cbc3362aa5e"
+        }
+      },
+      "VoiceControls": {
+        "events": 197,
+        "engineSHA256": "379c6138746125602b6427f6ebbeab5decd74576b3876c9bc6841a7b0d6bf895",
+        "identitySHA256": "6f45d05c9fff04c8224294274ca7641864dc0f18bc00766915381df4e08b5285",
+        "screenshots": 32,
+        "subtitleFrames": 1,
+        "allFiles": {
+          "count": 123,
+          "sha256": "7e938927d081d70a74b5fccbb27add7a82bf396c3c0ee7a48f899ada4a0d00c0"
+        }
+      },
+      "Volume": {
+        "events": 98,
+        "engineSHA256": "c4937800986a9425ca8fe55c4dba0654ff4443b49bc0220a766df74e0fdacb70",
+        "identitySHA256": "a216cb2c74219e44566dcaa0b43789786cfc7f9ea0897134c3cfbdfa6798cf91",
+        "screenshots": 0,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 18,
+          "sha256": "817c8163a1205163ac44471609b3e54982b79bcf02ce64e09da06a24cef39b25"
+        }
+      },
+      "LegacyB": {
+        "events": 39,
+        "engineSHA256": "4830767296e3bf2dfc78d147bec73378ab0fb4340b71fa77ae897951350b1deb",
+        "identitySHA256": "a0037e727f3afb3628c72aea90c28145e7e20fba2c90a6cdad6029034463e173",
+        "screenshots": 6,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 16,
+          "sha256": "5ddc197a41a5777d416a69e5ab2f928652082ea95d28eee1bda7256d1fecb3d6"
+        }
+      },
+      "LegacyC": {
+        "events": 39,
+        "engineSHA256": "9a8190fa11debc68b3730dd6ddb359edb318916c6dc8196fb575c2bc1a80c591",
+        "identitySHA256": "fa4ecccb1e2296fa641fcf89d52e7adefa75fdf072de6661f70b1d3bbacb4eea",
+        "screenshots": 6,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 16,
+          "sha256": "89e1be60292a80bbe94c722d7059c01c60fb9e08f7992b97cb7e9bafcf5f6c1d"
+        }
+      },
+      "SeekPoints": {
+        "events": 128,
+        "engineSHA256": "d8ae4ed4d735e9108762c38559e177ff67dcd6be176cb7aa8a3dac84dceb35a9",
+        "identitySHA256": "047f360eeb4fe2f22f091ce280c79b53c0ec85cef41b2117baef05b861f0c0bf",
+        "screenshots": 10,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 34,
+          "sha256": "946f642be5e5a95962949e38b6e76f8cddbb61ff271b9ac7dd6bd934d0fd858f"
+        }
+      },
+      "Rates": {
+        "events": 102,
+        "engineSHA256": "0782dd31b7085a950c4ae9847346240b01a0212e1653ee7619a787d6cdfb1626",
+        "identitySHA256": "0a757d24c04868c138e112d5ed343bbafa17e72ec11ac337807d42b35dc98de6",
+        "screenshots": 7,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 26,
+          "sha256": "eeaf3e632d10b16e3fee42d65bd1f99002fe14613efeaed80b7d8185256639f9"
+        }
+      },
+      "UhdSoftware": {
+        "events": 50,
+        "engineSHA256": "5408851249465ad1bb3eed9f865984b6a9025e7ccdd74fe88ca5cb85dad03d8b",
+        "identitySHA256": "cd5b99ea90e49e854e5fa95223c138aa8f83d7ee4afac38cefb2599025489a77",
+        "screenshots": 6,
+        "subtitleFrames": 0,
+        "allFiles": {
+          "count": 16,
+          "sha256": "35d4f81c10059e3954446c2886bde2a5bd2c6022ec9774e9f3960f3f1e9a8437"
+        }
+      }
+    },
+    "totals": {
+      "batches": 89,
+      "engines": 7415,
+      "applicationPNGs": 533,
+      "subtitlePNGs": 87,
+      "fileCount": 2026
+    }
+  },
+  "long": {
+    "hd": {
+      "summary": {
+        "passed": 3,
+        "count": 3,
+        "seconds": 1800,
+        "rssSamples": 903,
+        "thermalSamples": 120,
+        "peakMiB": 170.703,
+        "maxAVms": 26.013,
+        "decoderDrops": 0,
+        "outputDrops": 0
+      },
+      "runs": [
+        {
+          "target": "player",
+          "file": "steady.mp4",
+          "inputSHA256": "3a41e8ba08bf5a512a611928df60e53fcf3d260b8a8562cd489bf764ae2b7e05",
+          "startUTC": "2026-12-19T04:11:36.237339+00:00",
+          "endUTC": "2026-12-19T04:21:36.253363+00:00",
+          "style": "normal",
+          "duration": 600,
+          "monitorSeconds": 600.01,
+          "rssSamples": 301,
+          "systemSamples": 11,
+          "maxRSSMiB": 170.703,
+          "meanCPU": 18.8,
+          "meanSystemLoad": 8272,
+          "systemLoadInitial": "{ 4.19 5.73 5.15 }",
+          "temperatureSamples": {
+            "nominal": 40
+          },
+          "thermalClean": true,
+          "powerClean": true,
+          "automaticChecks": {
+            "未报告热警告或持续降频": true,
+            "持续同源供电": true,
+            "常驻内存": true,
+            "硬件解码": true,
+            "音画偏差": true,
+            "掉帧率": true,
+            "相邻采样间合计增量不超过两帧": true,
+            "时间推进": true,
+            "按媒体时钟复核掉帧率": true,
+            "采样点均有有效音画偏差": true
+          },
+          "monitorSHA256": "f4edfeb5cc42d04fcc3bc4bf94b7dace553415af7d5ff1d21b98c1787b7ebb6a",
+          "logSHA256": "2e4da6cf5d9e6213c8f6fe06bb9ebd32fdb923f6755c46f2ce3ce3c0fd1d6649",
+          "thermalSHA256": "e026a5080936700edc8d32a100b928f339e7ebaa40a4570ff2a12b8cbb5c961b",
+          "telemetry": {
+            "source": "AccumulatedSystemEnergyConsumed",
+            "updates": 11,
+            "power": "交流电",
+            "effectiveSeconds": 600.010033,
+            "delta": 3524789,
+            "rate": 5874.550098
+          },
+          "windowPoints": [
+            1080,
+            680
+          ],
+          "firstWindowSHA256": "b09a5cfc0dd98183e2e32d5d7b981efb5724200ff83d8b85bb1050876ccc6902",
+          "lastWindowSHA256": "bb89b63c90029f557d386435ca7825c51056ed59583a004fb6485ab84142f22a",
+          "timeVariationMs": 10.159,
+          "cpuWarningAbsent": true,
+          "validPowerSource": true,
+          "auditSHA256": "0357fd281ccdd5828499814c945cf471ee8a80f9588c34812a8e5155e62e3295",
+          "samples": 2195,
+          "position": [
+            5.375,
+            605.4257
+          ],
+          "elapsedSeconds": 599.661,
+          "maxSampleGapMs": 310.577,
+          "clockDeltaMs": 389.962,
+          "maxPositionGapSeconds": 0.3131,
+          "minPositionGapSeconds": 0.25,
+          "engineSHA256": "9d64bc6e1bfdb8ffe138aab678bb83be554cad9f89d6cd282e53c617c1dae5d5",
+          "sourceGaps": 18,
+          "sourceExcessMs": 384.033,
+          "residualAfterSourceMs": 5.929,
+          "decoderDelta": 0,
+          "outputDelta": 0,
+          "decoderMaxIncrement": 0,
+          "outputMaxIncrement": 0,
+          "estimatedDropPercent": 0.0,
+          "hardwareAtRestart": true,
+          "avSyncSamples": 2195,
+          "maxAbsAVms": 26.013,
+          "beforeWindowDrops": {
+            "decoderDroppedFrames": [
+              0,
+              0
+            ],
+            "outputDroppedFrames": [
+              0,
+              0
+            ]
+          },
+          "allDropIntervalsFromStart": [],
+          "observedFrameRate": 24.0,
+          "lossByVideoClockPercent": 0.0,
+          "ok": true
+        },
+        {
+          "target": "player",
+          "file": "steady.mp4",
+          "inputSHA256": "3a41e8ba08bf5a512a611928df60e53fcf3d260b8a8562cd489bf764ae2b7e05",
+          "startUTC": "2026-12-19T04:21:51.130452+00:00",
+          "endUTC": "2026-12-19T04:31:51.147047+00:00",
+          "style": "normal",
+          "duration": 600,
+          "monitorSeconds": 600.0101,
+          "rssSamples": 301,
+          "systemSamples": 11,
+          "maxRSSMiB": 166.766,
+          "meanCPU": 18.81,
+          "meanSystemLoad": 8280.636,
+          "systemLoadInitial": "{ 3.92 3.71 4.17 }",
+          "temperatureSamples": {
+            "nominal": 40
+          },
+          "thermalClean": true,
+          "powerClean": true,
+          "automaticChecks": {
+            "未报告热警告或持续降频": true,
+            "持续同源供电": true,
+            "常驻内存": true,
+            "硬件解码": true,
+            "音画偏差": true,
+            "掉帧率": true,
+            "相邻采样间合计增量不超过两帧": true,
+            "时间推进": true,
+            "按媒体时钟复核掉帧率": true,
+            "采样点均有有效音画偏差": true
+          },
+          "monitorSHA256": "4dadd8edb1c72884253fce2a62bfbf096d24dc6fe089e0234940189f3f56a313",
+          "logSHA256": "a200abf258b11508d1d99c0a6d3cdfd03f4c78e144df44a7c231c671353da0fb",
+          "thermalSHA256": "e026a5080936700edc8d32a100b928f339e7ebaa40a4570ff2a12b8cbb5c961b",
+          "telemetry": {
+            "source": "AccumulatedSystemEnergyConsumed",
+            "updates": 10,
+            "power": "交流电",
+            "effectiveSeconds": 600.010095,
+            "delta": 2615797,
+            "rate": 4359.588316
+          },
+          "windowPoints": [
+            1080,
+            680
+          ],
+          "firstWindowSHA256": "cfe4dc9380056923a0ba6484a72b99c86601b9d110e1078372e80c726ddf00a8",
+          "lastWindowSHA256": "10206528b6a357dc462112a401c7a5166c2a9c42a2946ee8bdc12e93900297f3",
+          "timeVariationMs": 10.947,
+          "cpuWarningAbsent": true,
+          "validPowerSource": true,
+          "auditSHA256": "7c7e9d948895ab630de80275a2885b74f6dfb51105db5834767b63e4029456cf",
+          "samples": 2190,
+          "position": [
+            5.20833,
+            605.50903
+          ],
+          "elapsedSeconds": 599.911,
+          "maxSampleGapMs": 312.326,
+          "clockDeltaMs": 389.945,
+          "maxPositionGapSeconds": 0.3131,
+          "minPositionGapSeconds": 0.25,
+          "engineSHA256": "b9b1fc1a963d4c0c1aa1930da7f16e8b9dd4e4be9a27f9eee62c55c5f256c522",
+          "sourceGaps": 18,
+          "sourceExcessMs": 384.033,
+          "residualAfterSourceMs": 5.912,
+          "decoderDelta": 0,
+          "outputDelta": 0,
+          "decoderMaxIncrement": 0,
+          "outputMaxIncrement": 0,
+          "estimatedDropPercent": 0.0,
+          "hardwareAtRestart": true,
+          "avSyncSamples": 2190,
+          "maxAbsAVms": 24.922,
+          "beforeWindowDrops": {
+            "decoderDroppedFrames": [
+              0,
+              0
+            ],
+            "outputDroppedFrames": [
+              0,
+              0
+            ]
+          },
+          "allDropIntervalsFromStart": [],
+          "observedFrameRate": 24.0,
+          "lossByVideoClockPercent": 0.0,
+          "ok": true
+        },
+        {
+          "target": "player",
+          "file": "steady.mp4",
+          "inputSHA256": "3a41e8ba08bf5a512a611928df60e53fcf3d260b8a8562cd489bf764ae2b7e05",
+          "startUTC": "2026-12-19T04:32:06.127775+00:00",
+          "endUTC": "2026-12-19T04:42:06.142864+00:00",
+          "style": "normal",
+          "duration": 600,
+          "monitorSeconds": 600.01,
+          "rssSamples": 301,
+          "systemSamples": 11,
+          "maxRSSMiB": 166.656,
+          "meanCPU": 18.71,
+          "meanSystemLoad": 10284.455,
+          "systemLoadInitial": "{ 5.08 3.95 3.93 }",
+          "temperatureSamples": {
+            "nominal": 40
+          },
+          "thermalClean": true,
+          "powerClean": true,
+          "automaticChecks": {
+            "未报告热警告或持续降频": true,
+            "持续同源供电": true,
+            "常驻内存": true,
+            "硬件解码": true,
+            "音画偏差": true,
+            "掉帧率": true,
+            "相邻采样间合计增量不超过两帧": true,
+            "时间推进": true,
+            "按媒体时钟复核掉帧率": true,
+            "采样点均有有效音画偏差": true
+          },
+          "monitorSHA256": "5fe57f56ef5a9389002ea2b3adf08911f0590c0c1d617ca18c5a5729d08cdedb",
+          "logSHA256": "d0260ae94f5bf58c04a15562ed5c83d3ba8577f911bc917bf2f7c6e72c8a0f38",
+          "thermalSHA256": "e026a5080936700edc8d32a100b928f339e7ebaa40a4570ff2a12b8cbb5c961b",
+          "telemetry": {
+            "source": "AccumulatedSystemEnergyConsumed",
+            "updates": 10,
+            "power": "交流电",
+            "effectiveSeconds": 600.010039,
+            "delta": 1936612,
+            "rate": 3227.632663
+          },
+          "windowPoints": [
+            1080,
+            680
+          ],
+          "firstWindowSHA256": "1b7471913be13c001bb61bc78bc6629b75cffe5cbcebcc324cc0c6d62721e7d7",
+          "lastWindowSHA256": "cd5d813becf11d5dc3f9cddbbf7670128398354b1d3c631a6875f6ea539c5061",
+          "timeVariationMs": 10.108,
+          "cpuWarningAbsent": true,
+          "validPowerSource": true,
+          "auditSHA256": "83cb5c9c2791db6948cc0491c266e833ced2c87dc3c52ef1ab6ee30b140d148e",
+          "samples": 2190,
+          "position": [
+            5.41667,
+            605.5507
+          ],
+          "elapsedSeconds": 599.749,
+          "maxSampleGapMs": 310.015,
+          "clockDeltaMs": 384.967,
+          "maxPositionGapSeconds": 0.313,
+          "minPositionGapSeconds": 0.25,
+          "engineSHA256": "f2bb3b175b8202559af02ef4c2d4e8469ce9951bd5db95c37f3ffa05bb84197b",
+          "sourceGaps": 18,
+          "sourceExcessMs": 384.033,
+          "residualAfterSourceMs": 0.934,
+          "decoderDelta": 0,
+          "outputDelta": 0,
+          "decoderMaxIncrement": 0,
+          "outputMaxIncrement": 0,
+          "estimatedDropPercent": 0.0,
+          "hardwareAtRestart": true,
+          "avSyncSamples": 2190,
+          "maxAbsAVms": 25.264,
+          "beforeWindowDrops": {
+            "decoderDroppedFrames": [
+              0,
+              0
+            ],
+            "outputDroppedFrames": [
+              0,
+              0
+            ]
+          },
+          "allDropIntervalsFromStart": [],
+          "observedFrameRate": 24.0,
+          "lossByVideoClockPercent": 0.0,
+          "ok": true
+        }
+      ]
+    },
+    "audio": {
+      "summary": {
+        "passed": 3,
+        "count": 3,
+        "seconds": 360,
+        "rssSamples": 183,
+        "thermalSamples": 24,
+        "peakMiB": 191.094,
+        "maxAVms": null,
+        "decoderDrops": 0,
+        "outputDrops": 0
+      },
+      "runs": [
+        {
+          "target": "player",
+          "file": "day.m4a",
+          "inputSHA256": "db86ca29291cea1b899eda7f24124e380d1249d3b53b9fb86308488a37e54e45",
+          "startUTC": "2026-12-19T04:42:19.622254+00:00",
+          "endUTC": "2026-12-19T04:44:19.629745+00:00",
+          "style": "normal",
+          "duration": 120,
+          "monitorSeconds": 120.003,
+          "rssSamples": 61,
+          "systemSamples": 3,
+          "maxRSSMiB": 191.094,
+          "meanCPU": 5.7,
+          "meanSystemLoad": 6078.667,
+          "systemLoadInitial": "{ 3.19 3.63 3.78 }",
+          "temperatureSamples": {
+            "nominal": 8
+          },
+          "thermalClean": true,
+          "powerClean": true,
+          "automaticChecks": {
+            "未报告热警告或持续降频": true,
+            "持续同源供电": true,
+            "纯音频内存": true,
+            "时间推进": true
+          },
+          "monitorSHA256": "a78cd9494be96a419b33946cab8fe72e6b26fd3b05a2a410dda9ae0cb49cf53f",
+          "logSHA256": "1d2224f99b192bb29c4b962af8cc5aa3d9fd180e25bb217779e5936370184422",
+          "thermalSHA256": "c4e327292653fa3b2f8a16a140245bdbca07fce03c0ea1154de3aa8bc2530fae",
+          "telemetry": {
+            "source": "AccumulatedSystemEnergyConsumed",
+            "updates": 2,
+            "power": "交流电",
+            "effectiveSeconds": 120.002972,
+            "delta": 229199,
+            "rate": 1909.944364
+          },
+          "windowPoints": [
+            1080,
+            680
+          ],
+          "firstWindowSHA256": "b4d018dfe149a6f5b16215deb72e83cefcc7127ca1d64e5ec053d6b4859409fe",
+          "lastWindowSHA256": "61d0373a54dfb9450f0aa09162583d08b0ee26cc7fee9e51f7ea44e090bacd8f",
+          "timeVariationMs": 5.117,
+          "cpuWarningAbsent": true,
+          "validPowerSource": true,
+          "auditSHA256": "7ba655182abdd94d8a0c596994a572b0c07186869b5dca3089370c9f7e82a45e",
+          "samples": 432,
+          "position": [
+            5.42616,
+            125.23418
+          ],
+          "elapsedSeconds": 119.812,
+          "maxSampleGapMs": 341.89,
+          "clockDeltaMs": -3.522,
+          "maxPositionGapSeconds": 0.3414,
+          "minPositionGapSeconds": 0.2453,
+          "engineSHA256": "4b361b1425e1557fa2b191293a19d2961079a8a1ddc93ca8d3dea8e2e76d1366",
+          "sourceGaps": 0,
+          "sourceExcessMs": 0.0,
+          "residualAfterSourceMs": -3.522,
+          "ok": true
+        },
+        {
+          "target": "player",
+          "file": "day.m4a",
+          "inputSHA256": "db86ca29291cea1b899eda7f24124e380d1249d3b53b9fb86308488a37e54e45",
+          "startUTC": "2026-12-19T04:44:32.295751+00:00",
+          "endUTC": "2026-12-19T04:46:32.305772+00:00",
+          "style": "normal",
+          "duration": 120,
+          "monitorSeconds": 120.0048,
+          "rssSamples": 61,
+          "systemSamples": 3,
+          "maxRSSMiB": 191.0,
+          "meanCPU": 5.52,
+          "meanSystemLoad": 6376,
+          "systemLoadInitial": "{ 2.93 3.30 3.62 }",
+          "temperatureSamples": {
+            "nominal": 8
+          },
+          "thermalClean": true,
+          "powerClean": true,
+          "automaticChecks": {
+            "未报告热警告或持续降频": true,
+            "持续同源供电": true,
+            "纯音频内存": true,
+            "时间推进": true
+          },
+          "monitorSHA256": "37a12c116ec472606d5db6ab149e3b90cc4e8b388ca7f8070c653a8252e1aea8",
+          "logSHA256": "ef7ff8d1a0350786445c196df6424d3eefbb54687330137c03195e9aaff8f976",
+          "thermalSHA256": "c4e327292653fa3b2f8a16a140245bdbca07fce03c0ea1154de3aa8bc2530fae",
+          "telemetry": {
+            "source": "AccumulatedSystemEnergyConsumed",
+            "updates": 2,
+            "power": "交流电",
+            "effectiveSeconds": 120.004761,
+            "delta": 237561,
+            "rate": 1979.596454
+          },
+          "windowPoints": [
+            1080,
+            680
+          ],
+          "firstWindowSHA256": "fb43935e706dd3ba7149f6a9a546c1ba4faa14a47f4622dca1a0e987d44924ca",
+          "lastWindowSHA256": "e985831d85a7e5bcf0f4e6e60514c6d9ccbe3b85ab4ba540ff279c353dee7f87",
+          "timeVariationMs": 5.09,
+          "cpuWarningAbsent": true,
+          "validPowerSource": true,
+          "auditSHA256": "810e9f5049ae6fd5d86ec53fbfca58adc3cd43ae9b5af2caecc8f37a5fe646f7",
+          "samples": 427,
+          "position": [
+            5.59684,
+            125.15951
+          ],
+          "elapsedSeconds": 119.56,
+          "maxSampleGapMs": 341.036,
+          "clockDeltaMs": 3.144,
+          "maxPositionGapSeconds": 0.3415,
+          "minPositionGapSeconds": 0.2453,
+          "engineSHA256": "b32397c6ec1984f5632f702dc7f2d8784efb605ec156d6b6232f3b7dd4cf9b3b",
+          "sourceGaps": 0,
+          "sourceExcessMs": 0.0,
+          "residualAfterSourceMs": 3.144,
+          "ok": true
+        },
+        {
+          "target": "player",
+          "file": "day.m4a",
+          "inputSHA256": "db86ca29291cea1b899eda7f24124e380d1249d3b53b9fb86308488a37e54e45",
+          "startUTC": "2026-12-19T04:46:44.854698+00:00",
+          "endUTC": "2026-12-19T04:48:44.866042+00:00",
+          "style": "normal",
+          "duration": 120,
+          "monitorSeconds": 120.005,
+          "rssSamples": 61,
+          "systemSamples": 3,
+          "maxRSSMiB": 190.547,
+          "meanCPU": 5.77,
+          "meanSystemLoad": 5668.333,
+          "systemLoadInitial": "{ 3.39 3.42 3.62 }",
+          "temperatureSamples": {
+            "nominal": 8
+          },
+          "thermalClean": true,
+          "powerClean": true,
+          "automaticChecks": {
+            "未报告热警告或持续降频": true,
+            "持续同源供电": true,
+            "纯音频内存": true,
+            "时间推进": true
+          },
+          "monitorSHA256": "d1511ff3521607c6773ce266c8e12c7de47fa14e5203bfd1edcd292c2d43aaf8",
+          "logSHA256": "2ec83d75a22f49437db54904aba3b5aa96f3c95de9325a8c6ec939dafb64d678",
+          "thermalSHA256": "c4e327292653fa3b2f8a16a140245bdbca07fce03c0ea1154de3aa8bc2530fae",
+          "telemetry": {
+            "source": "AccumulatedSystemEnergyConsumed",
+            "updates": 2,
+            "power": "交流电",
+            "effectiveSeconds": 120.005034,
+            "delta": 218329,
+            "rate": 1819.332009
+          },
+          "windowPoints": [
+            1080,
+            680
+          ],
+          "firstWindowSHA256": "373a007d0e86fea007ae9660bf79a7ba7beb2fae792dcc80c260f86cfa9bd0d7",
+          "lastWindowSHA256": "14c0e31bd886af545c1e7b2a615f1ff35a018073e50341affcc31a60f0cf6f26",
+          "timeVariationMs": 5.312,
+          "cpuWarningAbsent": true,
+          "validPowerSource": true,
+          "auditSHA256": "3a571769c2579281bd6eda1f5616ad0968083c7209dc472d967e839208844752",
+          "samples": 435,
+          "position": [
+            5.29814,
+            125.10611
+          ],
+          "elapsedSeconds": 119.801,
+          "maxSampleGapMs": 341.332,
+          "clockDeltaMs": 6.555,
+          "maxPositionGapSeconds": 0.3418,
+          "minPositionGapSeconds": 0.2453,
+          "engineSHA256": "c890d2b03c09e33019af41721964d3bf87b5c63cf4c0e0fe11ffb072ead34b2e",
+          "sourceGaps": 0,
+          "sourceExcessMs": 0.0,
+          "residualAfterSourceMs": 6.555,
+          "ok": true
+        }
+      ]
+    },
+    "uhd": {
+      "summary": {
+        "passed": 3,
+        "count": 3,
+        "seconds": 5400,
+        "rssSamples": 2703,
+        "thermalSamples": 360,
+        "peakMiB": 254.188,
+        "maxAVms": 31.425,
+        "decoderDrops": 0,
+        "outputDrops": 0
+      },
+      "runs": [
+        {
+          "target": "player",
+          "file": "power.mp4",
+          "inputSHA256": "9e35b5d3250433849b09463077666035373c5e15d5d5d3d414f0e899bbda70e4",
+          "startUTC": "2026-12-19T04:49:04.031654+00:00",
+          "endUTC": "2026-12-19T05:19:04.047005+00:00",
+          "style": "full",
+          "duration": 1800,
+          "monitorSeconds": 1800.01,
+          "rssSamples": 901,
+          "systemSamples": 31,
+          "maxRSSMiB": 254.188,
+          "meanCPU": 23.67,
+          "meanSystemLoad": 7403.452,
+          "systemLoadInitial": "{ 3.16 3.26 3.52 }",
+          "temperatureSamples": {
+            "nominal": 120
+          },
+          "thermalClean": true,
+          "powerClean": true,
+          "automaticChecks": {
+            "未报告热警告或持续降频": true,
+            "持续同源供电": true,
+            "常驻内存": true,
+            "硬件解码": true,
+            "音画偏差": true,
+            "掉帧率": true,
+            "相邻采样间合计增量不超过两帧": true,
+            "时间推进": true,
+            "按媒体时钟复核掉帧率": true,
+            "采样点均有有效音画偏差": true
+          },
+          "monitorSHA256": "366f486e3c1a0191476668de665d6af0c5f99617175399b049327addbd63d1da",
+          "logSHA256": "e784992dbef45ee3cf527ae1e265f9dded41943d166af8a0d4ae0470f7f0336b",
+          "thermalSHA256": "30223108a41d16febe5a7c90cf9fd8ae71b9c044b4972cfe77aeb463b263d0e9",
+          "telemetry": {
+            "source": "AccumulatedSystemEnergyConsumed",
+            "updates": 30,
+            "power": "交流电",
+            "effectiveSeconds": 1800.010038,
+            "delta": 3588302,
+            "rate": 1993.489994
+          },
+          "windowPoints": [
+            1512,
+            949
+          ],
+          "firstWindowSHA256": "ac1199be04f8a579192bfce13b4e36d6c1df582c69aa9dd4d5bfaf40a88a3f8a",
+          "lastWindowSHA256": "efec51954b8279c97d458e37430eda6946c608772ae984d3295520e6a9b236af",
+          "timeVariationMs": 10.791,
+          "cpuWarningAbsent": true,
+          "validPowerSource": true,
+          "auditSHA256": "28acda30b3f222c1e76e718fcbdcd029cbacb5c4fe6a07585fac87ea6d160a56",
+          "samples": 6751,
+          "position": [
+            5.06667,
+            1805.99583
+          ],
+          "elapsedSeconds": 1799.719,
+          "maxSampleGapMs": 300.022,
+          "clockDeltaMs": 1209.938,
+          "maxPositionGapSeconds": 0.3,
+          "minPositionGapSeconds": 0.2333,
+          "engineSHA256": "b9b32c79042d490b0ec9619888f653ca2cf2423061878001e738e4c7079b28f1",
+          "sourceGaps": 56,
+          "sourceExcessMs": 1195.833,
+          "residualAfterSourceMs": 14.105,
+          "decoderDelta": 0,
+          "outputDelta": 0,
+          "decoderMaxIncrement": 0,
+          "outputMaxIncrement": 0,
+          "estimatedDropPercent": 0.0,
+          "hardwareAtRestart": true,
+          "avSyncSamples": 6751,
+          "maxAbsAVms": 31.164,
+          "beforeWindowDrops": {
+            "decoderDroppedFrames": [
+              0,
+              0
+            ],
+            "outputDroppedFrames": [
+              0,
+              0
+            ]
+          },
+          "allDropIntervalsFromStart": [],
+          "observedFrameRate": 30.0,
+          "lossByVideoClockPercent": 0.0,
+          "ok": true
+        },
+        {
+          "target": "player",
+          "file": "power.mp4",
+          "inputSHA256": "9e35b5d3250433849b09463077666035373c5e15d5d5d3d414f0e899bbda70e4",
+          "startUTC": "2026-12-19T05:49:43.789995+00:00",
+          "endUTC": "2026-12-19T06:19:43.805462+00:00",
+          "style": "full",
+          "duration": 1800,
+          "monitorSeconds": 1800.0101,
+          "rssSamples": 901,
+          "systemSamples": 31,
+          "maxRSSMiB": 252.578,
+          "meanCPU": 23.84,
+          "meanSystemLoad": 6935.71,
+          "systemLoadInitial": "{ 2.27 2.56 2.69 }",
+          "temperatureSamples": {
+            "nominal": 120
+          },
+          "thermalClean": true,
+          "powerClean": true,
+          "automaticChecks": {
+            "未报告热警告或持续降频": true,
+            "持续同源供电": true,
+            "常驻内存": true,
+            "硬件解码": true,
+            "音画偏差": true,
+            "掉帧率": true,
+            "相邻采样间合计增量不超过两帧": true,
+            "时间推进": true,
+            "按媒体时钟复核掉帧率": true,
+            "采样点均有有效音画偏差": true
+          },
+          "monitorSHA256": "1b634997b9f71e17daca8e5d51e32a9f94abb27f8553a5462af3d95649ced157",
+          "logSHA256": "c20b58b3bbec89a397edae88c9c743faa76269b6318e76cee1e88da20b7fdbec",
+          "thermalSHA256": "04d40be7d600c921bcfb996e4850dee76d2b9bdff31aca65f48d4dfbd760fa1c",
+          "telemetry": {
+            "source": "AccumulatedSystemEnergyConsumed",
+            "updates": 30,
+            "power": "交流电",
+            "effectiveSeconds": 1800.010072,
+            "delta": 3678678,
+            "rate": 2043.698565
+          },
+          "windowPoints": [
+            1512,
+            949
+          ],
+          "firstWindowSHA256": "a90a8704a5b47a02cc6e231695094126e8c08483e7181022e270ba68a5d311a4",
+          "lastWindowSHA256": "aee5001c956d3a646d46c12639eea2a6ccbb80999d0928c94d94cb4e7ec2334e",
+          "timeVariationMs": 10.18,
+          "cpuWarningAbsent": true,
+          "validPowerSource": true,
+          "auditSHA256": "23d708e01bdcb5e970dfff40dd3f36f42c0b2c1deb613aca7b0e9d48c5450786",
+          "samples": 6750,
+          "position": [
+            5.26667,
+            1806.0625
+          ],
+          "elapsedSeconds": 1799.58,
+          "maxSampleGapMs": 300.498,
+          "clockDeltaMs": 1215.587,
+          "maxPositionGapSeconds": 0.3,
+          "minPositionGapSeconds": 0.2333,
+          "engineSHA256": "1ac6c405d7a993a42cf5478ba1adddcb3dc877da28db9005288f6ad6828cda8c",
+          "sourceGaps": 56,
+          "sourceExcessMs": 1195.833,
+          "residualAfterSourceMs": 19.754,
+          "decoderDelta": 0,
+          "outputDelta": 0,
+          "decoderMaxIncrement": 0,
+          "outputMaxIncrement": 0,
+          "estimatedDropPercent": 0.0,
+          "hardwareAtRestart": true,
+          "avSyncSamples": 6750,
+          "maxAbsAVms": 31.425,
+          "beforeWindowDrops": {
+            "decoderDroppedFrames": [
+              0,
+              0
+            ],
+            "outputDroppedFrames": [
+              0,
+              0
+            ]
+          },
+          "allDropIntervalsFromStart": [],
+          "observedFrameRate": 30.0,
+          "lossByVideoClockPercent": 0.0,
+          "ok": true
+        },
+        {
+          "target": "player",
+          "file": "power.mp4",
+          "inputSHA256": "9e35b5d3250433849b09463077666035373c5e15d5d5d3d414f0e899bbda70e4",
+          "startUTC": "2026-12-19T06:50:23.246145+00:00",
+          "endUTC": "2026-12-19T07:20:23.254192+00:00",
+          "style": "full",
+          "duration": 1800,
+          "monitorSeconds": 1800.01,
+          "rssSamples": 901,
+          "systemSamples": 31,
+          "maxRSSMiB": 253.672,
+          "meanCPU": 23.81,
+          "meanSystemLoad": 7682.065,
+          "systemLoadInitial": "{ 2.64 2.74 2.83 }",
+          "temperatureSamples": {
+            "nominal": 120
+          },
+          "thermalClean": true,
+          "powerClean": true,
+          "automaticChecks": {
+            "未报告热警告或持续降频": true,
+            "持续同源供电": true,
+            "常驻内存": true,
+            "硬件解码": true,
+            "音画偏差": true,
+            "掉帧率": true,
+            "相邻采样间合计增量不超过两帧": true,
+            "时间推进": true,
+            "按媒体时钟复核掉帧率": true,
+            "采样点均有有效音画偏差": true
+          },
+          "monitorSHA256": "3b5fc344788d2ae21dd168d4daa74adbd3737c575265c47307849375bf0fe93d",
+          "logSHA256": "830b664ae9f41558d3c9109d7be25484cbe9c1f27ee2c2b729781e9e4c13e816",
+          "thermalSHA256": "c1f164f90469f12ddb3caede898605ca7094ecb4921d25fc10f9f52214de539e",
+          "telemetry": {
+            "source": "AccumulatedSystemEnergyConsumed",
+            "updates": 30,
+            "power": "交流电",
+            "effectiveSeconds": 1800.010047,
+            "delta": 3572287,
+            "rate": 1984.592811
+          },
+          "windowPoints": [
+            1512,
+            949
+          ],
+          "firstWindowSHA256": "a67e77722bd9daa5a5dc29dcb2d682a0fff9f17c4b6c008ce33b8b46355aeb5d",
+          "lastWindowSHA256": "7821156b12948cf00bde38702a308204e08110710cd6537f157bfe95276103b1",
+          "timeVariationMs": 10.119,
+          "cpuWarningAbsent": true,
+          "validPowerSource": true,
+          "auditSHA256": "e909cb03750ba4381577d197b8570a85ba3601cd2620e08da4b334eb3b66defc",
+          "samples": 6751,
+          "position": [
+            5.06667,
+            1805.99583
+          ],
+          "elapsedSeconds": 1799.719,
+          "maxSampleGapMs": 299.979,
+          "clockDeltaMs": 1210.135,
+          "maxPositionGapSeconds": 0.3,
+          "minPositionGapSeconds": 0.2333,
+          "engineSHA256": "01f5bf1047d36b3f48ff78feac72fc0f94ecb46dbc4bc3124bedd678e1c48457",
+          "sourceGaps": 56,
+          "sourceExcessMs": 1195.833,
+          "residualAfterSourceMs": 14.302,
+          "decoderDelta": 0,
+          "outputDelta": 0,
+          "decoderMaxIncrement": 0,
+          "outputMaxIncrement": 0,
+          "estimatedDropPercent": 0.0,
+          "hardwareAtRestart": true,
+          "avSyncSamples": 6751,
+          "maxAbsAVms": 30.677,
+          "beforeWindowDrops": {
+            "decoderDroppedFrames": [
+              0,
+              0
+            ],
+            "outputDroppedFrames": [
+              0,
+              0
+            ]
+          },
+          "allDropIntervalsFromStart": [],
+          "observedFrameRate": 30.0,
+          "lossByVideoClockPercent": 0.0,
+          "ok": true
+        }
+      ]
+    },
+    "continuous": {
+      "summary": {
+        "passed": 1,
+        "count": 1,
+        "seconds": 1800,
+        "rssSamples": 901,
+        "thermalSamples": 120,
+        "peakMiB": 232.812,
+        "maxAVms": 16.953,
+        "decoderDrops": 0,
+        "outputDrops": 0
+      },
+      "runs": [
+        {
+          "target": "player",
+          "file": "continuous.mp4",
+          "inputSHA256": "43c741f36d9704e3b5c020dc437f4758dc91347ca1c23ca97d5109629f47433b",
+          "startUTC": "2026-12-19T07:51:03.476557+00:00",
+          "endUTC": "2026-12-19T08:21:03.483944+00:00",
+          "style": "full",
+          "duration": 1800,
+          "monitorSeconds": 1800.01,
+          "rssSamples": 901,
+          "systemSamples": 31,
+          "maxRSSMiB": 232.812,
+          "meanCPU": 24.11,
+          "meanSystemLoad": 8156.581,
+          "systemLoadInitial": "{ 2.45 2.72 3.11 }",
+          "temperatureSamples": {
+            "nominal": 120
+          },
+          "thermalClean": true,
+          "powerClean": true,
+          "automaticChecks": {
+            "未报告热警告或持续降频": true,
+            "持续同源供电": true,
+            "常驻内存": true,
+            "硬件解码": true,
+            "音画偏差": true,
+            "掉帧率": true,
+            "相邻采样间合计增量不超过两帧": true,
+            "时间推进": true,
+            "按媒体时钟复核掉帧率": true,
+            "采样点均有有效音画偏差": true
+          },
+          "monitorSHA256": "a597617f06c3cc05b6170df13fd32e5cbc3e81f69db3a74e3c9c2f81c69b59ea",
+          "logSHA256": "941cff29b97a45bf83caccb74892e9e273249154fa0a2729d440ba09163385be",
+          "thermalSHA256": "8f20d418b375453f179924ff4aa03895b208f2371c453880c07dccc8de572d03",
+          "telemetry": {
+            "source": "AccumulatedSystemEnergyConsumed",
+            "updates": 30,
+            "power": "交流电",
+            "effectiveSeconds": 1800.010045,
+            "delta": 3788206,
+            "rate": 2104.547145
+          },
+          "windowPoints": [
+            1512,
+            949
+          ],
+          "firstWindowSHA256": "2249e9cb539cdd1343e4ef2086a3a6e79110957493d0a79c182cacab3ab41c88",
+          "lastWindowSHA256": "9f575a8d60f848299549f66199f69063976d957fa6bc193b7e9464f81461eaac",
+          "timeVariationMs": 11.509,
+          "cpuWarningAbsent": true,
+          "validPowerSource": true,
+          "auditSHA256": "89e892d721567f26f1d818018962e062ab1d81274f6f60de98fb5668e7065678",
+          "samples": 6750,
+          "position": [
+            5,
+            1804.76667
+          ],
+          "elapsedSeconds": 1799.76,
+          "maxSampleGapMs": 300.114,
+          "clockDeltaMs": 6.461,
+          "maxPositionGapSeconds": 0.3,
+          "minPositionGapSeconds": 0.2333,
+          "engineSHA256": "9a9a2fbe5e31ea9caf16d89b785626b83699d0adbcee7286db718ef3ad65f278",
+          "sourceGaps": 0,
+          "sourceExcessMs": 0.0,
+          "residualAfterSourceMs": 6.461,
+          "decoderDelta": 0,
+          "outputDelta": 0,
+          "decoderMaxIncrement": 0,
+          "outputMaxIncrement": 0,
+          "estimatedDropPercent": 0.0,
+          "hardwareAtRestart": true,
+          "avSyncSamples": 6750,
+          "maxAbsAVms": 16.953,
+          "beforeWindowDrops": {
+            "decoderDroppedFrames": [
+              0,
+              0
+            ],
+            "outputDroppedFrames": [
+              0,
+              0
+            ]
+          },
+          "allDropIntervalsFromStart": [],
+          "observedFrameRate": 30.0,
+          "lossByVideoClockPercent": 0.0,
+          "ok": true
+        }
+      ]
+    },
+    "quickTime": {
+      "summary": {
+        "passed": 3,
+        "count": 3,
+        "seconds": 5400,
+        "rssSamples": 2703,
+        "thermalSamples": 360,
+        "peakMiB": 179.375,
+        "maxAVms": null,
+        "decoderDrops": 0,
+        "outputDrops": 0
+      },
+      "runs": [
+        {
+          "target": "qt",
+          "file": "power.mp4",
+          "inputSHA256": "9e35b5d3250433849b09463077666035373c5e15d5d5d3d414f0e899bbda70e4",
+          "startUTC": "2026-12-19T05:19:21.842912+00:00",
+          "endUTC": "2026-12-19T05:49:21.857698+00:00",
+          "style": "full",
+          "duration": 1800,
+          "monitorSeconds": 1800.01,
+          "rssSamples": 901,
+          "systemSamples": 31,
+          "maxRSSMiB": 170.734,
+          "meanCPU": 4.3,
+          "meanSystemLoad": 5527.065,
+          "systemLoadInitial": "{ 3.45 2.84 2.90 }",
+          "temperatureSamples": {
+            "nominal": 120
+          },
+          "thermalClean": true,
+          "powerClean": true,
+          "automaticChecks": {
+            "未报告热警告或持续降频": true,
+            "持续同源供电": true
+          },
+          "monitorSHA256": "6d63c5fd5a3df23126242daad687ec953c4444d033aa1a01ad245c137514c856",
+          "logSHA256": "0d94c8ffdb670a9f6a8e3df45b33a4eae75fe6c43c44ad0a12a256cd046cb9ff",
+          "thermalSHA256": "30223108a41d16febe5a7c90cf9fd8ae71b9c044b4972cfe77aeb463b263d0e9",
+          "telemetry": {
+            "source": "AccumulatedSystemEnergyConsumed",
+            "updates": 30,
+            "power": "交流电",
+            "effectiveSeconds": 1800.010028,
+            "delta": 2686883,
+            "rate": 1492.704461
+          },
+          "windowPoints": [
+            1512,
+            949
+          ],
+          "firstWindowSHA256": "d0fea8260865ffe52f233eb6b5cc3d4076c34f8cf3ddd28d67c948b09dd14ab5",
+          "lastWindowSHA256": "76c4480b56649ee7d8fd3ed6ac9365c3dd946eaa3857c55e26925066354317ad",
+          "timeVariationMs": 10.1,
+          "cpuWarningAbsent": true,
+          "validPowerSource": true,
+          "auditSHA256": "4da427070fbf0431132b0b5998df175a5401acc51b3db4e6eb634e1137f55a89",
+          "timelineSeconds": [
+            5.0,
+            1805.0
+          ],
+          "ok": true
+        },
+        {
+          "target": "qt",
+          "file": "power.mp4",
+          "inputSHA256": "9e35b5d3250433849b09463077666035373c5e15d5d5d3d414f0e899bbda70e4",
+          "startUTC": "2026-12-19T06:20:01.330010+00:00",
+          "endUTC": "2026-12-19T06:50:01.345040+00:00",
+          "style": "full",
+          "duration": 1800,
+          "monitorSeconds": 1800.0021,
+          "rssSamples": 901,
+          "systemSamples": 31,
+          "maxRSSMiB": 179.375,
+          "meanCPU": 4.17,
+          "meanSystemLoad": 5813.032,
+          "systemLoadInitial": "{ 2.90 3.00 2.96 }",
+          "temperatureSamples": {
+            "nominal": 120
+          },
+          "thermalClean": true,
+          "powerClean": true,
+          "automaticChecks": {
+            "未报告热警告或持续降频": true,
+            "持续同源供电": true
+          },
+          "monitorSHA256": "a60f2da426a25b9c66b3807894f3c0dee5beabc6b5eefdeb15e4b8dd34beb118",
+          "logSHA256": "29526228756dd78700bb03d7f73d77999f5067ea475a97bc3eebef6d3024c4a2",
+          "thermalSHA256": "04d40be7d600c921bcfb996e4850dee76d2b9bdff31aca65f48d4dfbd760fa1c",
+          "telemetry": {
+            "source": "AccumulatedSystemEnergyConsumed",
+            "updates": 30,
+            "power": "交流电",
+            "effectiveSeconds": 1800.002107,
+            "delta": 2718777,
+            "rate": 1510.429899
+          },
+          "windowPoints": [
+            1512,
+            949
+          ],
+          "firstWindowSHA256": "2a99d4b9b6e41d2439bb9cfff5e536b777dac61c2802ed088cfe32331d0f6237",
+          "lastWindowSHA256": "ebdd6930986d4a098634970b0e588ca69221936e1c2b87496e144f6f7045941e",
+          "timeVariationMs": 10.125,
+          "cpuWarningAbsent": true,
+          "validPowerSource": true,
+          "auditSHA256": "ad30ec2710f2eab941a16bd30131171b6af3c98ea7a1b85b81754c86e12cbe6f",
+          "timelineSeconds": [
+            5.0,
+            1805.0
+          ],
+          "ok": true
+        },
+        {
+          "target": "qt",
+          "file": "power.mp4",
+          "inputSHA256": "9e35b5d3250433849b09463077666035373c5e15d5d5d3d414f0e899bbda70e4",
+          "startUTC": "2026-12-19T07:20:40.843572+00:00",
+          "endUTC": "2026-12-19T07:50:40.859536+00:00",
+          "style": "full",
+          "duration": 1800,
+          "monitorSeconds": 1800.01,
+          "rssSamples": 901,
+          "systemSamples": 31,
+          "maxRSSMiB": 177.469,
+          "meanCPU": 4.35,
+          "meanSystemLoad": 5725.161,
+          "systemLoadInitial": "{ 6.95 3.59 2.90 }",
+          "temperatureSamples": {
+            "nominal": 120
+          },
+          "thermalClean": true,
+          "powerClean": true,
+          "automaticChecks": {
+            "未报告热警告或持续降频": true,
+            "持续同源供电": true
+          },
+          "monitorSHA256": "927fe47afb636ea4a1a2fecac6c7f12202963b99a0b4dab51e547c9edfb670a7",
+          "logSHA256": "dac12e03663554d4467456429ab23f828270b4c6817c550417198733acd71ecb",
+          "thermalSHA256": "c1f164f90469f12ddb3caede898605ca7094ecb4921d25fc10f9f52214de539e",
+          "telemetry": {
+            "source": "AccumulatedSystemEnergyConsumed",
+            "updates": 30,
+            "power": "交流电",
+            "effectiveSeconds": 1800.010049,
+            "delta": 2585835,
+            "rate": 1436.56698
+          },
+          "windowPoints": [
+            1512,
+            949
+          ],
+          "firstWindowSHA256": "17edf95bc508205b2a0eace31d25dfc454bee997c1e5bc7e21596926f6c9ddb5",
+          "lastWindowSHA256": "aa3cd606fa1f0eea9efedbbfa75a632bdb097780b37187adfe0a460267aa6dbd",
+          "timeVariationMs": 10.136,
+          "cpuWarningAbsent": true,
+          "validPowerSource": true,
+          "auditSHA256": "4f906f7dd720e741045640faba1917535b0fecafcafe668eee1fbe7e0d2abd7f",
+          "timelineSeconds": [
+            5.0,
+            1805.0
+          ],
+          "ok": true
+        }
+      ]
+    },
+    "comparison": [
+      {
+        "systemEnergyRatio": 1.33549,
+        "betweenSeconds": 17.8,
+        "checks": {
+          "热状态与供电": true,
+          "硬解": true,
+          "内存": true,
+          "能耗": true,
+          "音画": true,
+          "掉帧": true
+        },
+        "ok": true,
+        "pairSHA256": "a483706d56bc9dfd7cc69aef9bb9441b7fdbf93f20042e8d623cdeaae3332ca9"
+      },
+      {
+        "systemEnergyRatio": 1.35306,
+        "betweenSeconds": 17.53,
+        "checks": {
+          "热状态与供电": true,
+          "硬解": true,
+          "内存": true,
+          "能耗": true,
+          "音画": true,
+          "掉帧": true
+        },
+        "ok": true,
+        "pairSHA256": "66b5b41a52dc311921fafad265276a423aad5ce64a2f69caf4859454ad78a1b2"
+      },
+      {
+        "systemEnergyRatio": 1.38148,
+        "betweenSeconds": 17.6,
+        "checks": {
+          "热状态与供电": true,
+          "硬解": true,
+          "内存": true,
+          "能耗": true,
+          "音画": true,
+          "掉帧": true
+        },
+        "ok": true,
+        "pairSHA256": "181408d4a4deaee9be11c8b3912c544e0447a1f8490194bc479402441da70015"
+      }
+    ],
+    "remux": {
+      "streams": [
+        {
+          "codec": "hevc",
+          "type": "video",
+          "count": 57563,
+          "hashOfPayloadHashes": "573c469a97a2c9d411bf161533da7d3a8763024c2947bc2dea4ae074196dd83f",
+          "sourceIrregular": 59,
+          "controlIrregular": 0
+        },
+        {
+          "codec": "aac",
+          "type": "audio",
+          "count": 89942,
+          "hashOfPayloadHashes": "a0910a58ff9225396e39373fa4e0676d49f1c57efbf217caa937c180346beb08",
+          "sourceIrregular": 59,
+          "controlIrregular": 0
+        }
+      ],
+      "algorithm": "按流和包顺序分别计算每个编码包的 SHA-256，再将摘要的原始字节依次连接后重新计算 SHA-256。原片和连续时间戳副本逐流相等。"
+    },
+    "totals": {
+      "passed": 13,
+      "count": 13,
+      "seconds": 14760,
+      "rssSamples": 7393,
+      "thermalSamples": 984,
+      "peakMiB": 254.188,
+      "maxAVms": 31.425,
+      "decoderDrops": 0,
+      "outputDrops": 0
+    },
+    "planSHA256": "0c451b608398255825bf8027ae8db07950658f0f0d6b86d9434621e9081913fd",
+    "cadence": {
+      "rssSec": 2,
+      "energySec": 2,
+      "systemReportSec": 60,
+      "thermalSec": 15
+    },
+    "method": "同机交流供电，每对先测播放器，再测 QuickTime。使用同一份原始 4K 文件，全屏预热后各采 1,800 秒。按各窗口整机累计能耗的增量除以实测时长后相除。预检和连续时间戳对照不参与比值。读数是整机数据，无法分离后台进程。",
+    "passed": true
+  },
+  "scenarios": {
+    "Q34-P01": {
+      "title": "核心格式语料",
+      "gate": "Apple M5 离线内部 MVP",
+      "initial": "全新隔离存储，空窗口，内部取证已开启。分组锁定视频、音频、外部字幕和公开异常样本。",
+      "operation": "逐个打开视频和音频，核对首帧、播放状态与进度。在 VFR、长 GOP、分数帧率、无索引和损坏样本中定位。切换音轨、内外字幕与倍速，再复查 4K 原始视频的软件回退。",
+      "expected": "常规样本能正常加载并推进，切轨保持播放位置。异常样本按原语料定义检查能否继续、重新同步和定位。",
+      "recovery": "每组独立退出并校验源文件。损坏样本越过缺口后回到同步范围，另保留瞬时偏差。",
+      "commit": "71e6caf7da727c3fa24c4f18495518b7b05cb15c",
+      "executableSHA256": "624b9accd0bdbc460cdadfe1089d32b2561fe03d71c9d7f2c14d960c1b786e1a",
+      "macOS": "27.2.1 (26B131)",
+      "device": "Apple M5 · 24 GiB · arm64",
+      "language": "英语",
+      "appearance": "深色",
+      "accessibility": "开始和结束时均关闭旁白、增强对比度和减弱动态效果。",
+      "evidence": [
+        "inputs",
+        "corpus",
+        "tracks",
+        "fixedFrames",
+        "edgeCases",
+        "steadyDialogs",
+        "short.observed",
+        "inventory.totals"
+      ],
+      "result": "PASS"
+    },
+    "Q34-P02": {
+      "title": "24 小时音频",
+      "gate": "Apple M5 离线内部 MVP",
+      "initial": "全新隔离存储，时长为 86,400 秒的 ALAC 测试文件（M4A），未保存进度。",
+      "operation": "从开头播放，定位到第 43,200 秒，保存进度后完全退出再启动。跳至末段，自然结束后重播，再指定 42 秒起播。",
+      "expected": "暂停恢复时向引擎提交保存位置，接近末尾和自然结束时长准确，重播与手动定位生效。",
+      "recovery": "确认自然结束停在 86,400 秒。检查从零和指定位置重新播放，关闭测试进程。这里采用分段检查，未连续播放一整天。",
+      "commit": "71e6caf7da727c3fa24c4f18495518b7b05cb15c",
+      "executableSHA256": "624b9accd0bdbc460cdadfe1089d32b2561fe03d71c9d7f2c14d960c1b786e1a",
+      "macOS": "27.2.1 (26B131)",
+      "device": "Apple M5 · 24 GiB · arm64",
+      "language": "英语",
+      "appearance": "深色",
+      "accessibility": "开始和结束时均关闭旁白、增强对比度和减弱动态效果。",
+      "evidence": [
+        "day",
+        "endOfFile.day",
+        "long.audio",
+        "inventory.interactions.Day"
+      ],
+      "result": "PASS"
+    },
+    "Q34-P03": {
+      "title": "失败与恢复",
+      "gate": "Apple M5 离线内部 MVP",
+      "initial": "隔离存储内准备损坏索引、截断文件、非法载荷、不支持的编码、异常时间戳和损坏字幕，同时使用受控权限样本。",
+      "operation": "逐项打开，比较领域错误和出现时间，尝试重试或移除后重新播放。检查伪造后缀和时间戳断点，给已选字幕的媒体载入损坏字幕。",
+      "expected": "无法播放的输入在 5 秒内给出对应错误。可识别的内容继续播放，字幕错误保留原字幕，原文件不受影响。",
+      "recovery": "移除错误项后重新打开有效文件并暂停。恢复测试文件权限并按哈希、文件身份和权限核查。",
+      "commit": "71e6caf7da727c3fa24c4f18495518b7b05cb15c",
+      "executableSHA256": "624b9accd0bdbc460cdadfe1089d32b2561fe03d71c9d7f2c14d960c1b786e1a",
+      "macOS": "27.2.1 (26B131)",
+      "device": "Apple M5 · 24 GiB · arm64",
+      "language": "英语",
+      "appearance": "深色",
+      "accessibility": "开始和结束时均关闭旁白、增强对比度和减弱动态效果。",
+      "evidence": [
+        "failures",
+        "irregularTimestamps",
+        "corpus.FormatEdges",
+        "tracks.Sidecars",
+        "bookmarks.NoAccess",
+        "edgeCases"
+      ],
+      "result": "PASS"
+    },
+    "Q34-P04": {
+      "title": "键盘、实体媒体键和全屏",
+      "gate": "Apple M5 离线内部 MVP",
+      "initial": "英文界面打开三首测试音频，播放列表展开，第二首暂停在约 58 秒，播放器音量为 100%。",
+      "operation": "现场按实体播放、下一首、上一首、暂停、系统音量减和加。随后以自动化检查空格、四个方向键、P、全屏快捷键和分层 Esc，并检查菜单和按钮的局部按键语义。",
+      "expected": "第二首播放，切至第三首，切回第二首并暂停。系统音量与播放器音量独立。收起列表、控制条，最后退出全屏。",
+      "recovery": "系统音量回到原值，播放器回到普通窗口并保持暂停。测试进程退出。先前未按完整或用鼠标的尝试均排除。",
+      "commit": "71e6caf7da727c3fa24c4f18495518b7b05cb15c",
+      "executableSHA256": "624b9accd0bdbc460cdadfe1089d32b2561fe03d71c9d7f2c14d960c1b786e1a",
+      "macOS": "27.2.1 (26B131)",
+      "device": "Apple M5 · 24 GiB · arm64",
+      "language": "英语",
+      "appearance": "深色",
+      "accessibility": "开始和结束时均关闭旁白、增强对比度和减弱动态效果。",
+      "evidence": [
+        "mediaKeys",
+        "interface.steps",
+        "voiceOver",
+        "inventory.interactions.PhysicalKeys"
+      ],
+      "result": "PASS",
+      "currentBuildHumanObservation": true
+    },
+    "Q34-P05": {
+      "title": "旁白听辨与焦点",
+      "gate": "Apple M5 离线内部 MVP",
+      "initial": "初始旁白关闭，测试窗口以英语启动，音量与听辨前一致。两段使用同一签名构建和独立的测试存储。",
+      "operation": "开启系统旁白，操作播放和暂停、进度、音量、音轨、字幕、条目与列表。触发不支持的媒体、损坏字幕和文件缺失，执行移除、重新定位及播放恢复。",
+      "expected": "能听清角色、名称、数值、状态和错误通知。切换焦点时当前项目可辨识，重新定位后可以从播放区继续操作。",
+      "recovery": "两段分别关闭旁白。检验播放、暂停、恢复后的焦点和重启。听辨结论以本次现场确认为依据，无人声录音。",
+      "commit": "71e6caf7da727c3fa24c4f18495518b7b05cb15c",
+      "executableSHA256": "624b9accd0bdbc460cdadfe1089d32b2561fe03d71c9d7f2c14d960c1b786e1a",
+      "macOS": "27.2.1 (26B131)",
+      "device": "Apple M5 · 24 GiB · arm64",
+      "language": "英语",
+      "appearance": "深色",
+      "accessibility": "初始关闭旁白，分两段开启再关闭。增强对比度、减弱动态效果均关闭。",
+      "evidence": [
+        "voiceOver",
+        "inventory.interactions.VoiceControls",
+        "inventory.interactions.VoiceRecovery"
+      ],
+      "result": "PASS",
+      "currentBuildHumanObservation": true
+    },
+    "Q34-P06": {
+      "title": "外观、非颜色提示与减弱动态效果",
+      "gate": "Apple M5 离线内部 MVP",
+      "initial": "深色外观，自动切换关闭。列表展开，第二首停在第 58 秒，焦点位于播放器。",
+      "operation": "切换浅色、增强对比度和减弱动态效果。展开与收起侧栏，进出全屏，并按层级隐藏控制条。",
+      "expected": "文字或图标可辨认暂停与选中状态，切换设置时保留播放位置和焦点。减弱动态效果后没有明显滑动、缩放或弹跳。",
+      "recovery": "核对 12 个状态。在播放区和侧栏之间按操作移动焦点，媒体和暂停状态保持。还原系统设置和原设置窗口，退出候选。",
+      "commit": "71e6caf7da727c3fa24c4f18495518b7b05cb15c",
+      "executableSHA256": "624b9accd0bdbc460cdadfe1089d32b2561fe03d71c9d7f2c14d960c1b786e1a",
+      "macOS": "27.2.1 (26B131)",
+      "device": "Apple M5 · 24 GiB · arm64",
+      "language": "英语",
+      "appearance": "深色、浅色，最终恢复深色",
+      "accessibility": "依次开启增强对比度和减弱动态效果，逐项还原。旁白关闭。",
+      "evidence": [
+        "appearance",
+        "inventory.interactions.Appearance",
+        "restoration"
+      ],
+      "result": "PASS",
+      "currentBuildHumanObservation": true
+    },
+    "Q34-P07": {
+      "title": "4K 稳态、内存和整机能耗",
+      "gate": "Apple M5 离线内部 MVP",
+      "initial": "候选与 QuickTime 均已退出，交流供电。锁定相同 4K HEVC/AAC 文件和全屏窗口，分别预检。每轮记录初始系统负载、供电和温度压力。",
+      "operation": "分别对候选和 QuickTime 连续采样 30 分钟，按此顺序做三对。再用编码包相同、时间戳连续的副本做独立对照。另测三轮 1080p 和三轮纯音频。",
+      "expected": "4K 硬解 RSS 不超过 512 MiB，每对整机平均能耗比不超过 2。无严重温度压力或持续降频。1080p 与音频 RSS 不超过 384 MiB。",
+      "recovery": "每次采样后暂停、退出全屏和目标进程。核对媒体时间、计数器、进程退出与保持唤醒结束。",
+      "commit": "71e6caf7da727c3fa24c4f18495518b7b05cb15c",
+      "executableSHA256": "624b9accd0bdbc460cdadfe1089d32b2561fe03d71c9d7f2c14d960c1b786e1a",
+      "macOS": "27.2.1 (26B131)",
+      "device": "Apple M5 · 24 GiB · arm64",
+      "language": "候选使用英语，QuickTime 使用简体中文",
+      "appearance": "深色",
+      "accessibility": "开始和结束时均关闭旁白、增强对比度和减弱动态效果。",
+      "evidence": [
+        "long.uhd",
+        "long.quickTime",
+        "long.comparison",
+        "long.continuous",
+        "long.remux",
+        "long.hd",
+        "long.audio",
+        "restoration"
+      ],
+      "result": "PASS"
+    },
+    "Q34-B01": {
+      "title": "实体媒体键",
+      "gate": "Apple M5 离线内部 MVP",
+      "check": "确认六次物理操作来自同一现场轮次。逐步比对曲目编号、播放状态、播放器音量和系统音量变化，排除鼠标误操作和等待超时的记录。",
+      "evidence": [
+        "mediaKeys",
+        "inventory.interactions.PhysicalKeys"
+      ],
+      "result": "PASS",
+      "currentBuildHumanObservation": true
+    },
+    "Q34-B02": {
+      "title": "双语与英文代表场景",
+      "gate": "Apple M5 离线内部 MVP",
+      "initial": "系统使用简体中文。所有候选进程已退出，隔离的测试存储为空，测试目录没有应用语言覆盖。",
+      "operation": "从 Finder 启动相同签名归档，分别用简体中文和应用级英语设置执行打开、播放、暂停、向前定位 10 秒、打开不支持的媒体和错误恢复。在 720 × 460 点窗口核对布局。",
+      "expected": "菜单、播放控制、无障碍值与错误提示符合所选语言，操作入口可见，无原始本地化键或阻断性截断。",
+      "recovery": "移除错误项并播放正常媒体，再暂停、退出，核对测试目录回到无覆盖状态。验收结束后按两份备份核对原目录的英语设置及系统简体中文。",
+      "commit": "71e6caf7da727c3fa24c4f18495518b7b05cb15c",
+      "executableSHA256": "624b9accd0bdbc460cdadfe1089d32b2561fe03d71c9d7f2c14d960c1b786e1a",
+      "macOS": "27.2.1 (26B131)",
+      "device": "Apple M5 · 24 GiB · arm64",
+      "language": "简体中文和英语",
+      "appearance": "深色",
+      "accessibility": "开始和结束时均关闭旁白、增强对比度和减弱动态效果。",
+      "evidence": [
+        "languages.FinderCN",
+        "languages.FinderEN",
+        "inventory.interactions.FinderCN",
+        "inventory.interactions.FinderEN"
+      ],
+      "result": "PASS"
+    },
+    "Q34-B03": {
+      "title": "性能分位与播放质量",
+      "gate": "Apple M5 离线内部 MVP",
+      "check": "每组分别核对三轮响应、首帧、首音、定位、同步及资源门槛。以升序最近秩和单次最大值复核，保留每轮值。重启、恢复、定位和音轨切换后在 500 毫秒内重新同步。",
+      "evidence": [
+        "short",
+        "long.hd",
+        "long.audio",
+        "long.uhd",
+        "long.comparison",
+        "steadyDialogs"
+      ],
+      "result": "PASS"
+    },
+    "Q34-B04": {
+      "title": "字幕像素帧",
+      "gate": "Apple M5 离线内部 MVP",
+      "check": "固定时刻分别比较画布和窗口中的实际像素。ASS 与 SSA 核对行带、轮廓、样式和遮挡，PGS 核对色块与描边。另复核 SRT、MP4 文本、暂停切换及快速定位。",
+      "evidence": [
+        "fixedFrames",
+        "scrubRepetitions",
+        "tracks",
+        "inventory.totals"
+      ],
+      "result": "PASS"
+    },
+    "Q34-B05": {
+      "title": "完整失败语料",
+      "gate": "Apple M5 离线内部 MVP",
+      "check": "逐类复核损坏、截断、时间戳断点、伪造后缀、不支持编码、无权限、损坏外部字幕与恢复。对可播放的异常格式按内容判断，单列无效载荷。",
+      "evidence": [
+        "failures",
+        "tracks.Sidecars",
+        "bookmarks",
+        "corpus.FormatEdges",
+        "irregularTimestamps",
+        "edgeCases"
+      ],
+      "result": "PASS"
+    },
+    "Q34-B06": {
+      "title": "场景元数据完整性",
+      "gate": "Apple M5 离线内部 MVP",
+      "check": "逐项核对七个物理场景及 B02、B08 的初态、操作、预期、恢复、构建身份、系统、设备、语言、外观、辅助功能、证据引用和结果。其余复核项分别验证检查、证据和结果。",
+      "evidence": [
+        "identity",
+        "environment",
+        "metadataAudit"
+      ],
+      "result": "PASS"
+    },
+    "Q34-B07": {
+      "title": "原始证据留存",
+      "gate": "Apple M5 离线内部 MVP",
+      "check": "候选记录、测试结果包、引擎与资源采样、窗口和字幕原图均在本机保留。用文件及目录 SHA-256 复核，公开摘要只保留测试标识、读数和摘要。",
+      "evidence": [
+        "inventory",
+        "long.uhd",
+        "long.quickTime",
+        "long.audio",
+        "long.hd",
+        "long.continuous",
+        "fixedFrames"
+      ],
+      "result": "PASS"
+    },
+    "Q34-B08": {
+      "title": "安全作用域与书签恢复",
+      "gate": "Apple M5 离线内部 MVP",
+      "initial": "候选进程已退出，以隔离测试文件建立用户选择授权。另以已填充的双列表、重复条目和不同偏好复查。",
+      "operation": "播放并保存书签，重启后核对只读恢复。撤掉测试文件读取权限，分别重新授权、取消重试，模拟文件缺失并核对替换警告和取消操作。",
+      "expected": "同一文件重新授权后保持引用、位置与偏好。替换文件前显示影响范围，取消后不改历史，确认替换后清空旧进度和偏好。",
+      "recovery": "恢复样本权限，按原始摘要、模式和文件身份复查，退出候选并还原验收前的应用存储。",
+      "commit": "71e6caf7da727c3fa24c4f18495518b7b05cb15c",
+      "executableSHA256": "624b9accd0bdbc460cdadfe1089d32b2561fe03d71c9d7f2c14d960c1b786e1a",
+      "macOS": "27.2.1 (26B131)",
+      "device": "Apple M5 · 24 GiB · arm64",
+      "language": "英语",
+      "appearance": "深色",
+      "accessibility": "开始和结束时均关闭旁白、增强对比度和减弱动态效果。",
+      "evidence": [
+        "bookmarks",
+        "voiceOver.recovery",
+        "restoration",
+        "inventory.interactions.Permit",
+        "inventory.interactions.NoAccess",
+        "inventory.interactions.Safe",
+        "inventory.interactions.Missing"
+      ],
+      "result": "PASS"
+    }
+  },
+  "metadataAudit": {
+    "detailed": [
+      "Q34-P01",
+      "Q34-P02",
+      "Q34-P03",
+      "Q34-P04",
+      "Q34-P05",
+      "Q34-P06",
+      "Q34-P07",
+      "Q34-B02",
+      "Q34-B08"
+    ],
+    "requiredFields": [
+      "title",
+      "gate",
+      "initial",
+      "operation",
+      "expected",
+      "recovery",
+      "commit",
+      "executableSHA256",
+      "macOS",
+      "device",
+      "language",
+      "appearance",
+      "accessibility",
+      "evidence",
+      "result"
+    ],
+    "reviewed": 15,
+    "linksVerified": 75
+  },
+  "overall": {
+    "automatedChecks": "PASS",
+    "physicalQualification": "PASS",
+    "counts": {
+      "passed": 15,
+      "failed": 0,
+      "partial": 0
+    },
+    "deferred": [
+      "连续播放 2 小时和 8 小时的视频边界按项目决议延期。",
+      "24 小时音频采用分段抽检，未连续播放 24 小时。"
+    ],
+    "observations": [
+      "公开损坏样本含约 1 秒的视频包缺口。三次观察都有短暂音画偏差并在约第 6 秒恢复，另测可拖至末段并继续播放。",
+      "测试中断及轨迹未装载的尝试不计入通过数。相应场景已在相同构建补测。"
+    ],
+    "publicRelease": "未验收。M1 与 2018 Intel、分发签名和商店验证等单独跟踪。"
+  }
+}

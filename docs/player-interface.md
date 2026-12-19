@@ -1,7 +1,7 @@
 # 播放器界面与交互
 
 普通窗口采用已选定的 B 方案，底部固定播放控制，右侧播放列表默认收起。全屏采用 A 方案的浮动控制。
-这套界面从 `54b03b9` 起用于 macOS 原生应用。本文包含 `9db5406` 的交互修正。完整实测记录对应 `7ae0dc7`，各版验证范围见[实机验收记录](internal-mvp-physical-acceptance.md)。
+这套界面从 `54b03b9` 起用于 macOS 原生应用。本文包含 `9db5406` 的交互修正。合并后的完整实测记录对应 `71e6caf`，各版验证范围见[实机验收记录](internal-mvp-physical-acceptance.md)。
 
 ## 观看和操作
 
@@ -61,4 +61,4 @@
 - [窗口、全屏、焦点与快捷键](../MacMediaPlayer/App/PlaybackViewController.swift)和[对应测试](../MacMediaPlayerTests/PlaybackViewControllerTests.swift)
 - [播放控制和列表操作](../MacMediaPlayer/App/PlaybackControlsView.swift)、[时间轴](../MacMediaPlayer/App/PlaybackTimeline.swift)和[音频页](../MacMediaPlayer/App/AudioPoster.swift)
 - [播放状态、续播和移除恢复](../Sources/MediaPlayerCore/PlaybackCoordinator.swift)
-- [签名版现场记录](../evidence/issue-34/candidate-7ae0dc7-qualification-20261219.json)中的 `interface.steps` 按实际操作顺序列出窗口、画面尺寸、列表、媒体和位置
+- [签名版现场记录](../evidence/issue-34/candidate-71e6caf-qualification-20261219.json)中的 `interface.steps` 按实际操作顺序列出窗口、画面尺寸、列表、媒体和位置
