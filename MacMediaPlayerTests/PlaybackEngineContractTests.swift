@@ -579,14 +579,20 @@ struct LibMPVPlaybackEngineContractTests {
         defer { try? FileManager.default.removeItem(at: url) }
         let id = PlaybackLoadID(rawValue: 64)
         await engine.loadUsingSoftwareDecoding(LocalMedia(url: url), loadID: id)
-        try await recorder.waitForPosition(0, loadID: id)
+        let minimumProgress: TimeInterval = 0.1
+        try await recorder.waitForPosition(0, loadID: id, tolerance: minimumProgress)
 
-        // 30 fps 的片段已播过约四帧，仍在普通进度报告的 250 毫秒间隔内。
+        // 让 30 fps 的片段播放约四帧，在普通进度报告的 250 毫秒间隔内暂停。
         try await Task.sleep(for: .milliseconds(135))
+        let request = recorder.eventMark()
         await engine.pause()
-        try await recorder.waitForState(.paused, loadID: id)
-        let position = try #require(recorder.latestPosition(loadID: id))
-        #expect(position >= 0.1)
+        let paused = try await recorder.waitForState(.paused, loadID: id, after: request)
+
+        // 只比较请求前和确认暂停时的进度，排除更早的定时刷新及暂停后的迟到事件。
+        let before = try #require(recorder.latestPosition(loadID: id, through: request))
+        let atPause = try #require(recorder.latestPosition(loadID: id, through: paused))
+        #expect(atPause > before)
+        #expect(atPause >= minimumProgress)
     }
 
     @Test("暂停期间快速连续拖动后，时间轴最终报告最后一次定位的位置")

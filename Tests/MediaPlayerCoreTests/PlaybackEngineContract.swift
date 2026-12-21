@@ -300,8 +300,12 @@ final class ContractEventRecorder: @unchecked Sendable {
         ContractEventMark(index: eventSnapshot().count)
     }
 
-    func latestPosition(loadID: PlaybackLoadID) -> TimeInterval? {
-        for event in eventSnapshot().reversed() {
+    func latestPosition(
+        loadID: PlaybackLoadID,
+        through mark: ContractEventMark? = nil
+    ) -> TimeInterval? {
+        let events = eventSnapshot()
+        for event in events.prefix(mark?.index ?? events.count).reversed() {
             if case let .timelineChanged(position, _, id) = event, id == loadID {
                 return position
             }
