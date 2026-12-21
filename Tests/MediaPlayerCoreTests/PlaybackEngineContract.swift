@@ -57,6 +57,7 @@ func verifySoftwareFallbackContract(engine: some PlaybackEngine, media: LocalMed
             && coordinator.position > 0.1
     }
     #expect(recovered, "硬解初始化失败后应以软件解码继续播放，并提示降级")
+    #expect(coordinator.duration > coordinator.position, "已知时长的测试片回退后应有可用的定位范围")
     #expect(coordinator.nowPlayingList.currentMedia == media)
     #expect(coordinator.playbackFailureNotice == .none)
     await coordinator.stop()
@@ -299,13 +300,25 @@ final class ContractEventRecorder: @unchecked Sendable {
         ContractEventMark(index: eventSnapshot().count)
     }
 
-    func latestPosition(loadID: PlaybackLoadID) -> TimeInterval? {
-        for event in eventSnapshot().reversed() {
+    func latestPosition(
+        loadID: PlaybackLoadID,
+        through mark: ContractEventMark? = nil
+    ) -> TimeInterval? {
+        let events = eventSnapshot()
+        for event in events.prefix(mark?.index ?? events.count).reversed() {
             if case let .timelineChanged(position, _, id) = event, id == loadID {
                 return position
             }
         }
         return nil
+    }
+
+    func durationAtFirstProgress(loadID: PlaybackLoadID) -> TimeInterval? {
+        firstEventValue { event -> TimeInterval? in
+            guard case let .timelineChanged(position, duration, id) = event,
+                  id == loadID, position > 0 else { return nil }
+            return duration
+        }
     }
 
     func waitForPlaybackProgress(past position: TimeInterval, loadID: PlaybackLoadID) async throws {

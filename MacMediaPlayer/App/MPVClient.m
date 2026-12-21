@@ -219,8 +219,6 @@ static BOOL MPVFileIsReadable(NSURL *url) {
     // 自然结束必须送出结束事件，由播放协调层决定推进、重复或停止。
     mpv_set_option_string(_handle, "keep-open", "no");
     mpv_set_option_string(_handle, "vo", "libmpv");
-    // 由引擎控制目标帧的呈现时刻，避免提前绘制时阻塞后续更新。
-    mpv_set_option_string(_handle, "video-timing-offset", "0");
     mpv_set_option_string(_handle, "audio-display", "embedded-first");
     // 整数输出会把 12.5% 及以下的音量增益舍入为零，改用浮点保留小信号。
     mpv_set_option_string(_handle, "audio-format", "float");
@@ -529,6 +527,9 @@ static BOOL MPVFileIsReadable(NSURL *url) {
             return;
         }
 
+        // 软件解码预留约一帧（30 fps）的绘制时间，libmpv 仍等到目标时刻才允许换帧。
+        // 引擎会跨文件复用，每次硬解加载都恢复原来的时序。
+        mpv_set_property_string(self->_handle, "video-timing-offset", hardwareDecoding ? "0" : "0.033");
         // 软件加载同时把 hwdec 设为 no，因此这里的 yes 不会产生第二次硬解回退。
         int result = mpv_set_property_string(
             self->_handle,
@@ -615,6 +616,11 @@ static BOOL MPVFileIsReadable(NSURL *url) {
                 break;
             case MPV_EVENT_FILE_LOADED:
                 _hasLoadedFile = YES;
+                // 同一文件回退到软件解码时，时长可能不再触发变更通知。
+                // 在处理续播定位前读取本次加载的时长，后续变化仍由属性通知更新。
+                if (_eventLoadID == _requestedLoadID) {
+                    _duration = [self doubleProperty:@"duration" fallback:0];
+                }
                 [self reportQualificationEvent:MPVClientQualificationEventKindFileLoaded
                                         loadID:_eventLoadID];
                 if (_pendingSeek.exists && _pendingSeek.loadID == _eventLoadID) {
@@ -1021,6 +1027,12 @@ static BOOL MPVFileIsReadable(NSURL *url) {
 
 - (void)reportState:(MPVClientPlaybackState)state loadID:(uint64_t)loadID {
     if (loadID == _eventLoadID) {
+        // 暂停后没有下一次时钟推进来补发被节流的进度。定位中的位置仍由定位回报确认。
+        if (state == MPVClientPlaybackStatePaused && !_paused && _hasLoadedFile
+            && loadID == _requestedLoadID && ![self flagProperty:@"seeking"]) {
+            _position = [self doubleProperty:@"time-pos" fallback:_position];
+            [self reportTimelineIfNeeded:YES];
+        }
         _paused = state == MPVClientPlaybackStatePaused;
     }
     if (self.stateHandler != nil) {
